@@ -81,11 +81,18 @@ html[data-theme="dark"] .studio-site #contact { box-shadow:var(--panel-shadow); 
 .katana-shutter { position:absolute;inset:-1px;background:var(--katana-old);will-change:transform; }
 .katana-shutter-top { clip-path:polygon(0 0,100% 0,100% 28%,0 72%); }
 .katana-shutter-bottom { clip-path:polygon(0 72%,100% 28%,100% 100%,0 100%); }
-.katana-sword-wrap { position:absolute;left:50%;top:50%;width:min(1000px,110vw);height:auto;transform:translate(-50%,-50%);z-index:3; }
-.katana-sword { display:block;width:100%;overflow:visible;filter:drop-shadow(0 7px 10px #0005);will-change:transform; }
-.katana-trail { position:absolute;left:-15%;top:50%;width:130%;height:5px;transform:rotate(-24deg);transform-origin:center;z-index:2;background:linear-gradient(90deg,transparent 5%,#3269ce 20%,#fff 55%,#e1b52b 85%,transparent);box-shadow:0 0 18px #3269ce; }
+.katana-sword-wrap { position:absolute;left:50%;top:50%;width:min(820px,100vw);height:auto;transform:translate(-50%,-50%);z-index:3; }
+.katana-sword { display:block;width:100%;overflow:visible;filter:drop-shadow(0 3px 3px #0005);will-change:transform; }
+.katana-trail { position:absolute;left:-15%;top:50%;width:130%;height:2px;transform:rotate(-24deg);transform-origin:center;z-index:2;background:linear-gradient(90deg,transparent,#b9d7ff 15%,#fff 50%,#b9d7ff 85%,transparent);box-shadow:0 0 9px #3269ce; }
 .katana-spark { position:absolute;top:50%;left:65%;width:4px;height:38px;border-radius:100%;background:#e1b52b;z-index:4;transform:rotate(35deg); }
 .katana-spark-1 { left:70%;top:43%;height:24px;transform:rotate(-40deg);background:#3269ce; }
 .katana-spark-2 { left:56%;top:54%;height:30px;transform:rotate(75deg);background:#fff; }
 html[data-theme="dark"] .studio-head .head-poster-actor { filter:drop-shadow(0 0 1px #3269ce) drop-shadow(0 12px 20px #0008); }
-@media(max-width:640px){.footer-theme-control{flex-wrap:wrap;gap:14px}.footer-theme-actions{margin-left:auto}.studio-site .about-copy .about-detail{font-size:15px;line-height:1.75}.katana-sword-wrap{width:145vw}}
+@media(max-width:640px){.footer-theme-control{flex-wrap:wrap;gap:14px}.footer-theme-actions{margin-left:auto}.studio-site .about-copy .about-detail{font-size:15px;line-height:1.75}.katana-sword-wrap{width:115vw}}
+
+/* Native snapshots preserve the real page while the diagonal cut opens. */
+::view-transition-old(root),::view-transition-new(root){animation:none!important;mix-blend-mode:normal;}
+::view-transition-old(root){z-index:1;}
+::view-transition-new(root){z-index:2;}
+::view-transition-group(root){animation-duration:0s!important;}
+::view-transition{pointer-events:none;}

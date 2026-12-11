@@ -8,7 +8,7 @@ import { applyDocumentTheme, readThemePreference, THEME_STORAGE_KEY, type Theme 
 
 const SOUND_KEY = "portfolio-effects-muted";
 
-/** One visible sword cut; two old-theme panels separate to reveal the new page. */
+/** A restrained steel blade cuts first; the actual page then reveals along that cut. */
 export default function FooterThemeSwitch() {
   const [theme, setTheme] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
@@ -16,6 +16,7 @@ export default function FooterThemeSwitch() {
   const sound = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const pending = useRef<Theme | null>(null);
+  const pageTransition = useRef<{ skipTransition: () => void } | null>(null);
   const animation = useRef<gsap.core.Timeline | null>(null);
   useEffect(() => {
     setTheme(readThemePreference()); setMounted(true);
@@ -26,6 +27,7 @@ export default function FooterThemeSwitch() {
     };
     const finishWhenHidden = () => {
       if (!document.hidden) return;
+      pageTransition.current?.skipTransition();
       if (pending.current) animation.current?.progress(1);
       sound.current?.pause();
     };
@@ -33,14 +35,14 @@ export default function FooterThemeSwitch() {
     window.addEventListener("storage", sync);
     const player = sound.current;
     return () => {
-      animation.current?.kill(); player?.pause();
+      animation.current?.kill(); pageTransition.current?.skipTransition(); player?.pause();
       if (pending.current) applyDocumentTheme(pending.current);
       document.removeEventListener("visibilitychange", finishWhenHidden);
       window.removeEventListener("storage", sync);
     };
   }, []);
   const toggle = () => {
-    if (animation.current?.isActive() || !overlay.current) return;
+    if (pending.current || !overlay.current) return;
     const next: Theme = theme === "light" ? "dark" : "light";
     pending.current = next;
     try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
@@ -54,22 +56,48 @@ export default function FooterThemeSwitch() {
     const trail = node.querySelector(".katana-trail");
     const sparks = node.querySelectorAll(".katana-spark");
     node.style.setProperty("--katana-old", theme === "dark" ? "#0c0c0c" : "#fff");
-    animation.current = gsap.timeline({ onComplete: () => { pending.current = null; gsap.set(node, { autoAlpha: 0 }); } })
+    const apply = () => { applyDocumentTheme(next); setTheme(next); };
+    const finish = () => { pending.current = null; pageTransition.current = null; gsap.set(node, { autoAlpha: 0 }); };
+    const reveal = () => {
+      if (!document.startViewTransition || document.hidden) {
+        // Older browsers keep a covered swap with the same diagonal opening.
+        gsap.set(panels, { opacity: 1 }); apply();
+        animation.current = gsap.timeline({ onComplete: finish })
+          .to(panels[0], { yPercent: -105, duration: .85, ease: "power3.inOut" }, 0)
+          .to(panels[1], { yPercent: 105, duration: .85, ease: "power3.inOut" }, 0)
+          .to(trail, { opacity: 0, duration: .3 }, .15);
+        if (document.hidden) animation.current.progress(1);
+        return;
+      }
+      // Capture real page pixels, not two blank sheets. The new theme grows
+      // out of the exact diagonal left by the blade, in both directions.
+      gsap.set(node, { autoAlpha: 0 });
+      const transition = document.startViewTransition(apply);
+      pageTransition.current = transition;
+      void transition.ready.then(() => {
+        document.documentElement.animate([
+          { clipPath: "polygon(0 72%,100% 28%,100% 28%,0 72%)" },
+          { clipPath: "polygon(0 0,100% 0,100% 100%,0 100%)" },
+        ], { duration: 900, easing: "cubic-bezier(.65,0,.25,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+      }).catch(() => {});
+      void transition.finished.finally(finish).catch(() => {});
+    };
+    // The trail angle is derived from viewport geometry so it meets the
+    // page's 72% / 28% diagonal on phones as well as wide screens.
+    const angle = Math.atan2(-window.innerHeight * .44, window.innerWidth) * 180 / Math.PI;
+    animation.current = gsap.timeline()
       .set(node, { autoAlpha: 1 })
       .set(panels, { xPercent: 0, yPercent: 0, opacity: 0 })
-      .set(trail, { scaleX: 0, opacity: 0 })
+      .set(trail, { rotation: angle, scaleX: 0, opacity: 0 })
       .set(sparks, { scale: 0, opacity: 0 })
-      .fromTo(sword, { xPercent: -85, yPercent: 110, rotation: -48, opacity: 0 },
-        { xPercent: 0, yPercent: 0, rotation: -24, opacity: 1, duration: .34, ease: "power3.out" }, 0)
-      .to(panels, { opacity: 1, duration: .08 }, .22)
-      .to(trail, { scaleX: 1, opacity: 1, duration: .18, ease: "power4.out" }, .27)
-      .to(sparks, { scale: 1, opacity: 1, duration: .12, stagger: .015 }, .3)
-      .call(() => { applyDocumentTheme(next); setTheme(next); }, [], .4)
-      .to(sword, { xPercent: 100, yPercent: -100, rotation: -12, opacity: 0, duration: .4, ease: "power2.in" }, .42)
-      .to(panels[0], { xPercent: -12, yPercent: -105, duration: .58, ease: "power3.inOut" }, .42)
-      .to(panels[1], { xPercent: 12, yPercent: 105, duration: .58, ease: "power3.inOut" }, .42)
-      .to(trail, { opacity: 0, duration: .4 }, .52)
-      .to(sparks, { scale: 1.6, opacity: 0, duration: .3 }, .45);
+      .fromTo(sword, { xPercent: -24, yPercent: 70, rotation: angle - 16, opacity: 0 },
+        { xPercent: -8, yPercent: 15, rotation: angle - 7, opacity: 1, duration: .2, ease: "power2.out" }, 0)
+      .to(sword, { xPercent: 62, yPercent: -90, rotation: angle + 8, opacity: 0, duration: .26, ease: "power3.in" }, .2)
+      .to(trail, { scaleX: 1, opacity: 1, duration: .19, ease: "power2.in" }, .23)
+      .to(sparks, { scale: 1, opacity: .8, duration: .08, stagger: .015 }, .32)
+      .to(sparks, { scale: 1.7, opacity: 0, duration: .12 }, .4)
+      .call(reveal, [], .52);
+
   };
   const toggleSound = () => {
     const next = !soundMuted; setSoundMuted(next);
@@ -90,17 +118,18 @@ export default function FooterThemeSwitch() {
       <div className="katana-shutter katana-shutter-top"/><div className="katana-shutter katana-shutter-bottom"/>
       <div className="katana-trail"/>
       <div className="katana-sword-wrap"><svg className="katana-sword" viewBox="0 0 1000 180" fill="none">
-        <defs><linearGradient id="katana-steel" x1="520" y1="55" x2="520" y2="104" gradientUnits="userSpaceOnUse"><stop stopColor="#3269ce"/><stop offset=".28" stopColor="white"/><stop offset=".55" stopColor="#a7b8ce"/><stop offset=".65" stopColor="white"/><stop offset="1" stopColor="#3269ce"/></linearGradient></defs>
-        <path d="M213 78C440 84 728 87 941 35L981 23 955 61C742 123 455 110 213 104Z" fill="url(#katana-steel)" stroke="#3269ce" strokeWidth="2"/>
-        <path d="M220 99C500 110 768 107 952 55" stroke="white" strokeWidth="3"/>
-        <path d="M240 88C465 95 744 94 912 55" stroke="#0c0c0c" strokeOpacity=".3" strokeWidth="1"/>
-        <path d="m932 39 23 22" stroke="#3269ce" strokeWidth="2"/>
-        <rect x="42" y="77" width="159" height="29" rx="10" fill="#0c0c0c" stroke="#e1b52b" strokeWidth="2"/>
-        {[60,84,108,132,156,180].map(x=><path key={x} d={`m${x} 78 13 13-13 14-13-14Z`} fill="#3269ce" stroke="#0c0c0c" strokeWidth="3"/>)}
-        <rect x="30" y="76" width="15" height="31" rx="5" fill="#e1b52b" stroke="#0c0c0c" strokeWidth="2"/>
-        <ellipse cx="205" cy="91" rx="11" ry="39" fill="#e1b52b" stroke="#0c0c0c" strokeWidth="3"/>
-        <ellipse cx="205" cy="91" rx="5" ry="27" stroke="#fff" strokeWidth="1"/>
-        <path d="M215 77h20v29h-20z" fill="#e1b52b" stroke="#0c0c0c" strokeWidth="2"/>
+        <defs><linearGradient id="katana-steel" x1="500" y1="70" x2="500" y2="105" gradientUnits="userSpaceOnUse"><stop stopColor="#65717f"/><stop offset=".3" stopColor="#e2e8ed"/><stop offset=".48" stopColor="#fff"/><stop offset=".55" stopColor="#82909d"/><stop offset="1" stopColor="#eef3f7"/></linearGradient></defs>
+        <path d="M240 82C475 84 755 77 937 55L970 47 946 67C736 98 473 103 240 101Z" fill="url(#katana-steel)" stroke="#687582" strokeWidth=".7"/>
+        <path d="M244 100C492 102 756 96 946 66" stroke="white" strokeWidth="1.4"/>
+        <path d="M245 89C489 91 751 85 930 62" stroke="#536170" strokeOpacity=".55" strokeWidth=".8"/>
+        <path d="m936 56 10 11" stroke="#98a4af" strokeWidth=".8"/>
+        <rect x="65" y="80" width="163" height="23" rx="4" fill="#121519" stroke="#69717a" strokeWidth="1"/>
+        {[78,98,118,138,158,178,198,218].map(x=><g key={x}><path d={`m${x} 81 9 10-9 11-9-11Z`} fill="#43494e"/><path d={`m${x-9} 81 18 21m-18 0 18-21`} stroke="#080a0c" strokeWidth="3"/></g>)}
+        <rect x="61" y="80" width="7" height="23" rx="2" fill="#8a7954"/>
+        <ellipse cx="232" cy="91" rx="5" ry="25" fill="#302e29" stroke="#aa9571" strokeWidth="1.2"/>
+        <ellipse cx="232" cy="91" rx="2" ry="19" stroke="#c4b18c" strokeWidth=".6"/>
+        <path d="M237 82h16v19h-16z" fill="#ab9670" stroke="#62563f" strokeWidth=".6"/>
+
       </svg></div>
       {[0,1,2].map(i=><i key={i} className={`katana-spark katana-spark-${i}`}/>)}
     </div>, document.body)}
