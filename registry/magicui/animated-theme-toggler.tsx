@@ -54,13 +54,13 @@ export function AnimatedThemeToggler({
   theme, onThemeChange, reduceMotion, onClick, onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, ...props
 }: AnimatedThemeTogglerProps) {
   const [internalTheme, setInternalTheme] = useState<Theme>(DEFAULT_THEME);
-  const [systemReduced, setSystemReduced] = useState(true);
+
   const activeTheme = theme ?? internalTheme;
   const themeRef = useRef<Theme>(activeTheme);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const paletteTween = useRef<gsap.core.Tween | null>(null);
   const previousInline = useRef<Map<string, string>>(new Map());
-  const reduced = reduceMotion ?? systemReduced;
+  const reduced = reduceMotion ?? false;
 
   const clearPalette = useCallback(() => {
     paletteTween.current?.kill();
@@ -70,13 +70,7 @@ export function AnimatedThemeToggler({
     previousInline.current.clear();
   }, []);
 
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setSystemReduced(preference.matches);
-    update();
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
-  }, []);
+
 
   useEffect(() => {
     if (theme !== undefined) { themeRef.current = theme; return; }

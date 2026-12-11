@@ -182,8 +182,4 @@ h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 500; line-height: 1.15; let
   .skill-card > span:last-child { grid-column: 2; }
   .contact-actions .button { width: auto; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .project-detail-content, .nav-current, .project-selection, .ai-caret { transform: none !important; }
-}
+

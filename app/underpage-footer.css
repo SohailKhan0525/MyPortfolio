@@ -39,7 +39,4 @@
   .underpage-footer .footer-bottom > div { flex: 1 1 55%; }
   .underpage-footer .footer-bottom > span { flex-basis: 100%; order: 3; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .underpage-footer { position: relative !important; opacity: 1 !important; }
-  .underpage-footer-content, .underpage-footer-rule > span, .footer-signature-letter { transform: none !important; }
-}
+

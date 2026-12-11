@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "status": "implemented",
+  "framework": "nextjs",
+  "routes": [
+    {
+      "path": "/",
+      "kind": "marketing",
+      "sections": [
+        {
+          "id": "intro",
+          "purpose": "Introduce the developer and work CTA",
+          "selector": "#intro",
+          "engine": "gsap",
+          "recipe": "M049",
+          "family": "entrance",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": false,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "process",
+          "purpose": "Explain data to app workflow",
+          "selector": "#process",
+          "engine": "gsap",
+          "recipe": "M024",
+          "family": "path-story",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": true,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "work",
+          "purpose": "Inspect seven real projects",
+          "selector": "#work",
+          "engine": "gsap",
+          "recipe": "M003",
+          "family": "lateral-reveal",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": false,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "ai-era",
+          "purpose": "Explain three AI-assisted products",
+          "selector": "#ai-era",
+          "engine": "gsap",
+          "recipe": "M051",
+          "family": "stagger",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": false,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "about",
+          "purpose": "Explain background and approach",
+          "selector": "#about",
+          "engine": "gsap",
+          "recipe": "M004",
+          "family": "phrase-emphasis",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": true,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "journey",
+          "purpose": "Show learning progression",
+          "selector": "#journey",
+          "engine": "gsap",
+          "recipe": "M001",
+          "family": "rail",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": true,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "skills",
+          "purpose": "Identify working tools",
+          "selector": "#skills",
+          "engine": "gsap",
+          "recipe": "M052",
+          "family": "lateral-reveal",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": false,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "contact",
+          "purpose": "Contact or read resume",
+          "selector": "#contact",
+          "engine": "gsap",
+          "recipe": "M049",
+          "family": "entrance",
+          "trigger": "Entry at 75\u201380% viewport; scroll sequences end at section reading position",
+          "start_state": "Visible semantic layout enhanced with offset, opacity or line scale",
+          "end_state": "Complete readable composition",
+          "scroll_linked": false,
+          "animation_source": "app/page.tsx",
+          "mobile": "Reflowed natural vertical layout; no pinning",
+          "reduced_motion": "Full motion for all OS settings, explicitly requested by user",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "illustrations": [
+    {
+      "id": "data-sculpture",
+      "source": "app/DataSculpture.tsx",
+      "description": "Scattered particles assemble on a procedural manifold, rotated by scroll",
+      "controls": false,
+      "mode": "scroll",
+      "reduced_motion": "Same full motion, explicitly requested by user"
+    }
+  ]
+}

@@ -38,4 +38,4 @@
   .terminal-bottom{padding:9px 11px;font-size:8px}
 }
 @media(max-width:360px){.terminal-screen{min-height:350px;padding-inline:10px}.terminal-help>span{font-size:8px}.terminal-chip{padding-inline:7px}}
-@media(prefers-reduced-motion:reduce){.page-transition{filter:none!important}.terminal-chip:active,[data-sound]:active{transform:none}.theme-button .theme-icon{transition:none}}
+

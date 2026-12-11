@@ -40,6 +40,4 @@
   margin-right: 0;
 }
 .project-illustration .illustration-static { min-height: 44px; display: flex; align-items: center; }
-@media (prefers-reduced-motion: reduce) {
-  .illustration-playback { transition: none; }
-}
+

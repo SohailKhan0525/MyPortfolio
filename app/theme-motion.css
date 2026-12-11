@@ -12,4 +12,4 @@
 .magicui-theme-icon > span { position: absolute; inset: 0; display: grid; place-items: center; }
 .magicui-theme-icon svg { display: block; width: 22px; height: 22px; }
 .magicui-theme-toggler[data-reduced-motion="true"] { transform: none !important; }
-@media (prefers-reduced-motion: reduce) { .magicui-theme-toggler { transform: none !important; } }
+

@@ -31,6 +31,4 @@
   .instrument-replay { gap: 4px; font-size: 12px; min-height: 44px; }
   .instrument-labels { font-size: 9px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .instrument-replay { transition: none; }
-}
+

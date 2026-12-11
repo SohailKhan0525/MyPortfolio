@@ -63,7 +63,7 @@
 .vs-axis{display:flex;justify-content:space-between;margin-top:10px;color:var(--muted);font:500 10px/14px var(--font-code)}
 @keyframes vsGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 
-@media (prefers-reduced-motion:reduce){.intro-boot{display:none}.hero:before{display:none}.vs-bars i{animation:none}}
+
 @media (max-width:620px){
   .intro-lines{font-size:12px;line-height:20px}
   .ai-card-head{display:flex;flex-wrap:wrap;grid-template-columns:none;padding:18px;row-gap:8px}
@@ -148,9 +148,5 @@ h1, h2, h3 { overflow-wrap: break-word; min-width: 0; }
   .footer-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 13px; }
   .footer-bottom { font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .page-transition, .hero-terminal-real, .theme-icon { transform: none !important; filter: none !important; }
-}
+
 .resume-section h2 { font-size: 20px; line-height: 1.4; letter-spacing: normal; text-transform: none; }

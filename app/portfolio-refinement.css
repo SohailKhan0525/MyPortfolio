@@ -207,6 +207,4 @@ html[data-theme="dark"] {
   #contact .contact-email { font-size: clamp(16px, 4.3vw, 22px); }
   .underpage-footer-content, .underpage-footer-rule { width: calc(100% - 40px); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .button:focus-visible svg, .text-button:focus-visible svg { transform: none; }
-}
+
