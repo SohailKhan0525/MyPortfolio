@@ -17,3 +17,9 @@ Voice cues use one HTML audio element and two locally generated Kokoro recording
 Current voice revision: versioned British Fable/Lewis recordings at natural pitch; Ha ha ha ha laughter. Hero visibility gates the automatic greeting and interrupts it on exit. Replay/Hear me UI removed, idle controls hidden. Captions/mute remain during speech; saved mute remains reversible.
 
 Current revision: one preloaded greeting, no follow-up timer. Footer theme switch uses a 640ms GSAP diagonal wipe and blade streak; theme swaps at 320ms. Overlay ignores pointer input and is removed from view when complete. Theme has persistent pre-paint bootstrap and cross-tab preference sync. Three.js fog follows the selected theme; no new scroll-driven scene animation.
+
+
+## Katana and AI content revision — 11 December 2026
+One-second GSAP transition now shows a detailed SVG katana, blade trail and separating old-theme panels. The theme changes at 400ms. Original procedural 950ms swish/metal audio is self-hosted, triggered by the switch and independently mutable with a saved footer preference. Audio and animation stop/settle on hidden tabs and cleanup. Stable button targets use colour and small icon movement rather than target scaling.
+AI-first positioning is reflected in hero, About, skills, terminal, metadata and résumé. LoopProof and Qofeno Labs remain listed as abandoned; AgentX Code is actively improving. All seven original project records remain. Robot detailing adds ear rings, fasteners, a sensor and speaker perforations; lighting, exposure and environment intensity adapt to both themes.
+Browser verification: visible katana captured during the transition; audio playback advanced without error; mute paused playback; light/dark switch completed. Mobile hero has no horizontal overflow at 320px and 375px. Production build and TypeScript pass. The cloud browser has WebGL disabled, so actual GPU rendering cannot be visually certified here; the fallback is visible.

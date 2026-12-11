@@ -65,7 +65,7 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
         <div className="footer-main">
           <div className="footer-brand">
             <BrandMark />
-            <div><strong>Mohd Zaheer Uddin</strong><span>ML &amp; Data Science with Python</span></div>
+            <div><strong>Mohd Zaheer Uddin</strong><span>AI-assisted building · Python &amp; ML</span></div>
           </div>
           <div className="footer-links">
             <Link href="#work">Work</Link><Link href="#about">About</Link>

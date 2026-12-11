@@ -24,10 +24,10 @@ import ThemeSync from "./ThemeSync";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mohdzaheeruddin0525.vercel.app"),
-  title: "Mohd Zaheer Uddin | ML & Data Science",
-  description: "Portfolio of Mohd Zaheer Uddin, a CSIT undergraduate building practical machine learning and data science projects with Python.",
+  title: "Mohd Zaheer Uddin | AI Builder & Developer",
+  description: "Portfolio of Mohd Zaheer Uddin, a CSIT undergraduate building with AI tools, coding agents, Python, machine learning and web development.",
   openGraph: {
-    title: "Mohd Zaheer Uddin | ML & Data Science",
+    title: "Mohd Zaheer Uddin | AI Builder & Developer",
     description: "Projects, learning journey, skills, resume, and contact details for Mohd Zaheer Uddin.",
     type: "website",
   },

@@ -190,7 +190,7 @@ export default function PortfolioHeader() {
         </Link>
       </span>)}
       <span className="nav-current" aria-hidden="true" />
-      <span className="navigation-note">Python, machine learning &amp; things I’m building.</span>
+      <span className="navigation-note">AI, Python &amp; things I’m building.</span>
     </nav>
     <div className="header-actions">
       <a className="studio-header-contact" href="#contact" onClick={() => closeMenu()}>Let’s talk <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>

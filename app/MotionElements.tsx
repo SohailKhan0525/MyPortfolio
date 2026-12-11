@@ -71,21 +71,16 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
   useGSAP(() => {
     const node = ref.current;
     if (!node || !ready || reduced) return;
-    const options = { duration: .25, ease: "power2.out" };
-    const yTo = gsap.quickTo(node, "y", options);
-    const scaleXTo = gsap.quickTo(node, "scaleX", options);
-    const scaleYTo = gsap.quickTo(node, "scaleY", options);
+    // Keep the hit target steady. Only its icon responds; no stretchy buttons.
     const icon = node.querySelector("svg");
-    const iconX = icon ? gsap.quickTo(icon, "x", options) : null;
-    const iconY = icon ? gsap.quickTo(icon, "y", options) : null;
-    const animate = (y: number, scale: number) => {
-      yTo(y); scaleXTo(scale); scaleYTo(scale);
-      iconX?.(y < 0 ? 2 : 0); iconY?.(y < 0 ? -2 : 0);
+    const animate = (active: boolean) => {
+      if (node.matches(":disabled") || !icon) return;
+      gsap.to(icon, { x: active ? 2 : 0, duration: .18, ease: "power2.out", overwrite: true });
     };
-    const enter = () => { if (window.matchMedia("(hover: hover)").matches) animate(-2, 1); };
-    const leave = () => animate(0, 1);
-    const down = () => animate(0, .97);
-    const focus = () => animate(-2, 1);
+    const enter = () => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) animate(true); };
+    const leave = () => animate(false);
+    const down = () => animate(false);
+    const focus = () => { if (node.matches(":focus-visible")) animate(true); };
     node.addEventListener("pointerenter", enter); node.addEventListener("pointerleave", leave);
     node.addEventListener("pointerdown", down); node.addEventListener("pointerup", leave);
     node.addEventListener("pointercancel", leave); node.addEventListener("focus", focus); node.addEventListener("blur", leave);

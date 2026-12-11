@@ -29,34 +29,34 @@ const projects = [
   ["07", "File Handling", "Python CLI", "A focused project for everyday file operations and application code.", ["Python", "OOP", "pathlib", "JSON"], "https://github.com/SohailKhan0525/File_Handling_Project", "https://github.com/SohailKhan0525/File_Handling_Project"],
 ] as const;
 
-const skills = [["Python", "Primary language"], ["scikit learn", "ML workflows"], ["pandas", "Data analysis"], ["NumPy", "Numerical computing"], ["Streamlit", "Interactive apps"], ["Git / GitHub", "Version control"], ["HTML / CSS / JS", "Web foundations"]];
+const skills = [["Python", "Primary language"], ["scikit learn", "ML workflows"], ["pandas", "Data analysis"], ["NumPy", "Numerical computing"], ["Streamlit", "Interactive apps"], ["Git / GitHub", "Version control"], ["HTML / CSS / JS", "Web foundations"], ["AI tools & agents", "Research, design & development"], ["AI workflows", "Prompting, review & iteration"]];
 
 const aiEra = [
   {
     id: "loopproof",
     name: "LoopProof",
     tag: "SaaS product",
-    status: "Building",
-    blurb: "A testimonial tool for solo founders and indie hackers. Collect feedback through a link, approve and embed it, then use AI to draft LinkedIn and X posts from approved testimonials.",
-    why: "I wrote the product spec and am building it with an AI coding agent: domain, services, then pages. I make the product and data decisions.",
+    status: "Abandoned",
+    blurb: "An abandoned testimonial-tool concept for solo founders and indie hackers: collect feedback, approve and embed it, then use AI to draft social posts from approved testimonials.",
+    why: "I shaped the spec and explored the build with AI coding agents. I’ve decided to move on and leave room for new ideas. The work stays here as part of my learning.",
     stack: ["Next.js", "Appwrite", "Cloudflare Pages", "Gemini API", "Clerk"],
   },
   {
     id: "qofeno",
     name: "Qofeno Labs",
     tag: "Web tools platform",
-    status: "~85% complete",
-    blurb: "A platform aiming for 1,000+ free and paid web tools. Lightweight jobs run on serverless functions; PDF, image, and media processing use cloud containers that scale to zero.",
-    why: "AI helps me scaffold a system I’m still learning to build. I use the project to study how its architecture and services work together.",
+    status: "Abandoned",
+    blurb: "An abandoned platform concept for 1,000+ web tools. The plan combined serverless functions for lightweight jobs with cloud containers for PDF, image and media processing.",
+    why: "I used AI to explore the architecture and reached roughly 85% of the planned build. I’m no longer working on it. Sometimes moving forward means letting an idea go and carrying the lessons with you.",
     stack: ["React", "Vite", "Appwrite", "Azure Container Apps", "Cloudflare"],
   },
   {
     id: "agentx",
-    name: "AI AgentX CLI",
+    name: "AgentX Code",
     tag: "Open-source CLI",
-    status: "Live · 26,000+ downloads",
-    blurb: "An open-source command-line tool published on npm and used by other developers.",
-    why: "The code is public. I read and test AI-assisted changes before publishing them for other developers to run.",
+    status: "Actively improving",
+    blurb: "Previously AI AgentX CLI, now AgentX Code: an open-source tool published on npm. The earlier CLI reached 26,000+ downloads, and I’m continuing to improve it.",
+    why: "I’m refining the experience, testing AI-assisted changes and making it better one iteration at a time. The code remains public, and the project is still evolving.",
     stack: ["Node.js", "npm", "CLI tooling"],
   },
 ] as const;
@@ -120,7 +120,7 @@ function Terminal() {
   const { reduced } = usePortfolioMotion();
   const commands = ["help", "about", "projects", "ai", "skills", "contact", "clear"];
   const [input, setInput] = useState("");
-  const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate, ML & Data Science", "building practical Python + ML projects."]);
+  const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate, AI-assisted builder", "building with AI, Python and web tools."]);
   const [index, setIndex] = useState(-1);
   const [ready, setReady] = useState(false);
   const [bootLines, setBootLines] = useState(0);
@@ -147,15 +147,15 @@ function Terminal() {
   }, [history]);
 
   const output = (cmd: string) => cmd === "help"
-    ? ["help      show commands", "about     current focus", "projects  selected work", "ai        what I'm building with AI", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
+    ? ["help      show commands", "about     current focus", "projects  selected work", "ai        AI projects and their current status", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
     : cmd === "about" || cmd === "whoami"
-      ? ["Mohd Zaheer Uddin", "CSIT undergraduate, ML & Data Science", "building practical Python + ML projects."]
+      ? ["Mohd Zaheer Uddin", "CSIT undergraduate, AI-assisted builder", "building with AI, Python and web tools."]
       : cmd === "projects" || cmd === "ls"
         ? projects.map(p => `${p[0]}  ${p[1]}`)
         : cmd === "ai"
           ? [...aiEra.map(a => `${a.name} — ${a.status}`), "scroll to \"Building with AI\" section for the full story"]
           : cmd === "skills"
-          ? ["Python · scikit learn · pandas · NumPy", "Streamlit · Git/GitHub · HTML/CSS/JS"]
+          ? ["Python · scikit learn · pandas · NumPy", "Streamlit · Git/GitHub · HTML/CSS/JS", "AI tools · coding agents · prompting & iteration"]
           : cmd === "contact"
             ? ["Opening contact section…"]
             : [`command not found: ${cmd}`, `type "help" to see available commands`];
@@ -240,15 +240,15 @@ export default function Home() {
       <div className="portfolio-foreground">
       <PortfolioHeader />
       <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
-        <div className="folio-line section-pad"><span>Mohd Zaheer Uddin / Portfolio</span><span>Python, models &amp; working things</span><span>2026</span></div>
-        <MotionSection id="intro" className="hero studio-hero section-pad"><div className="hero-copy"><span className="hero-kicker"><i /> CSIT undergraduate · Open to internships</span><span className="studio-intro-label">Hi, I’m Zaheer.</span><AnimatedHeading>I build Python apps and machine learning projects.</AnimatedHeading><Reveal delay={0.16}><p className="hero-description">I’m a CSIT undergraduate learning through datasets, models, and working apps.</p></Reveal><Reveal delay={0.24}><div className="hero-actions"><MotionLink className="button button-primary" data-sound href="#work">See the work <ArrowDown size={17} /></MotionLink><MotionButton className="text-button" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={16} /> : <PaperPlaneTilt size={16} />}</CopyLabel></MotionButton></div></Reveal><Reveal delay={0.32}><div className="proof-row"><span>7 projects</span><span>Python + ML focus</span><span>Open to internships</span></div></Reveal></div><div className="studio-robot-scene" aria-hidden="true"><div className="hero-horizon" /><RobotHead /><div className="hero-scene-clearing" /></div><div className="robot-caption"><span>HELLO, HUMAN.</span><span>A little curiosity goes a long way.</span></div></MotionSection>
+        <div className="folio-line section-pad"><span>Mohd Zaheer Uddin / Portfolio</span><span>AI, code &amp; working ideas</span><span>2026</span></div>
+        <MotionSection id="intro" className="hero studio-hero section-pad"><div className="hero-copy"><span className="hero-kicker"><i /> CSIT undergraduate · Open to internships</span><span className="studio-intro-label">Hi, I’m Zaheer.</span><AnimatedHeading>I turn ideas into software with AI.</AnimatedHeading><Reveal delay={0.16}><p className="hero-description">I use AI across research, design and development, backed by Python, machine learning and web skills.</p></Reveal><Reveal delay={0.24}><div className="hero-actions"><MotionLink className="button button-primary" data-sound href="#work">See the work <ArrowDown size={17} /></MotionLink><MotionButton className="text-button" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={16} /> : <PaperPlaneTilt size={16} />}</CopyLabel></MotionButton></div></Reveal><Reveal delay={0.32}><div className="proof-row"><span>7 projects</span><span>AI + Python + ML</span><span>Open to internships</span></div></Reveal></div><div className="studio-robot-scene" aria-hidden="true"><div className="hero-horizon" /><RobotHead /><div className="hero-scene-clearing" /></div><div className="robot-caption"><span>HELLO, HUMAN.</span><span>A little curiosity goes a long way.</span></div></MotionSection>
         <MotionSection id="desk" className="studio-desk section-pad section-block"><div className="desk-intro"><span className="studio-eyebrow">THE WORKING DESK / 01</span><SectionTitle>Go on. Try a command.</SectionTitle><p>The terminal is part of the portfolio. Explore my projects, toolkit, and what I’m building.</p><a className="studio-text-link" href="#work">Or jump straight to the work <ArrowDown size={18}/></a></div><Reveal className="hero-art" delay={0.16} variant="panel"><div className="terminal-caption"><span>01 / The working desk</span><ArrowDown size={18} aria-hidden="true" /></div><Terminal /><p className="hero-note">Try <b>help</b>, <b>projects</b>, <b>skills</b>, or <b>about</b>.</p></Reveal></MotionSection>
         <MotionSection id="process" className="studio-process section-pad"><div className="hero-process"><span className="process-caption">From a question<br />to something that works.</span><DataInstrument /></div></MotionSection>
         <MotionSection id="work" className="section-pad section-block"><SectionHeading title="Selected projects">Select a project to see the app and its source code.</SectionHeading><ProjectExplorer projects={projects} /></MotionSection>
-        <MotionSection id="ai-era" className="section-pad section-block ai-era"><SectionHeading title="Building with AI">I use AI coding agents while learning the fundamentals. I write the specs, choose the architecture, and review the code. These are the products I’m working on.</SectionHeading><ProjectDisclosures items={aiEra} /></MotionSection>
-        <MotionSection id="about" className="section-pad section-block"><SectionHeading title="About me" /><div className="about-grid"><Reveal className="about-copy" sequence><p>I am a CSIT undergraduate focused on Python, machine learning, data analysis, and practical web development.</p><div className="about-facts"><span><Briefcase size={17} /> Open to internships</span><span><Code size={17} /> Python + ML</span><span><Sparkle size={17} /> Learning by building</span></div></Reveal><Contributions /></div></MotionSection>
+        <MotionSection id="ai-era" className="section-pad section-block ai-era"><SectionHeading title="Building with AI">AI is part of my everyday workflow—from exploring ideas to building and improving them. Here’s the honest status of my experiments: two I’ve moved on from, and one I’m still developing.</SectionHeading><ProjectDisclosures items={aiEra} /></MotionSection>
+        <MotionSection id="about" className="section-pad section-block"><SectionHeading title="About me" /><div className="about-grid"><Reveal className="about-copy" sequence><p>I’m a CSIT undergraduate and an AI-first builder. I enjoy discovering what tools can do, then turning that knowledge into useful software.</p><p className="about-detail">I use AI throughout my process: researching ideas, exploring designs, working with coding agents and improving what I build. I’m confident with AI tools, and I like shaping prompts, comparing results and iterating until things work.</p><p className="about-detail">Python, machine learning, data analysis and web development give me a foundation to keep learning. Not every experiment becomes a finished product. I’m learning when to keep improving an idea, and when to move on to the next one.</p><div className="about-facts"><span><Briefcase size={17} /> Open to internships</span><span><Code size={17} /> Python + ML</span><span><Sparkle size={17} /> AI-assisted building</span></div></Reveal><Contributions /></div></MotionSection>
         <MotionSection id="journey" className="section-pad section-block"><SectionHeading title="What I’m learning">From Python fundamentals to models, apps, and deployment.</SectionHeading><LearningJourney /></MotionSection>
-        <MotionSection id="skills" className="section-pad section-block"><SectionHeading title="Tools I use">The languages and libraries behind these projects.</SectionHeading><div className="skills-grid">{skills.map(([name, desc], i) => <Reveal key={name} delay={i * 0.045} variant="slide"><article className="skill-card surface"><span className="skill-index">0{i + 1}</span><strong>{name}</strong><span>{desc}</span></article></Reveal>)}</div></MotionSection>
+        <MotionSection id="skills" className="section-pad section-block"><SectionHeading title="Tools I use">The languages, libraries and AI workflows I build with.</SectionHeading><div className="skills-grid">{skills.map(([name, desc], i) => <Reveal key={name} delay={i * 0.045} variant="slide"><article className="skill-card surface"><span className="skill-index">0{i + 1}</span><strong>{name}</strong><span>{desc}</span></article></Reveal>)}</div></MotionSection>
         <MotionSection id="contact" className="section-pad section-block"><div className="surface contact-card"><Reveal variant="panel"><SectionTitle>Let’s build something.</SectionTitle><span className="contact-section-label">Get in touch</span><p>I’m open to internships and collaborations. Email me or connect on LinkedIn.</p></Reveal><Reveal className="contact-actions" sequence><MotionLink className="contact-email" href={`mailto:${email}`}>{email}</MotionLink><MotionButton className="button button-primary" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={17} /> : <PaperPlaneTilt size={17} />}</CopyLabel></MotionButton><MotionLink className="button button-secondary" data-sound href={linkedin} target="_blank" rel="noreferrer"><LinkedinLogo size={17} /> LinkedIn</MotionLink><MotionLink className="button button-secondary" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo size={17} /> GitHub</MotionLink></Reveal></div><Reveal className="composer-wrap" variant="panel"><ContactComposer email={email} /></Reveal></MotionSection>
       </main>
 

@@ -69,3 +69,9 @@ Footer-only Light/Dark switch persists preference. Semantic paper/ink tokens car
 
 ## Final dark-theme audit
 Resolve late component CSS conflicts with scoped theme polish. Retain white/black text and original blue/green/yellow accents. Use dark surface separation and black shadows. Keep secondary routes and restored tabs synced to the saved footer preference. Preserve all data, links, content and motion; improve hover, focus, error, print and narrow layouts.
+
+
+## Katana and AI content revision — 11 December 2026
+One-second GSAP transition now shows a detailed SVG katana, blade trail and separating old-theme panels. The theme changes at 400ms. Original procedural 950ms swish/metal audio is self-hosted, triggered by the switch and independently mutable with a saved footer preference. Audio and animation stop/settle on hidden tabs and cleanup. Stable button targets use colour and small icon movement rather than target scaling.
+AI-first positioning is reflected in hero, About, skills, terminal, metadata and résumé. LoopProof and Qofeno Labs remain listed as abandoned; AgentX Code is actively improving. All seven original project records remain. Robot detailing adds ear rings, fasteners, a sensor and speaker perforations; lighting, exposure and environment intensity adapt to both themes.
+Browser verification: visible katana captured during the transition; audio playback advanced without error; mute paused playback; light/dark switch completed. Mobile hero has no horizontal overflow at 320px and 375px. Production build and TypeScript pass. The cloud browser has WebGL disabled, so actual GPU rendering cannot be visually certified here; the fallback is visible.
