@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight, Printer } from "@phosphor-icons/react";
 
 const projects = [
   ["House Price Prediction", "Regression", "Python, pandas, NumPy, scikit learn"],
@@ -23,8 +24,8 @@ export default function ResumePage() {
           <p>Computer Science (CSIT) undergraduate, Machine Learning and Data Science</p>
         </div>
         <div className="resume-actions">
-          <button className="button button-secondary" onClick={() => window.print()}><span aria-hidden="true">⎙</span> Print</button>
-          <Link className="button button-primary" href="https://github.com/SohailKhan0525" target="_blank"><span aria-hidden="true">↗</span> GitHub</Link>
+          <button className="button button-secondary" onClick={() => window.print()}><Printer size={18} aria-hidden="true" /> Print</button>
+          <Link className="button button-primary" href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><ArrowUpRight size={18} aria-hidden="true" /> GitHub</Link>
         </div>
       </div>
       <div className="resume-sheet">

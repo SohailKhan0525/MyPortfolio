@@ -66,3 +66,6 @@ User removed the greeting/replay button and requested a cute, polished assistant
 ## Footer themes and single greeting — 11 December 2026
 Current scope supersedes the two-clip behavior above: only “Hi! I'm Zaheer.” remains. Audio downloads from server markup with preload auto; immediate hero playback has no intentional delay. Browser autoplay restrictions and saved mute remain respected. No play/replay button or 50-second cue.
 Footer-only Light/Dark switch persists preference. Semantic paper/ink tokens carry the existing composition into dark mode without inverting images, robot materials or accent colours. A 640ms GSAP diagonal katana wipe swaps theme under its cover; overlay is portalled to body, pointer-transparent, and cleaned up. Rapid repeated clicks cannot overlap transitions.
+
+## Final dark-theme audit
+Resolve late component CSS conflicts with scoped theme polish. Retain white/black text and original blue/green/yellow accents. Use dark surface separation and black shadows. Keep secondary routes and restored tabs synced to the saved footer preference. Preserve all data, links, content and motion; improve hover, focus, error, print and narrow layouts.

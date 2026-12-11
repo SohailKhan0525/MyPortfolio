@@ -19,6 +19,8 @@ import "./portfolio-refinement.css";
 import "./motion-choreography.css";
 import "./gsap-redesign.css";
 import "./white-studio.css";
+import "./theme-polish.css";
+import ThemeSync from "./ThemeSync";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mohdzaheeruddin0525.vercel.app"),
@@ -44,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script id="portfolio-theme-init" dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
       <body dir="ltr">
+        <ThemeSync />
         <ClickSound />
         <PortfolioMotionProvider>
           <SmoothScroll />

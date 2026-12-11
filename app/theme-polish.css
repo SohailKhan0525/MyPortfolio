@@ -1,0 +1,57 @@
+/* Final theme layer: shared routes, interactive states and printable résumé. */
+html[data-theme="dark"] {
+  --accent: #3269ce;
+  --acid: #e1b52b;
+  --panel-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+}
+html[data-theme="dark"] .studio-site :is(.hero-terminal-real,.project-explorer-detail,.activity-card,.skill-card,.learning-copy,.studio-contact-form) {
+  background: var(--surface-2);
+  box-shadow: var(--panel-shadow);
+}
+html[data-theme="dark"] .studio-site .ai-project-stack .ai-card-shell { background: var(--surface-2)!important; box-shadow: var(--panel-shadow); }
+html[data-theme="dark"] .studio-site :is(.terminal-top,.terminal-bottom,.terminal-screen,.project-explorer-illustration,.activity-stats>div) { background:var(--surface-2); }
+html[data-theme="dark"] .studio-site .terminal-quick { background:#000; }
+html[data-theme="dark"] .studio-site .terminal-quick::before { box-shadow:8px 0 #000; }
+html[data-theme="dark"] .studio-site .terminal-quick::after { box-shadow:-8px 0 #000; }
+html[data-theme="dark"] .studio-site .terminal-quick .terminal-chip { background:#000;color:#fff;border-color:var(--line-strong); }
+html[data-theme="dark"] .studio-site .terminal-quick .terminal-chip:hover { background:#e1b52b;color:#000; }
+html[data-theme="dark"] .studio-site .ai-project-stack .ai-card-head:hover { background:rgb(255 255 255 / 4%); }
+html[data-theme="dark"] .studio-site .skill-card:hover { border-color:var(--line-strong); }
+.studio-site .button-primary:is(:hover,:focus-visible),
+.studio-site .project-explorer .project-explorer-link-primary:is(:hover,:focus-visible) { background:#3269ce;color:#fff;border-color:#3269ce; }
+.studio-site #contact .contact-card .button-primary:is(:hover,:focus-visible) { background:#000;color:#fff;border-color:#000; }
+.studio-site .ai-project-stack .ai-card-head:focus-visible { outline-color:var(--studio-ink); }
+.studio-contact-form .composer-field-note { height:auto;line-height:1.5;white-space:normal;overflow-wrap:anywhere; }
+/* Keep error messages readable at small widths without colliding with fields. */
+.composer-fields label { align-content:start; }
+.footer-theme-switch .theme-switch-thumb { transition:transform .25s ease!important; }
+.footer-theme-switch>span:not(.theme-switch-thumb) { transition:color .2s!important; }
+.resume-shell,.not-found { color:var(--text); }
+.resume-top>div { min-width:0; }
+.resume-actions { flex-shrink:0; }
+.resume-shell h1 { font-size:clamp(38px,5vw,60px);overflow-wrap:normal; }
+.resume-shell .button,.not-found .button { border-radius:12px; }
+.resume-shell .button-primary,.not-found .button-primary { background:#3269ce;border-color:#3269ce;color:#fff; }
+.resume-shell .button-primary:is(:hover,:focus-visible),.not-found .button-primary:is(:hover,:focus-visible) { background:#2453ae;border-color:#2453ae;color:#fff; }
+.not-found { padding-block:48px; }
+.not-found h1 { font-size:clamp(38px,7vw,88px);line-height:1.05;overflow-wrap:anywhere; }
+.not-found .button { align-self:flex-start;min-height:48px; }
+@media(max-width:760px){.resume-top{flex-direction:column;gap:24px}.resume-top h1{font-size:clamp(38px,7vw,52px)}.resume-actions{flex-wrap:wrap}.not-found p:not(.eyebrow){font-size:16px;line-height:1.65}}
+@media print {
+  :root,html[data-theme="light"],html[data-theme="dark"] { --bg:#fff;--surface:#fff;--surface-2:#fff;--surface-3:#fff;--text:#000;--text2:#000;--muted:#000;--signal:#000;--line:#bbb;--studio-paper:#fff;--studio-ink:#000;color-scheme:light; }
+  .resume-shell,.resume-shell :is(h1,h2,h3,p,span,a) { color:#000!important;text-shadow:none!important; }
+  .resume-top .text-button { display:none; }
+  .resume-top { margin-bottom:24px; }
+  .resume-section { padding-block:20px; }
+  .resume-item,.resume-skills { break-inside:avoid; }
+}
+
+html[data-theme="dark"] .studio-site #contact { box-shadow:var(--panel-shadow); }
+/* Component CSS can load after the root sheet during client navigation. */
+.studio-site .learning-journey .learning-node { background:#e1b52b;border-color:var(--line-strong); }
+.studio-site .learning-journey .learning-node-fill { background:#e1b52b; }
+.studio-site .learning-journey .learning-node-number { color:#000; }
+.studio-site .activity-stats strong span { font:inherit;letter-spacing:inherit;margin:0;color:inherit; }
+.studio-site .activity-stats strong .metric-accessible { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+.studio-site #about .about-grid .activity-card { border-radius:24px; }
+@media(max-width:900px){.studio-site .studio-hero .robot-caption{bottom:10px}}
