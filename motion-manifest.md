@@ -11,3 +11,5 @@ RobotHead is mounted only inside the hero’s absolute clipped background. A sin
 User explicitly requested ongoing robot motion and no OS reduced-motion support; that remains the operating choice. Existing manual diagram animation controls are preserved.
 
 Whole-page scroll: GSAP eases wheel movement in 0.46s and section anchors in 0.55–1.15s based on distance. Phone swipes keep native momentum. Independent terminal/project scrolling and keyboard cancellation are preserved.
+
+Voice cues use one HTML audio element and two locally generated Kokoro recordings. Greeting attempts autoplay, defers to first gesture when blocked; second cue follows 50 seconds of visible homepage time and waits for greeting completion. Captions, mute/replay, visibility and route cleanup are implemented. Mobile navigation isolates background input without changing body/root overflow, preserving sticky header and scroll geometry.

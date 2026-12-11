@@ -37,3 +37,14 @@ Cloud Chrome through CUA, localhost Sites preview:
 - The only page.tsx change is terminal shortcut group semantics: verified exact equality to prior source after that substitution. All portfolio text/data and destinations remain unchanged. No API, resume, privacy, terms, configuration or asset deletions.
 - npm run typecheck passed; optimized next build passed; static motion contract audit passed. Browser log sample contained extension metadata errors, not application errors.
 - Cloud WebGL is unavailable, so actual GPU rendering remains visually unverified. Fallback verified. Procedural camera now fits narrow aspect ratios; robot scroll listener removed.
+
+
+## Voice and scrolled navigation — 11 December 2026
+- Reproduced the reported menu bug at a scrolled position: body overflow:hidden made sticky header top become -1512 while the nav remained at y70. Header/close button disappeared. Final fix avoids body/root overflow mutation entirely; wheel/touch/key events are contained within the open modal menu, main/footer stay inert, and viewport width stays stable.
+- Scroll spy now derives the current section from all navigation targets, throttled with requestAnimationFrame; measured header height positions the mobile panel and bounds its scroll area.
+- CUA direct-tap checks at lower sections: opening/closing left scrollY exactly7376; Contact navigation arrived scrollY8228 with contact y94.625, opening menu retained those values and highlighted Contact; header top0. Escape returned focus to the toggle. Locator-click tests initially introduced their own scroll-into-view movement, so final stability evidence uses direct browser taps.
+- Two offline Kokoro clips generated with Puck/Michael blend and 5% pitch reduction; hello1.488s/12140bytes, follow-up6.792s/54572bytes. FFmpeg decoding and duration/budget test passed. Actual playback state and captions verified through the HTML audio element. Voice tone is configured, not independently audited by a human listener.
+- Real-time delay check: greeting finished, follow-up source remained absent at the intermediate check, then switched and played around50seconds after page load; caption showed the full second line. No overlapping audio element.
+- Test iframe with autoplay explicitly denied produced status blocked, time0 and Hear me. Clicking Hear me changed status to speaking, pausedfalse and the greeting caption. Mute/replay tested; stored mute restored an Unmute control after reload.
+- Voice tracks visible homepage time, pauses on hidden document and unmount, offers persistent mute/replay and captions; no speech model/API runs on a visitor device. Native mobile swiping remains unchanged outside the open menu.
+- npm run typecheck, optimized npm run build, node scripts/test-robot-audio.mjs and static motion audit passed. Existing project, skill, AI-product, contact and legal content preserved.

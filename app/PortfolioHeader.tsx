@@ -29,12 +29,28 @@ export default function PortfolioHeader() {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.find(entry => entry.isIntersecting);
-      if (visible) setCurrentSection(`#${visible.target.id}`);
-    }, { rootMargin: "-15% 0px -65% 0px" });
-    document.querySelectorAll("main section[id]").forEach(section => observer.observe(section));
-    return () => observer.disconnect();
+    const sections = navigation.filter(([, href]) => href.startsWith("#"))
+      .map(([, href]) => document.querySelector<HTMLElement>(href)).filter((node): node is HTMLElement => Boolean(node));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const headerHeight = headerRef.current?.offsetHeight ?? 70;
+      headerRef.current?.style.setProperty("--header-height", `${headerHeight}px`);
+      let current = "";
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= headerHeight + 100) current = `#${section.id}`;
+      }
+      setCurrentSection(current);
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const resize = new ResizeObserver(queue);
+    if (headerRef.current) resize.observe(headerRef.current);
+    const main = document.querySelector("main");
+    if (main) resize.observe(main);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+    return () => { cancelAnimationFrame(frame); resize.disconnect(); window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); };
   }, []);
 
   useGSAP(() => {
@@ -93,16 +109,47 @@ export default function PortfolioHeader() {
 
   useEffect(() => {
     if (!compact || !mobile) return;
-    const oldOverflow = document.body.style.overflow;
+    const nav = navRef.current;
+    let touchY = 0;
+    // Preserve viewport width and scroll position. Changing root/body overflow
+    // triggers responsive reflow and ScrollTrigger refresh in the long page.
+    const mayScroll = (target: EventTarget | null, delta: number) => {
+      if (!nav || !(target instanceof Node) || !nav.contains(target)) return false;
+      return delta < 0 ? nav.scrollTop > 0 : nav.scrollTop + nav.clientHeight < nav.scrollHeight - 1;
+    };
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !mayScroll(event.target, event.deltaY)) event.preventDefault();
+    };
+    const touchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
+    const touchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      const nextY = event.touches[0].clientY;
+      if (!mayScroll(event.target, touchY - nextY)) event.preventDefault();
+      touchY = nextY;
+    };
+    const keyScroll = (event: KeyboardEvent) => {
+      const steps: Record<string, number> = { ArrowDown: 40, ArrowUp: -40, PageDown: 300, PageUp: -300, Home: -Infinity, End: Infinity, " ": event.shiftKey ? -300 : 300 };
+      if (!(event.key in steps) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === " " && event.target instanceof Element && event.target.closest("button")) return;
+      event.preventDefault();
+      if (nav) nav.scrollTop += Number.isFinite(steps[event.key]) ? steps[event.key] : steps[event.key] > 0 ? nav.scrollHeight : -nav.scrollHeight;
+    };
+    window.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: false });
+    document.addEventListener("keydown", keyScroll);
     const mainAndFooter = Array.from(document.querySelectorAll<HTMLElement>("main, .underpage-footer"));
     const previousInert = mainAndFooter.map(node => node.inert);
     mainAndFooter.forEach(node => { node.inert = true; });
-    document.body.style.overflow = "hidden";
+
     window.dispatchEvent(new CustomEvent("portfolio:menu-state", { detail: { open: true } }));
     // Focus waits for no visual animation: the curtain never delays keyboard access.
     navRef.current?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
     return () => {
-      document.body.style.overflow = oldOverflow;
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touchMove);
+      document.removeEventListener("keydown", keyScroll);
       mainAndFooter.forEach((node, index) => { node.inert = previousInert[index]; });
       window.dispatchEvent(new CustomEvent("portfolio:menu-state", { detail: { open: false } }));
     };

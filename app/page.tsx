@@ -9,6 +9,7 @@ import ProjectExplorer from "./ProjectExplorer";
 import LearningJourney from "./LearningJourney";
 import PortfolioHeader from "./PortfolioHeader";
 import RobotHead from "./RobotHead";
+import RobotVoice from "./RobotVoice";
 import ContactComposer from "./ContactComposer";
 import UnderpageFooter from "./UnderpageFooter";
 import { scrollToPortfolioSection } from "./portfolio-scroll";
@@ -235,6 +236,7 @@ export default function Home() {
 
   return (
     <div className="site-shell studio-site">
+      <RobotVoice />
       <div className="portfolio-foreground">
       <PortfolioHeader />
       <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
