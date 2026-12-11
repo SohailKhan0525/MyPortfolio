@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
-import ThemeToggle from "./ThemeToggle";
 import { gsap, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
 import "./navigation-motion.css";
@@ -147,7 +146,7 @@ export default function PortfolioHeader() {
       <span className="navigation-note">Python, machine learning &amp; things I’m building.</span>
     </nav>
     <div className="header-actions">
-      <ThemeToggle />
+      <a className="studio-header-contact" href="#contact" onClick={() => closeMenu()}>Let’s talk <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
       <button ref={menuRef} className="mobile-menu-button" aria-controls="primary-navigation" data-sound type="button"
         onClick={() => setMobile(value => !value)} aria-expanded={mobile} aria-label={mobile ? "Close navigation" : "Open navigation"}>
         <span className="menu-glyph" aria-hidden="true"><span className="menu-line-first" /><span className="menu-line-last" /></span>

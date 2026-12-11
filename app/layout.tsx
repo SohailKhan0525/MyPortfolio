@@ -18,6 +18,7 @@ import "./scroll-performance.css";
 import "./portfolio-refinement.css";
 import "./motion-choreography.css";
 import "./gsap-redesign.css";
+import "./white-studio.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mohdzaheeruddin0525.vercel.app"),
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
+  colorScheme: "light",
   themeColor: THEME_COLORS.light,
 };
 

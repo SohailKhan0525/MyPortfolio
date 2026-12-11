@@ -1,0 +1,24 @@
+# White studio integration
+
+Update the existing Next.js portfolio for Mohd Zaheer Uddin. Main action: explore real Python/ML work and contact for internships. Preserve every existing project record, AI product record/status, terminal command, contribution chart, learning milestone, skill, visitor analytics, résumé, legal route and asset. Keep framework, backend and deployment configuration.
+
+Art direction: white studio, black typography, medium blue #3269ce, green #39a866 and yellow #e1b52b. Spacious editorial headings, tactile rim buttons, soft card edges, original floating robot head. The robot has no body, arms, platform or surrounding props. White ceramic shell, glossy black visor, large friendly eyes, a tiny smile, blue ear caps, yellow antenna and green status light. Real Three.js environment lighting; detailed SVG fallback for unavailable WebGL.
+
+Sections: introduction and robot; working desk (existing terminal); input-to-model process (existing DataInstrument); all seven selected projects; all three AI products; about and GitHub contributions; four-step journey; seven skills; contact including original channels plus an email-draft composer; existing live analytics; footer and legal links. Auxiliary routes retain their content.
+
+Motion: existing GSAP section rules, SplitText reveals, project Flip transitions, AI disclosure animation and sticky stack, journey scroll-progress rail, contribution/analytics counters, footer scroll reveal, and magnetic controls stay active. Robot uses isolated Three.js pointer tracking, blinks and gentle floating. Contact composer entrance uses existing Reveal. Offscreen and hidden renderer pauses. Reduced-motion support stays removed per user direction. Mobile changes the hero/desk to single-column, keeps all text in flow, and sizes the robot independently of text. Verify via build/typecheck, source content invariants and browser interactions.
+
+## designs.here source studies applied
+Public React/CSS read on 11 December 2026. Licence permits own/client projects and shipping in products; no standalone component redistribution. These are portfolio-specific adaptations, not a component library.
+1. /designs/rim-button/ — layered rim/padding backgrounds, inset lighting, press feedback: primary CTA.
+2. /designs/button/ — compact inline-flex secondary controls and focus treatment.
+3. /designs/badge/ — rounded raised pills: original project technology tags and AI status.
+4. /designs/status-dot/ — small indicator beside actual availability and terminal readiness (no fabricated service status).
+5. /designs/key-chip/ — tactile keyboard hints in the existing functional terminal.
+6. /designs/hero/ — explicit hero/nav hierarchy, measured copy and staged visual.
+7. /designs/feature-grid/ — responsive spaced tools grid with coloured icon squares.
+8. /designs/bento-grid/ — varied-width about/contribution composition, inset rounded cards.
+9. /designs/contact-form/ — labelled fields and character count; real mailto draft handoff, no pretend send.
+10. /designs/footer-glow/ — contained footer, grouped links and bottom attribution; adapted to white with a restrained coloured edge.
+
+Previous MotionSites studies remain composition references: character studio, experiments gallery, racing portfolio, living portrait hero and Orvante agency. Preserve genuine portfolio content rather than adding third-party client work or an unrelated image gallery.
