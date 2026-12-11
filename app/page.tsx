@@ -1,59 +1,257 @@
 "use client";
-import Link from "next/link";
-import { useRef, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "./gsap";
-import DataSculpture from "./DataSculpture";
-import { projects, skills, aiEra } from "./portfolio-content";
 
-const Arrow = () => <span aria-hidden="true">↗</span>;
-const email = "sohailkhannnn.0525@gmail.com";
-const journey = [["01", "Python foundations", "Core syntax, OOP, files, data structures"], ["02", "ML experiments", "Regression, classification, evaluation"], ["03", "Interactive apps", "Turning models into usable tools"], ["04", "Better engineering", "Responsive UI, deployment, accessibility"]];
-function SectionLabel({ number, children }: { number: string; children: React.ReactNode }) { return <div className="c-label"><span>{number} /</span> {children}</div>; }
+import { gsap, useGSAP } from "./gsap";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import LiveStats from "./LiveStats";
+import ProjectDisclosures from "./ProjectDisclosures";
+import DataInstrument from "./DataInstrument";
+import ProjectExplorer from "./ProjectExplorer";
+import LearningJourney from "./LearningJourney";
+import PortfolioHeader from "./PortfolioHeader";
+import RobotCompanion from "./RobotCompanion";
+import UnderpageFooter from "./UnderpageFooter";
+import { scrollToPortfolioSection } from "./portfolio-scroll";
+import { usePortfolioMotion } from "./MotionPreferences";
+import { AnimatedHeading, AnimatedMetric, CopyLabel, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
+import { ArrowDown, ArrowUpRight, Briefcase, Check, Code, GithubLogo, LinkedinLogo, PaperPlaneTilt, Sparkle } from "@phosphor-icons/react";
+
+type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
+
+const projects = [
+  ["01", "House Price Prediction", "Regression", "Predicting house prices with Python and a practical ML workflow.", ["Python", "pandas", "NumPy", "scikit learn"], "https://housepriceprediction-rqo8ykwgldxbpemwl6kvok.streamlit.app/", "https://github.com/SohailKhan0525/HousePricePrediction"],
+  ["02", "Global Earthquake Prediction", "Classification", "An applied classification project exploring earthquake prediction.", ["Python", "pandas", "NumPy", "scikit learn"], "https://github.com/SohailKhan0525/Global-Earthquake-Prediction", "https://github.com/SohailKhan0525/Global-Earthquake-Prediction"],
+  ["03", "Heart Disease Prediction", "Logistic regression", "A Streamlit app turning a classification model into an interactive experience.", ["Python", "scikit learn", "Streamlit"], "https://heartdiseaseml-4zrcurmudxpfxbwygcuyytm.streamlit.app/", "https://github.com/SohailKhan0525/HeartDiseaseML"],
+  ["04", "Student Management", "Python app", "A practical student management application with a hosted interface.", ["Python", "Streamlit"], "https://studentmanagementproject-ulj54ytmcyj55upzakbzhn.streamlit.app/", "https://github.com/SohailKhan0525/StudentManagementProject"],
+  ["05", "Student Pass / Fail Predictor", "Classification", "A small interactive application for predicting student outcomes.", ["Python", "scikit learn", "Streamlit"], "https://studentfailpasspredictor-hjymwbpsp4bksec9ycb2xz.streamlit.app/", "https://github.com/SohailKhan0525/StudentFailPassPredictor"],
+  ["06", "Bank Management", "Python app", "A practical project focused on application logic and Python fundamentals.", ["Python", "Streamlit"], "https://bankmanagementproject-brt9pt282uavy8ddzzy7ql.streamlit.app/", "https://github.com/SohailKhan0525/BankManagementProject"],
+  ["07", "File Handling", "Python CLI", "A focused project for everyday file operations and application code.", ["Python", "OOP", "pathlib", "JSON"], "https://github.com/SohailKhan0525/File_Handling_Project", "https://github.com/SohailKhan0525/File_Handling_Project"],
+] as const;
+
+const skills = [["Python", "Primary language"], ["scikit learn", "ML workflows"], ["pandas", "Data analysis"], ["NumPy", "Numerical computing"], ["Streamlit", "Interactive apps"], ["Git / GitHub", "Version control"], ["HTML / CSS / JS", "Web foundations"]];
+
+const aiEra = [
+  {
+    id: "loopproof",
+    name: "LoopProof",
+    tag: "SaaS product",
+    status: "Building",
+    blurb: "A testimonial tool for solo founders and indie hackers. Collect feedback through a link, approve and embed it, then use AI to draft LinkedIn and X posts from approved testimonials.",
+    why: "I wrote the product spec and am building it with an AI coding agent: domain, services, then pages. I make the product and data decisions.",
+    stack: ["Next.js", "Appwrite", "Cloudflare Pages", "Gemini API", "Clerk"],
+  },
+  {
+    id: "qofeno",
+    name: "Qofeno Labs",
+    tag: "Web tools platform",
+    status: "~85% complete",
+    blurb: "A platform aiming for 1,000+ free and paid web tools. Lightweight jobs run on serverless functions; PDF, image, and media processing use cloud containers that scale to zero.",
+    why: "AI helps me scaffold a system I’m still learning to build. I use the project to study how its architecture and services work together.",
+    stack: ["React", "Vite", "Appwrite", "Azure Container Apps", "Cloudflare"],
+  },
+  {
+    id: "agentx",
+    name: "AI AgentX CLI",
+    tag: "Open-source CLI",
+    status: "Live · 26,000+ downloads",
+    blurb: "An open-source command-line tool published on npm and used by other developers.",
+    why: "The code is public. I read and test AI-assisted changes before publishing them for other developers to run.",
+    stack: ["Node.js", "npm", "CLI tooling"],
+  },
+] as const;
+
+function requestClickSound() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("portfolio:click-sound"));
+}
+
+function Contributions() {
+  const [days, setDays] = useState<Contribution[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch("https://github-contributions-api.jogruber.de/v4/SohailKhan0525?y=last", { cache: "no-store" })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        if (!alive) return;
+        const items = Array.isArray(data.contributions) ? data.contributions as Contribution[] : [];
+        setDays(items);
+        setTotal(Number(data.total?.lastYear ?? items.reduce((s, d) => s + d.count, 0)));
+      })
+      .catch(() => { if (alive) setFailed(true); })
+      .finally(() => alive && setLoading(false));
+    return () => { alive = false; };
+  }, []);
+  const active = days.filter(d => d.count > 0).length;
+  const streak = useMemo(() => {
+    let n = 0;
+    for (const d of [...days].sort((a, b) => b.date.localeCompare(a.date))) {
+      if (d.count) n++;
+      else if (n) break;
+    }
+    return n;
+  }, [days]);
+  return (
+    <Reveal className="surface activity-card" sequence variant="panel">
+      <div className="activity-head">
+        <div>
+
+          <h3>{loading ? "Loading activity…" : failed ? "GitHub activity unavailable" : `${total} contributions`}</h3>
+          <p>Public contribution activity from the last 12 months.</p>
+        </div>
+        <MotionLink className="button button-secondary" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo size={17} /> GitHub <ArrowUpRight size={15} /></MotionLink>
+      </div>
+      <div className="activity-stats">
+        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={total} />}</strong><span>Contributions</span></div>
+        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={active} />}</strong><span>Active days</span></div>
+        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={streak} />}</strong><span>Current streak</span></div>
+      </div>
+      {!failed && <><div className="contribution-grid" aria-label="GitHub contribution activity">
+        {days.slice(-182).map(day => <span key={day.date} className={`level-${day.level}`} title={`${day.count} contributions · ${day.date}`} />)}
+      </div>
+      <div className="activity-legend"><span>Less</span>{[0, 1, 2, 3, 4].map(level => <i key={level} className={`level-${level}`} />)}<span>More</span></div></>}
+    </Reveal>
+  );
+}
+
+function Terminal() {
+  const { reduced } = usePortfolioMotion();
+  const commands = ["help", "about", "projects", "ai", "skills", "contact", "clear"];
+  const [input, setInput] = useState("");
+  const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate, ML & Data Science", "building practical Python + ML projects."]);
+  const [index, setIndex] = useState(-1);
+  const [ready, setReady] = useState(false);
+  const [bootLines, setBootLines] = useState(0);
+  const historyRef = useRef<HTMLDivElement>(null);
+  const terminalRef = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    if (reduced || !terminalRef.current) return;
+    const lines = terminalRef.current.querySelectorAll('.terminal-line, .terminal-boot > div');
+    if (lines.length) gsap.fromTo(Array.from(lines).slice(-4), { y: 6, opacity: .55 }, { y: 0, opacity: 1, stagger: .035, duration: .3, clearProps: 'transform,opacity' });
+  }, { scope: terminalRef, dependencies: [history, bootLines, reduced], revertOnUpdate: true });
+
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setBootLines(1), 180),
+      window.setTimeout(() => setBootLines(2), 360),
+      window.setTimeout(() => setReady(true), 520),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
+
+  useEffect(() => {
+    const node = historyRef.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [history]);
+
+  const output = (cmd: string) => cmd === "help"
+    ? ["help      show commands", "about     current focus", "projects  selected work", "ai        what I'm building with AI", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
+    : cmd === "about" || cmd === "whoami"
+      ? ["Mohd Zaheer Uddin", "CSIT undergraduate, ML & Data Science", "building practical Python + ML projects."]
+      : cmd === "projects" || cmd === "ls"
+        ? projects.map(p => `${p[0]}  ${p[1]}`)
+        : cmd === "ai"
+          ? [...aiEra.map(a => `${a.name} — ${a.status}`), "scroll to \"Building with AI\" section for the full story"]
+          : cmd === "skills"
+          ? ["Python · scikit learn · pandas · NumPy", "Streamlit · Git/GitHub · HTML/CSS/JS"]
+          : cmd === "contact"
+            ? ["Opening contact section…"]
+            : [`command not found: ${cmd}`, `type "help" to see available commands`];
+
+  const runCommand = (value: string) => {
+    const cmd = value.trim().toLowerCase();
+    if (!cmd || !ready) return;
+    requestClickSound();
+    if (cmd === "clear") {
+      setHistory([]);
+      setInput("");
+      setIndex(-1);
+      return;
+    }
+    setHistory(h => [...h, `$ ${value.trim()}`, ...output(cmd)].slice(-100));
+    setInput("");
+    setIndex(-1);
+    if (cmd === "contact") scrollToPortfolioSection("contact");
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    runCommand(input);
+  };
+
+  const key = (e: KeyboardEvent<HTMLInputElement>) => {
+    const items = history.filter(x => x.startsWith("$ ")).map(x => x.slice(2));
+    if (e.key === "Tab" && !e.shiftKey && input.trim()) {
+      const match = commands.find(c => c.startsWith(input.trim().toLowerCase()) && c !== input.trim().toLowerCase());
+      if (match) { e.preventDefault(); setInput(match); }
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!items.length) return;
+      const n = Math.min(index + 1, items.length - 1);
+      setIndex(n);
+      setInput(items[items.length - 1 - n] ?? "");
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (index <= 0) {
+        setIndex(-1);
+        setInput("");
+      } else {
+        const n = index - 1;
+        setIndex(n);
+        setInput(items[items.length - 1 - n] ?? "");
+      }
+    }
+  };
+
+  return (
+    <div ref={terminalRef} className="hero-terminal-real" dir="ltr">
+      <div className="terminal-top"><div className="terminal-top-left"><span className="terminal-tab">portfolio.py</span><span className="terminal-title">zsh: portfolio</span></div><span className="terminal-status"><i /> {ready ? "ready" : "booting"}</span></div>
+      <div className="terminal-screen">
+        <div className="terminal-boot" aria-live="polite">{bootLines >= 1 && <div><b>portfolio@zaheer</b>:~$ ./start.sh</div>}{bootLines >= 2 && <div><span>{ready ? "profile loaded. terminal ready." : "loading profile…"}</span></div>}</div>
+        <div ref={historyRef} className="terminal-history" aria-live="polite" aria-label="Terminal output">{history.slice(-14).map((line, i) => <div key={`${line}-${i}`} className={`terminal-line ${line.startsWith("$ ") ? "terminal-command" : "terminal-output-line"}`}>{line}</div>)}</div>
+        <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={!ready} placeholder={ready ? "type a command…" : "booting…"} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!ready || !input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
+        <div className="terminal-help"><span>↑↓ history / Tab complete / Enter run</span><div className="terminal-quick" aria-label="Quick terminal commands">{["help", "projects", "ai", "skills", "about"].map(cmd => <MotionButton key={cmd} type="button" className="terminal-chip" disabled={!ready} aria-label={`Run ${cmd} command`} onClick={() => runCommand(cmd)}>{cmd}</MotionButton>)}</div></div>
+      </div>
+      <div className="terminal-bottom"><span>Portfolio shell v1.1</span><span>Type or tap a command</span></div>
+    </div>
+  );
+}
 
 export default function Home() {
-  const root = useRef<HTMLDivElement>(null);
-  const detail = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState(0);
-  const [filter, setFilter] = useState("All");
-  const [menu, setMenu] = useState(false);
   const [copied, setCopied] = useState(false);
-  const project = projects[selected];
-  const visible = projects.filter(p => filter === "All" || (filter === "Machine learning" ? ["01", "02", "03", "05"].includes(p[0]) : ["04", "06", "07"].includes(p[0])));
-  useGSAP(() => {
-    gsap.from(".c-hero-line > span", { yPercent: 115, stagger: .12, duration: 1.15, ease: "power4.out" });
-    gsap.from(".c-hero-meta, .c-hero-bottom", { opacity: 0, y: 16, duration: .9, delay: .35 });
-    gsap.from(".c-nav", { y: -20, opacity: 0, duration: .7 });
-    gsap.to(".c-process-line", { scaleX: 1, ease: "none", scrollTrigger: { trigger: "#process", start: "top 80%", end: "bottom 65%", scrub: .8 } });
-    gsap.from(".c-process-step", { y: 24, stagger: .12, duration: .8, scrollTrigger: { trigger: "#process", start: "top 80%" } });
-    gsap.from("#work .c-section-head h2", { x: -45, opacity: .2, duration: .9, scrollTrigger: { trigger: "#work", start: "top 80%" } });
-    gsap.from(".c-ai-item", { y: 36, opacity: 0, stagger: .15, duration: .8, scrollTrigger: { trigger: "#ai-era", start: "top 75%" } });
-    gsap.fromTo(".c-about-statement span", { opacity: .25 }, { opacity: 1, stagger: .2, ease: "none", scrollTrigger: { trigger: "#about", start: "top 75%", end: "bottom 75%", scrub: .6 } });
-    gsap.from(".c-journey-rail", { scaleX: 0, transformOrigin: "left", ease: "none", scrollTrigger: { trigger: "#journey", start: "top 80%", end: "bottom 70%", scrub: .7 } });
-    gsap.from(".c-skill", { x: 25, opacity: 0, stagger: .06, duration: .6, scrollTrigger: { trigger: "#skills", start: "top 75%" } });
-    gsap.from(".c-contact-title", { y: 45, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: "#contact", start: "top 80%" } });
-    gsap.from(".c-footer > *", { opacity: 0, stagger: .1, duration: .6, scrollTrigger: { trigger: ".c-footer", start: "top 98%" } });
-    document.fonts.ready.then(() => { if (root.current) ScrollTrigger.refresh(); });
-  }, { scope: root });
-  useGSAP(() => { gsap.fromTo(detail.current, { opacity: .3, y: 12 }, { opacity: 1, y: 0, duration: .45, ease: "power2.out" }); }, { scope: detail, dependencies: [selected], revertOnUpdate: true });
-  async function copyEmail() { try { await navigator.clipboard.writeText(email); setCopied(true); } catch { location.href = `mailto:${email}`; } }
-  function changeFilter(value: string) { setFilter(value); if (value === "Machine learning") setSelected(0); if (value === "Python apps") setSelected(3); }
-  return <div ref={root} className="cinematic">
-    <a className="c-skip" href="#intro">Skip to content</a>
-    <header className="c-nav"><a className="c-brand" href="#top" aria-label="Mohd Zaheer Uddin, home"><span className="c-monogram">z.</span><span>MOHD ZAHEER<br/>UDDIN</span></a><nav aria-label="Primary navigation" className={menu ? "c-links is-open" : "c-links"} id="c-navigation" onKeyDown={e => { if (e.key === "Escape") { setMenu(false); root.current?.querySelector<HTMLButtonElement>(".c-menu")?.focus(); } }}>{[["Work", "work"], ["Explorations", "ai-era"], ["About", "about"], ["Contact", "contact"]].map(([name, id]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{name}</a>)}<Link href="/resume">Résumé <Arrow/></Link></nav><span className="c-available"><i/> Open to internships</span><button className="c-menu" aria-expanded={menu} aria-controls="c-navigation" onClick={() => setMenu(!menu)} onKeyDown={e => { if (e.key === "Escape") setMenu(false); }}>{menu ? "Close −" : "Menu +"}</button></header>
-    <main id="top">
-      <section id="intro" className="c-hero">
-        <div className="c-hero-meta"><span>INDEPENDENT MIND. CURIOUS BY DEFAULT.</span><span>PORTFOLIO — 2026</span></div>
-        <div className="c-hero-copy"><p className="c-eyebrow"><span/> PYTHON · MACHINE LEARNING · APPLIED CURIOSITY</p><h1><span className="c-hero-line"><span>Making data</span></span><span className="c-hero-line"><span>mean <em>more.</em></span></span></h1><p className="c-intro-copy">I’m Zaheer. A CSIT undergraduate turning questions into models, and models into things you can use.</p><a className="c-pill" href="#work">Explore my work <span>↘</span></a></div>
-        <div className="c-scene"><DataSculpture/><div className="c-scene-note"><span><i/> FIG. 01 — THE LEARNING LOOP</span><span>DATA → STRUCTURE → POSSIBILITY</span></div><span className="c-axis c-axis-top">Y +</span><span className="c-axis c-axis-bottom">X +</span></div>
-        <div className="c-hero-bottom"><span>LEARNING BY BUILDING.<br/><b>ALWAYS A WORK IN PROGRESS.</b></span><a href="#process">SCROLL TO DISCOVER <span>↓</span></a><span>07 SELECTED PROJECTS<br/><b>ONE CONTINUOUS EXPERIMENT.</b></span></div>
-      </section>
-      <section id="process" className="c-process c-section"><SectionLabel number="01">FROM QUESTION TO SOMETHING REAL</SectionLabel><div className="c-process-title"><h2>A little curiosity.<br/>A working outcome.</h2><p>My focus is practical: understand the data, explore a model, and give the idea an interface.</p></div><div className="c-process-track" data-illustration><div className="c-process-line"/>{[["01", "Data", "Find the question."], ["02", "Model", "Explore the pattern."], ["03", "Application", "Make it useful."]].map(([n,t,d]) => <div className="c-process-step" key={n}><span className="c-process-dot">{n}</span><h3>{t}</h3><p>{d}</p></div>)}</div><p className="c-caption">A conceptual workflow — every project is another chance to learn.</p></section>
-      <section id="work" className="c-section"><SectionLabel number="02">SELECTED WORK / 07</SectionLabel><div className="c-section-head"><h2>Ideas, put<br/><em>to work.</em></h2><p>Small experiments. Real applications.<br/>Built with Python and a reason to keep learning.</p></div><div className="c-filters" aria-label="Filter projects">{["All", "Machine learning", "Python apps"].map(f => <button key={f} aria-pressed={filter === f} onClick={() => changeFilter(f)}>{f}<span>{f === "All" ? "07" : f === "Machine learning" ? "04" : "03"}</span></button>)}</div><div className="c-work-grid"><div className="c-project-list" aria-label="Choose a project">{visible.map(p => <button key={p[0]} aria-pressed={project[0] === p[0]} onClick={() => setSelected(projects.findIndex(item => item[0] === p[0]))}><span>{p[0]}</span><strong>{p[1]}</strong><Arrow/></button>)}</div><div className="c-project-detail" ref={detail} aria-live="polite"><div className="c-project-top"><span>{project[2]}</span><span>STUDY / {project[0]}</span></div><div className="c-project-art" data-illustration aria-hidden="true"><svg viewBox="0 0 600 240"><g fill="none" stroke="currentColor">{Array.from({length: 16}, (_, i) => <path key={i} opacity={.2 + i * .035} d={`M 30 ${195-i*4} Q ${160+selected*8} ${210-i*12} 300 ${90+i*3} T 570 ${35+i*10}`}/>)}<path opacity=".25" d="M30 20V215H570"/>{Array.from({length: 26}, (_, i) => <circle key={i} cx={40+i*20} cy={170-Math.sin(i*.8+selected)*35-i*3} r="2" fill="currentColor"/>)}</g></svg><span>EXPLORATION / {project[2].toUpperCase()}<br/>CONCEPTUAL DATA STUDY</span></div><h3>{project[1]}</h3><p>{project[3]}</p><div className="c-tags">{project[4].map(t => <span key={t}>{t}</span>)}</div><div className="c-project-actions"><a href={project[5]} target="_blank" rel="noreferrer">Open project <Arrow/></a><a href={project[6]} target="_blank" rel="noreferrer">View source <Arrow/></a></div></div></div></section>
-      <section id="ai-era" className="c-section c-ai"><SectionLabel number="03">THE NEXT CHAPTER</SectionLabel><div className="c-section-head"><h2>Building<br/>with <em>AI.</em></h2><p>I write the specs, choose the architecture, and review the code. AI helps me build while I learn the fundamentals.</p></div><div className="c-ai-list">{aiEra.map((item,i) => <article className="c-ai-item" key={item.id}><span className="c-ai-number">0{i+1}</span><div><div className="c-ai-meta"><span>{item.tag}</span><span>{item.status}</span></div><h3>{item.name}</h3><p>{item.blurb}</p><details onToggle={() => ScrollTrigger.refresh()}><summary>My role <span>+</span></summary><p>{item.why}</p></details><div className="c-tags">{item.stack.map(t => <span key={t}>{t}</span>)}</div></div><span className="c-ai-symbol" aria-hidden="true">{["◎", "⌘", ">_"][i]}</span></article>)}</div></section>
-      <section id="about" className="c-section c-about"><SectionLabel number="04">THE PERSON BEHIND THE PROJECTS</SectionLabel><p className="c-about-statement"><span>A curious mind.</span> <span>A Python habit.</span> <span>A lot left</span> <span>to discover.</span></p><div className="c-about-bottom"><span className="c-coordinate">MOHD ZAHEER UDDIN<br/>CSIT UNDERGRADUATE</span><p>I’m focused on machine learning, data analysis, and practical web development. I learn by building, testing ideas, and understanding what makes them work.</p><a className="c-text-link" href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer">Follow the progress <Arrow/></a></div></section>
-      <section id="journey" className="c-section"><SectionLabel number="05">CONTINUOUSLY LEARNING</SectionLabel><div className="c-section-head"><h2>One step.<br/>Then <em>the next.</em></h2><p>From the first Python script to models, applications, and better engineering.</p></div><div className="c-journey"><div className="c-journey-rail"/>{journey.map(([n,t,d]) => <article key={n}><span>{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
-      <section id="skills" className="c-section c-skills"><div><SectionLabel number="06">MY WORKING TOOLKIT</SectionLabel><h2>Tools for<br/><em>the thinking.</em></h2><p>The languages and libraries behind the experiments.</p></div><div className="c-skill-list">{skills.map(([name,desc],i) => <div className="c-skill" key={name}><span>0{i+1}</span><h3>{name}</h3><p>{desc}</p></div>)}</div></section>
-      <section id="contact" className="c-section c-contact"><SectionLabel number="07">OPEN TO WHAT’S NEXT</SectionLabel><div className="c-contact-heading"><h2 className="c-contact-title">Let’s build<br/><em>something.</em></h2><a href={`mailto:${email}`} className="c-contact-arrow" aria-label="Email Zaheer"><Arrow/></a></div><div className="c-contact-bottom"><p>Have a project, an internship,<br/>or a good question? Let’s talk.</p><div><a className="c-email" href={`mailto:${email}`}>{email}</a><button className="c-copy" onClick={copyEmail} aria-live="polite">{copied ? "Copied ✓" : "Copy email +"}</button></div><div className="c-socials"><a href="https://www.linkedin.com/in/mohd-zaheer-uddin-166b3b356/" target="_blank" rel="noreferrer">LinkedIn <Arrow/></a><a href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer">GitHub <Arrow/></a><Link href="/resume">Résumé <Arrow/></Link></div></div></section>
-    </main><footer className="c-footer"><span>© {new Date().getFullYear()} MOHD ZAHEER UDDIN</span><span>BUILT WITH CURIOSITY & CODE.</span><a href="#top">BACK TO TOP ↑</a></footer>
-  </div>;
+  const email = "sohailkhannnn.0525@gmail.com";
+  const linkedin = "https://www.linkedin.com/in/mohd-zaheer-uddin-166b3b356/";
+
+  const copyEmail = async () => {
+    requestClickSound();
+    try { await navigator.clipboard.writeText(email); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    catch { window.location.href = `mailto:${email}`; }
+  };
+
+  return (
+    <div className="site-shell">
+      <RobotCompanion />
+      <div className="portfolio-foreground">
+      <PortfolioHeader />
+      <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
+        <div className="folio-line section-pad"><span>Mohd Zaheer Uddin / Portfolio</span><span>Python, models &amp; working things</span><span>2026</span></div>
+        <MotionSection id="intro" className="hero hero-with-companion section-pad"><div className="hero-copy"><span className="hero-kicker"><i /> CSIT undergraduate · Open to internships</span><AnimatedHeading>I build Python apps and machine learning projects.</AnimatedHeading><Reveal delay={0.16}><p className="hero-description">I’m a CSIT undergraduate learning through datasets, models, and working apps.</p></Reveal><Reveal delay={0.24}><div className="hero-actions"><MotionLink className="button button-primary" data-sound href="#work">See the work <ArrowDown size={17} /></MotionLink><MotionButton className="text-button" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={16} /> : <PaperPlaneTilt size={16} />}</CopyLabel></MotionButton></div></Reveal><Reveal delay={0.32}><div className="proof-row"><span>7 projects</span><span>Python + ML focus</span><span>Open to internships</span></div></Reveal></div><Reveal className="hero-art" delay={0.16} variant="panel"><div className="terminal-caption"><span>01 / The working desk</span><ArrowDown size={18} aria-hidden="true" /></div><Terminal /><p className="hero-note">Try <b>help</b>, <b>projects</b>, <b>skills</b>, or <b>about</b>.</p></Reveal><div className="hero-process"><span className="process-caption">From a question<br />to something that works.</span><DataInstrument /></div></MotionSection>
+        <MotionSection id="work" className="section-pad section-block"><SectionHeading title="Selected projects">Select a project to see the app and its source code.</SectionHeading><ProjectExplorer projects={projects} /></MotionSection>
+        <MotionSection id="ai-era" className="section-pad section-block ai-era"><SectionHeading title="Building with AI">I use AI coding agents while learning the fundamentals. I write the specs, choose the architecture, and review the code. These are the products I’m working on.</SectionHeading><ProjectDisclosures items={aiEra} /></MotionSection>
+        <MotionSection id="about" className="section-pad section-block"><SectionHeading title="About me" /><div className="about-grid"><Reveal className="about-copy" sequence><p>I am a CSIT undergraduate focused on Python, machine learning, data analysis, and practical web development.</p><div className="about-facts"><span><Briefcase size={17} /> Open to internships</span><span><Code size={17} /> Python + ML</span><span><Sparkle size={17} /> Learning by building</span></div></Reveal><Contributions /></div></MotionSection>
+        <MotionSection id="journey" className="section-pad section-block"><SectionHeading title="What I’m learning">From Python fundamentals to models, apps, and deployment.</SectionHeading><LearningJourney /></MotionSection>
+        <MotionSection id="skills" className="section-pad section-block"><SectionHeading title="Tools I use">The languages and libraries behind these projects.</SectionHeading><div className="skills-grid">{skills.map(([name, desc], i) => <Reveal key={name} delay={i * 0.045} variant="slide"><article className="skill-card surface"><span className="skill-index">0{i + 1}</span><strong>{name}</strong><span>{desc}</span></article></Reveal>)}</div></MotionSection>
+        <MotionSection id="contact" className="section-pad section-block"><div className="surface contact-card"><Reveal variant="panel"><SectionTitle>Let’s build something.</SectionTitle><span className="contact-section-label">Get in touch</span><p>I’m open to internships and collaborations. Email me or connect on LinkedIn.</p></Reveal><Reveal className="contact-actions" sequence><MotionLink className="contact-email" href={`mailto:${email}`}>{email}</MotionLink><MotionButton className="button button-primary" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={17} /> : <PaperPlaneTilt size={17} />}</CopyLabel></MotionButton><MotionLink className="button button-secondary" data-sound href={linkedin} target="_blank" rel="noreferrer"><LinkedinLogo size={17} /> LinkedIn</MotionLink><MotionLink className="button button-secondary" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo size={17} /> GitHub</MotionLink></Reveal></div></MotionSection>
+      </main>
+
+      <LiveStats />
+
+      </div>
+      <UnderpageFooter linkedin={linkedin} />
+    </div>
+  );
 }

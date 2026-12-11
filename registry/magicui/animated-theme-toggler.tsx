@@ -54,7 +54,6 @@ export function AnimatedThemeToggler({
   theme, onThemeChange, reduceMotion, onClick, onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, ...props
 }: AnimatedThemeTogglerProps) {
   const [internalTheme, setInternalTheme] = useState<Theme>(DEFAULT_THEME);
-
   const activeTheme = theme ?? internalTheme;
   const themeRef = useRef<Theme>(activeTheme);
   const buttonRef = useRef<HTMLButtonElement>(null);
