@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const clips = [
-  { src: "/sounds/robot/hello.mp3", text: "Hi! I’m Zaheer." },
-  { src: "/sounds/robot/still-here.mp3", text: "Hehehe… Looks like you like my portfolio. And by the way, I’m AI! Hehehe…" },
+  { src: "/sounds/robot/hello-v2.mp3", text: "Hi! I’m Zaheer." },
+  { src: "/sounds/robot/still-here-v2.mp3", text: "Hahahaha… Looks like you like my portfolio. And by the way, I’m AI! Hahahaha…" },
 ];
 const FOLLOW_UP_MS = 50_000;
 const MUTE_KEY = "portfolio-robot-muted";
@@ -12,7 +12,7 @@ const MUTE_KEY = "portfolio-robot-muted";
 /** One audio element, two once-per-visit cues. Native autoplay policy is respected. */
 export default function RobotVoice() {
   const audio = useRef<HTMLAudioElement>(null);
-  const controls = useRef({ toggle: () => {}, replay: () => {} });
+  const controls = useRef({ toggle: () => {} });
   const [muted, setMuted] = useState(false);
   const [status, setStatus] = useState("ready");
   const [caption, setCaption] = useState("");
@@ -26,6 +26,10 @@ export default function RobotVoice() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let generation = 0;
     const done = [false, false];
+    const hero = document.getElementById("intro");
+    const heroBounds = hero?.getBoundingClientRect();
+    let heroVisible = Boolean(heroBounds && heroBounds.bottom > window.innerHeight * .35 && heroBounds.top < window.innerHeight * .65);
+    let menuIsOpen = false;
     try { mutedNow = localStorage.getItem(MUTE_KEY) === "true"; } catch {}
     setMuted(mutedNow);
     player.volume = .75;
@@ -47,6 +51,7 @@ export default function RobotVoice() {
       player.play().then(() => {
         if (disposed || attempt !== generation) return;
         started = true;
+        if (index === 1) done[0] = true;
         setStatus("speaking"); setCaption(clips[index].text);
         document.documentElement.dataset.robotSpeaking = "true";
       }).catch((error: unknown) => {
@@ -58,8 +63,8 @@ export default function RobotVoice() {
     };
     const totalTime = () => elapsed + (visibleSince ? performance.now() - visibleSince : 0);
     const check = () => {
-      if (disposed || mutedNow || document.hidden || busy) return;
-      if (!done[0]) play(0);
+      if (disposed || mutedNow || document.hidden || busy || menuIsOpen) return;
+      if (!done[0] && heroVisible) play(0);
       else if (!done[1] && totalTime() >= FOLLOW_UP_MS) play(1);
     };
     const armTimer = () => {
@@ -87,18 +92,26 @@ export default function RobotVoice() {
         stop(); setStatus("ready");
       } else { visibleSince = performance.now(); armTimer(); check(); }
     };
-    const menu = (event: Event) => setMenuOpen(Boolean((event as CustomEvent<{open: boolean}>).detail?.open));
+    const menu = (event: Event) => {
+      menuIsOpen = Boolean((event as CustomEvent<{open: boolean}>).detail?.open);
+      setMenuOpen(menuIsOpen);
+      if (!menuIsOpen) check();
+    };
+    const heroObserver = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      if (!heroVisible && busy && current === 0) {
+        if (started) done[0] = true;
+        stop(); setStatus("ready");
+      }
+      if (heroVisible) check();
+    }, { rootMargin: "-35% 0px -35% 0px", threshold: 0 });
+    if (hero) heroObserver.observe(hero);
     controls.current = {
       toggle: () => {
         mutedNow = !mutedNow; setMuted(mutedNow);
         try { localStorage.setItem(MUTE_KEY, String(mutedNow)); } catch {}
         if (mutedNow) { if (started && current >= 0) done[current] = true; stop(); setStatus("ready"); }
         else { check(); armTimer(); }
-      },
-      replay: () => {
-        mutedNow = false; setMuted(false);
-        try { localStorage.setItem(MUTE_KEY, "false"); } catch {}
-        stop(); play(0); armTimer();
       },
     };
     player.addEventListener("ended", ended);
@@ -108,17 +121,17 @@ export default function RobotVoice() {
     window.addEventListener("portfolio:menu-state", menu);
     armTimer(); check();
     return () => {
-      disposed = true; generation++; clearTimeout(timer);
+      disposed = true; generation++; clearTimeout(timer); heroObserver.disconnect();
       player.pause(); player.removeAttribute("src"); player.load();
       document.documentElement.removeAttribute("data-robot-speaking");
       player.removeEventListener("ended", ended);
       document.removeEventListener("click", gesture); document.removeEventListener("keydown", gesture);
       document.removeEventListener("visibilitychange", visibility); window.removeEventListener("portfolio:menu-state", menu);
-      controls.current = { toggle: () => {}, replay: () => {} };
+      controls.current = { toggle: () => {} };
     };
   }, []);
 
-  return <aside className="robot-voice" aria-label="Robot voice controls" hidden={menuOpen} data-voice-status={muted ? "muted" : status}>
+  return <aside className="robot-voice" aria-label="Robot voice controls" hidden={menuOpen || (!caption && !muted)} data-voice-status={muted ? "muted" : status}>
     <audio ref={audio} preload="none" aria-hidden="true" />
     {caption && <p className="robot-voice-caption" aria-live="polite"><span>AI ROBOT</span>{caption}</p>}
     <div className="robot-voice-actions">
@@ -126,8 +139,7 @@ export default function RobotVoice() {
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" />{muted ? <path d="m16 9 5 6m0-6-5 6"/> : <><path d="M15 8q5 4 0 8M18 5q8 7 0 14"/></>}</svg>
         {muted ? "Voice off" : "Robot voice"}
       </button>
-      <button type="button" onClick={() => controls.current.replay()} aria-label="Play robot greeting" title="Play robot greeting">{status === "blocked" || status === "error" ? "Hear me" : "↻"}</button>
+
     </div>
-    {status === "error" && !muted && <span className="robot-voice-error">Voice couldn’t load. Tap Hear me to retry.</span>}
   </aside>;
 }

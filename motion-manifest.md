@@ -13,3 +13,5 @@ User explicitly requested ongoing robot motion and no OS reduced-motion support;
 Whole-page scroll: GSAP eases wheel movement in 0.46s and section anchors in 0.55–1.15s based on distance. Phone swipes keep native momentum. Independent terminal/project scrolling and keyboard cancellation are preserved.
 
 Voice cues use one HTML audio element and two locally generated Kokoro recordings. Greeting attempts autoplay, defers to first gesture when blocked; second cue follows 50 seconds of visible homepage time and waits for greeting completion. Captions, mute/replay, visibility and route cleanup are implemented. Mobile navigation isolates background input without changing body/root overflow, preserving sticky header and scroll geometry.
+
+Current voice revision: versioned British Fable/Lewis recordings at natural pitch; Ha ha ha ha laughter. Hero visibility gates the automatic greeting and interrupts it on exit. Replay/Hear me UI removed, idle controls hidden. Captions/mute remain during speech; saved mute remains reversible.

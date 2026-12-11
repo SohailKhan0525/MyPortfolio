@@ -48,3 +48,9 @@ Cloud Chrome through CUA, localhost Sites preview:
 - Test iframe with autoplay explicitly denied produced status blocked, time0 and Hear me. Clicking Hear me changed status to speaking, pausedfalse and the greeting caption. Mute/replay tested; stored mute restored an Unmute control after reload.
 - Voice tracks visible homepage time, pauses on hidden document and unmount, offers persistent mute/replay and captions; no speech model/API runs on a visitor device. Native mobile swiping remains unchanged outside the open menu.
 - npm run typecheck, optimized npm run build, node scripts/test-robot-audio.mjs and static motion audit passed. Existing project, skill, AI-product, contact and legal content preserved.
+
+
+## Hero greeting and lighter voice — 11 December 2026
+Removed replay/Hear me button and idle voice UI. Added hero visibility gate and greeting interruption on hero exit. Regenerated versioned audio using British Fable/Lewis at natural pitch, without deepening; Ha ha ha ha replaces Heh heh.
+CUA localhost mobile viewport375×844: new hello-v2 recording played automatically with no interaction, ended at2.3947seconds; only mute exists in DOM, voice UI hidden when idle. Opening /#contact had hero bottom-7409.8, audio srcnull/pausedtrue and hidden voice UI: greeting did not fire outside hero. Existing50second follow-up and browser autoplay restrictions retained.
+Typecheck/build passed. Audio decode/budget tests passed: hello-v2 2.424seconds/19628bytes; still-here-v2 9.6seconds/77036bytes. No existing portfolio content or navigation changed. Voice style configured through synthesis settings; not a human listening assessment.
