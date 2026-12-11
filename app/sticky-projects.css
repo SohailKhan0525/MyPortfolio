@@ -58,7 +58,7 @@
   .ai-project-stack .ai-card-body-inner .stack-row { gap: 6px 14px; padding-top: 14px; }
   .ai-project-stack .stack-row span { font-size: 9px; }
 }
-@media (prefers-reduced-motion: reduce), print {
+@media print {
   .ai-project-stack[data-sticky-mode] > .ai-card, .ai-project-stack[data-sticky-mode] .ai-record-heading { position: static; }
   .ai-project-stack .ai-card-shell { transform: none !important; }
 }

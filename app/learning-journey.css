@@ -54,9 +54,4 @@
   .learning-journey .learning-seam-vertical { display: block; top: 32px; bottom: 32px; left: 20px; width: 1px; }
   .learning-journey .learning-seam-vertical span { transform-origin: center top; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .learning-journey .learning-seam span,
-  .learning-journey .learning-copy,
-  .learning-journey .learning-node-fill,
-  .learning-journey .learning-step-rule { opacity: 1 !important; transform: none !important; }
-}
+

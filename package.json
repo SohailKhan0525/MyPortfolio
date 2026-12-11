@@ -20,7 +20,8 @@
     "howler": "^2.2.4",
     "next": "^16.0.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "three": "0.186.1"
   },
   "devDependencies": {
     "@types/howler": "^2.2.13",
@@ -28,7 +29,6 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.186.0",
-    "three": "0.186.1",
     "typescript": "^7.0.2"
   }
 }

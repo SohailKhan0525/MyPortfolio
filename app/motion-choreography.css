@@ -15,9 +15,7 @@
   .section-heading-copy { max-width: 60ch; }
 }
 html[data-motion="reduced"] .section-title-word { transform: none !important; opacity: 1 !important; }
-@media (prefers-reduced-motion: reduce) {
-  .section-title-word { transform: none !important; opacity: 1 !important; }
-}
+
 @media print {
   .section-title-word, .route-heading-arrival { transform: none !important; opacity: 1 !important; }
 }

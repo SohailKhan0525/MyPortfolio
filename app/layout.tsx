@@ -11,13 +11,14 @@ import "./portfolio-motion.css";
 import ClickSound from "./ClickSound";
 import ChromeEffects from "./ChromeEffects";
 import PortfolioMotionProvider from "./MotionPreferences";
-import SmoothScroll from "./SmoothScroll";
+
 import { DEFAULT_THEME, THEME_COLORS, themeBootstrapScript } from "./theme-preference";
 import "./motion-system.css";
 import "./scroll-performance.css";
 import "./portfolio-refinement.css";
 import "./motion-choreography.css";
 import "./gsap-redesign.css";
+import "./cinematic.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mohdzaheeruddin0525.vercel.app"),
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light dark",
-  themeColor: THEME_COLORS.light,
+  themeColor: THEME_COLORS.dark,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body dir="ltr">
         <ClickSound />
         <PortfolioMotionProvider>
-          <SmoothScroll />
+
           <ChromeEffects />
           {children}
         </PortfolioMotionProvider>

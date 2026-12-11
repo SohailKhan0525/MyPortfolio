@@ -95,8 +95,5 @@
   .project-explorer .project-explorer-illustration .illustration-static { grid-column: 1; grid-row: 3; justify-self: start; }
   .project-explorer .project-explorer-link { padding-inline: 13px; gap: 10px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .project-explorer .project-explorer-index { position: static; }
-  .project-explorer .project-explorer-list { scroll-snap-type: none; }
-}
+
 .project-explorer[data-reduced="true"] .project-explorer-index { position: static; }

@@ -82,7 +82,4 @@ html[data-theme="light"] {
   .detail-actions .button { padding-inline: 12px; font-size: 13px; }
   .ai-caret { width: 24px; height: 24px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero-copy, .desktop-nav.mobile-visible, .project-detail-content, .project-arrow { transform: none !important; }
-  .desktop-nav.mobile-visible { animation: none; }
-}
+
