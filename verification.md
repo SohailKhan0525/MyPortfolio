@@ -1,5 +1,5 @@
 # Verification
 
-2026-12-11. TypeScript and Next.js production build passed. Root and existing resume/privacy/terms routes compile. Cloud browser cannot reach localhost:3000; hosted preview runtime verification pending. No runtime pass is claimed yet.
+2026-12-11. TypeScript and Next.js production build passed. Root and existing resume/privacy/terms routes compile. Cloud browser cannot reach localhost:3000; hosted preview runtime verification pending. Vercel deployment dpl_8pEgZRRQ4MTmQxzH1Gw5z4m1b79G reached READY for commit 7f39b83d003b3273a94b78a41683fe3aa8cae67c. All three configured Vercel commit status checks report success. No runtime pass is claimed yet. The hosted preview redirects to Vercel authentication. Auto-review rejected temporary share-link creation pending explicit owner approval; no access controls were changed. Mobile/tablet/wide visuals, temporal motion, keyboard, no-WebGL fallback, and route-remount checks remain unverified.
 
 Motion preference support is explicitly removed at user request. Both OS settings are intended to receive the same choreography. Three.js MIT, React MIT, Next.js MIT; GSAP standard license retained from existing dependency. Geometry uses no external models or textures; renderer pixel ratio capped at 1.5 and particle count reduced at narrow widths. This budget is not a measured mobile frame-rate claim.
