@@ -14,12 +14,12 @@
           "engine": "gsap",
           "recipe": "scene-depth",
           "family": "scene-depth",
-          "trigger": "Pointer and hero scroll; offscreen and hidden pause",
+          "trigger": "Pointer and idle motion; offscreen and hidden pause",
           "start_state": "White lit head and stable copy",
           "end_state": "Gently floating head behind readable copy",
-          "scroll_linked": true,
+          "scroll_linked": false,
           "animation_source": "app/RobotHead.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Centered robot behind headline, copy and buttons in front; viewport-height hero expands when content requires it.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -37,7 +37,7 @@
           "end_state": "Settled transform none, opacity 1",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -55,7 +55,7 @@
           "end_state": "Output app trace",
           "scroll_linked": false,
           "animation_source": "app/DataInstrument.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -73,7 +73,7 @@
           "end_state": "Current choice and position track",
           "scroll_linked": false,
           "animation_source": "app/ProjectExplorer.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -91,7 +91,7 @@
           "end_state": "0.97 scale as next card advances; disclosure .28s",
           "scroll_linked": true,
           "animation_source": "app/ProjectDisclosures.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -109,7 +109,7 @@
           "end_state": "Settled text and card",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -127,7 +127,7 @@
           "end_state": "Readable text, completed rail",
           "scroll_linked": true,
           "animation_source": "app/LearningJourney.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -145,7 +145,7 @@
           "end_state": "Settled card",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -163,7 +163,7 @@
           "end_state": "Settled card, working validation",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
-          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "mobile": "Native document flow; short unclipped entrances.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"

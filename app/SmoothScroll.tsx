@@ -39,7 +39,7 @@ export default function SmoothScroll() {
       const header = document.querySelector(".site-header") as HTMLElement | null;
       const offset = (header?.offsetHeight ?? 80) + 24;
       context.ignore(() => {
-        tween = gsap.to(window, { scrollTo: { y: target, offsetY: offset, autoKill: true, onAutoKill: cancel }, duration: .95,
+        tween = gsap.to(window, { scrollTo: { y: target, offsetY: offset, autoKill: true, onAutoKill: cancel }, duration: gsap.utils.clamp(.55, 1.15, Math.abs(target.getBoundingClientRect().top) / 4000 + .5),
           ease: "power3.inOut", onComplete: () => { tween = null; destination = window.scrollY; if (target.isConnected) focus(target); } });
       });
     };
@@ -64,7 +64,7 @@ export default function SmoothScroll() {
       // Replacement scroll tweens have explicit ownership. Registering every
       // wheel event in a long-lived context would retain thousands of dead tweens.
       context.ignore(() => {
-        tween = gsap.to(window, { scrollTo: { y: destination, autoKill: false }, duration: .68, ease: "power3.out",
+        tween = gsap.to(window, { scrollTo: { y: destination, autoKill: false }, duration: .46, ease: "power2.out",
           onComplete: () => { tween = null; destination = window.scrollY; } });
       });
     };

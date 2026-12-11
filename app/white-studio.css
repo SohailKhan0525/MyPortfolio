@@ -101,3 +101,69 @@ html,body{background:#fff;color:#000}::selection{background:#e1b52b;color:#000}
  .studio-site .project-explorer .project-explorer-filter,.studio-site .project-explorer .project-explorer-filter[aria-pressed="true"]{padding:8px 9px;font-size:11px;flex:1;min-width:0;white-space:normal;line-height:1.3;gap:4px}
  .studio-site .button{border-radius:12px!important}
 }
+
+/* Confirmed mobile composition: one centered background scene, foreground copy. */
+@media(max-width:900px){
+ .studio-site #intro.hero.studio-hero{display:flex;align-items:center;min-height:calc(100svh - 120px)!important;align-items:center!important;padding:28px 0 54px!important}
+ .studio-site .studio-hero .hero-copy{width:100%;max-width:620px;margin:auto;text-align:center}
+ .studio-site .studio-hero .hero-copy h1{font-size:clamp(36px,8.4vw,62px)!important;max-width:16ch;margin-inline:auto;line-height:1.05;text-shadow:0 2px 16px #fff,0 0 3px #fff}
+ .studio-site .studio-hero .hero-kicker{margin-bottom:20px;font-size:9px}
+ .studio-site .studio-hero .studio-intro-label{margin-bottom:16px;font-size:22px}
+ .studio-site .studio-hero .hero-description{max-width:37ch;margin:22px auto 0;font-size:14px!important;line-height:1.6;text-shadow:0 1px 8px #fff}
+ .studio-site .studio-hero .hero-actions{justify-content:center;gap:12px!important;margin-top:22px}
+ .studio-site .studio-hero .text-button{background:#fff;border:1px solid #0002}
+ .studio-site .studio-hero .proof-row{justify-content:center;flex-wrap:wrap;gap:8px 16px;font-size:8px;margin-top:22px;padding-top:0}
+ .studio-site .studio-robot-scene .studio-head{inset:-70px 0 70px;height:100%;width:100%}
+ .studio-site .studio-head .head-poster{inset:0 auto 0 -20%;width:140%;height:100%;max-width:none}
+ .hero-scene-clearing{background:linear-gradient(180deg,#ffffffc9 0%,#ffffff6b 20%,#ffffffad 48%,#ffffffed 72%,#fff 100%)}
+ .hero-horizon{top:auto;bottom:-26%;height:65%;opacity:.5}
+ .studio-site .studio-hero .robot-caption{bottom:4px;font-size:7px;gap:10px}
+ .studio-site .studio-hero .robot-caption span:last-child{max-width:none}
+}
+@media(max-width:400px){
+ .studio-site .studio-hero .hero-copy h1{font-size:36px!important}
+ .studio-site .studio-hero .hero-kicker{font-size:8px;padding:7px 9px}
+ .studio-site .studio-hero .hero-actions .button,.studio-site .studio-hero .text-button{font-size:12px;padding:10px 13px}
+}
+@media(max-width:900px) and (max-height:720px){
+ .studio-site #intro.hero.studio-hero{padding-top:18px!important;padding-bottom:42px!important}
+ .studio-site .studio-hero .hero-kicker{margin-bottom:12px}
+ .studio-site .studio-hero .studio-intro-label{margin-bottom:10px}
+ .studio-site .studio-hero .hero-description{margin-top:16px}
+ .studio-site .studio-hero .hero-actions{margin-top:16px}
+ .studio-site .studio-hero .proof-row{margin-top:16px}
+}
+/* Hero-grid study: fine architectural rules sit behind the existing scene. */
+.studio-site .studio-robot-scene::before{content:"";position:absolute;inset:0;background-image:linear-gradient(90deg,#3269ce12 1px,transparent 1px),linear-gradient(#3269ce12 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at center,#000,transparent 75%)}
+/* Notch-toolbar study: the real terminal command shortcuts dock to its lower edge. */
+.studio-site .terminal-help{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:0}
+.studio-site .terminal-quick{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:5px;background:#000;padding:10px 12px 12px;border-radius:18px 18px 0 0;margin:0 0 -1px;max-width:100%}
+.studio-site .terminal-quick::before,.studio-site .terminal-quick::after{content:"";position:absolute;bottom:0;width:16px;height:16px;pointer-events:none}
+.studio-site .terminal-quick::before{left:-16px;border-radius:0 0 16px 0;box-shadow:8px 0 #000}
+.studio-site .terminal-quick::after{right:-16px;border-radius:0 0 0 16px;box-shadow:-8px 0 #000}
+.studio-site .terminal-quick .terminal-chip{background:#000;color:#fff;border:1px solid #ffffff59;box-shadow:none;min-height:40px;padding:7px 9px!important}
+.studio-site .terminal-quick .terminal-chip:hover{background:#e1b52b;color:#000}
+/* Timeline study: connected milestone cards preserve the original learning copy. */
+.studio-site .learning-copy{padding:24px 20px;border:1px solid #0002;border-radius:16px;background:#fff;min-height:190px}
+.studio-site .learning-copy h3{font-size:25px}
+.studio-site .learning-node{outline:6px solid #fff;box-shadow:0 0 0 7px #0002}
+.studio-site .learning-seam{background:repeating-linear-gradient(90deg,#0003 0 4px,transparent 4px 8px)}
+@media(max-width:960px){.studio-site .learning-copy{min-height:0;padding:22px}.studio-site .learning-seam-vertical{background:repeating-linear-gradient(180deg,#0003 0 4px,transparent 4px 8px)}.studio-site .learning-stop{padding-bottom:22px;gap:22px}}
+/* CTA-banner study: a prominent contact invitation with a dotted lower boundary. */
+.studio-site #contact .contact-card{position:relative;isolation:isolate;background:#e1b52b;border:0;border-radius:22px;padding:38px 32px 55px!important;overflow:hidden}
+.studio-site #contact .contact-card::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:45px;background-image:radial-gradient(#fff 1.4px,transparent 1.6px);background-size:8px 8px;mask-image:linear-gradient(transparent,#000)}
+.studio-site #contact .contact-section-label{background:#fff;border:1px solid #0002}
+.studio-site #contact .contact-card .button-primary{background:#000;color:#fff;box-shadow:0 5px 0 #0002;border-color:#000}
+@media(max-width:640px){.studio-site #contact .contact-card{padding:25px 18px 40px!important;gap:24px}.studio-site #contact{padding:14px}.studio-site #contact h2{font-size:44px}.studio-site .terminal-quick{gap:4px;padding-inline:6px}.studio-site .terminal-quick .terminal-chip{padding:7px 7px!important}}
+/* Mobile-nav study: compact drop-over menu with the existing keyboard controls. */
+@media(max-width:1024px){
+ .studio-site .navigation-surface[data-menu-surface="mobile"]{background:#fff;border:1px solid #0002;inset:70px 0 auto;height:auto;border-radius:0 0 22px 22px;box-shadow:0 25px 45px -25px #0005;padding:24px;max-height:calc(100dvh - 90px)}
+ .studio-site .navigation-surface .navigation-caption{padding:8px 12px;background:#e1b52b;border-radius:8px;width:fit-content;color:#000}
+ .studio-site .navigation-surface .nav-link{padding:13px 4px;font-size:clamp(24px,6vw,34px);min-height:48px;color:#000}
+ .studio-site .navigation-surface .navigation-number{color:#000;font-size:11px}
+ .studio-site .navigation-surface .navigation-arrow{color:#000}
+ .studio-site .navigation-surface .nav-link[aria-current="location"]{background:#e1b52b;border-radius:8px;padding-inline:12px}
+ .studio-site .mobile-menu-button{border-radius:10px;background:#e1b52b;color:#000}
+}
+
+@media(max-width:1024px){.studio-site .site-header .navigation-link-label{font-size:clamp(25px,4dvh,34px)}.studio-site .site-header .navigation-caption{margin-bottom:16px}.studio-site .site-header .navigation-note{font-size:11px;margin-top:16px}}

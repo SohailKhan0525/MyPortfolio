@@ -6,6 +6,8 @@ Heading reveals are now plain, unclipped HTML. MotionSection owns short 10–12p
 
 Project filters use a measured sliding selection pill; a labelled position track follows the current project. Project detail transitions are shortened. AI disclosures reverse over 0.28s, and learning copy remains fully visible while its progress rail animates. Footer opacity stays at one.
 
-RobotHead is mounted only inside the hero’s absolute clipped background. A single Three.js scene provides the head, white studio lighting, shadow floor, fog and perspective grid. Pointer rotation, float, blinks and small scroll-depth shift are bounded. Rendering pauses outside view or in hidden documents. The animated SVG fallback also pauses offscreen/hidden. Resize and cleanup release listeners, geometry, materials, environment and renderer. No body, arms, or following global robot layer.
+RobotHead is mounted only inside the hero’s absolute clipped background. A single Three.js scene provides the head, white studio lighting, shadow floor, fog and perspective grid. Pointer rotation, float and blinks are bounded. There is no scroll-driven robot movement. Mobile camera distance fits the head horizontally; the background is centered behind the headline. Rendering pauses outside view or in hidden documents. The animated SVG fallback also pauses offscreen/hidden. Resize and cleanup release listeners, geometry, materials, environment and renderer. No body, arms, or following global robot layer.
 
 User explicitly requested ongoing robot motion and no OS reduced-motion support; that remains the operating choice. Existing manual diagram animation controls are preserved.
+
+Whole-page scroll: GSAP eases wheel movement in 0.46s and section anchors in 0.55–1.15s based on distance. Phone swipes keep native momentum. Independent terminal/project scrolling and keyboard cancellation are preserved.

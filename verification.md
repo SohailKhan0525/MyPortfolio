@@ -22,3 +22,18 @@ Production build and TypeScript passed during implementation. Final release chec
 Reference study and mapping: design-plan.md. MotionSites prompt copy quota was exhausted; ten publicly visible previews studied, no restricted source copied. Five additional designs.here public React/CSS implementations studied and adapted.
 
 Scope exception: user explicitly requests ongoing robot movement and no reduced-motion support. Existing manual animation controls preserved. This targeted revision does not claim the entire legacy repository satisfies a new code-only illustration contract.
+
+
+## Mobile layering and whole-page scroll revision — 11 December 2026
+
+Confirmed user answers: robot centered behind headline; foreground text/buttons; mostly one mobile screen; smooth page scrolling rather than robot scroll choreography.
+
+Cloud Chrome through CUA, localhost Sites preview:
+- Mobile content viewports 375×844 and 320×667; tablet 753×844; desktop 1333×926. Hero scene remains absolute and confined to intro. At 375px, hero bounds y97–821, actions end before y582, proof before y671. At 320px, hero ends y644, actions before y501, proof before y590. Head centered behind headline. No horizontal overflow at either width.
+- Corrected older important min-height/padding overrides. Mobile menu starts at y70, all seven links visible on standard screen; Escape closes it and returns focus to toggle. Contact anchor closes menu and arrives y95 below sticky header.
+- Wheel easing observed progressing y178→888; later scroll reached footer. Desktop Contact arrived y108. Reverse Journey→Work retained heading opacity1/transform none. Native touch momentum retained; physical-device swipe not simulated.
+- New terminal dock help button appended the genuine help output. Timeline retains all four learning descriptions. Yellow contact banner, dotted edge, all contact links and draft form visible, text wraps within padded panel on mobile and desktop.
+- Five additional public designs.here React examples read directly: hero-grid, notch-toolbar, timeline, cta-banner, mobile-nav. These are specific adaptations, not claims of copied full websites. Ten MotionSites preview studies from previous revision remain documented in design-plan.md.
+- The only page.tsx change is terminal shortcut group semantics: verified exact equality to prior source after that substitution. All portfolio text/data and destinations remain unchanged. No API, resume, privacy, terms, configuration or asset deletions.
+- npm run typecheck passed; optimized next build passed; static motion contract audit passed. Browser log sample contained extension metadata errors, not application errors.
+- Cloud WebGL is unavailable, so actual GPU rendering remains visually unverified. Fallback verified. Procedural camera now fits narrow aspect ratios; robot scroll listener removed.
