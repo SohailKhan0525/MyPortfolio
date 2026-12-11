@@ -168,6 +168,24 @@
           "runtime_evidence": [
             "verification.md"
           ]
+        },
+        {
+          "id": "footer-theme",
+          "purpose": "Switch between light and dark without losing page position",
+          "selector": ".footer-theme-control",
+          "engine": "gsap",
+          "recipe": "state-transition",
+          "family": "state-transition",
+          "trigger": "Footer switch click or keyboard activation",
+          "start_state": "Current theme, hidden overlay",
+          "end_state": "Persisted next theme, hidden overlay",
+          "scroll_linked": false,
+          "animation_source": "app/FooterThemeSwitch.tsx",
+          "mobile": "48px switch; viewport overlay outside sticky footer",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
         }
       ]
     }

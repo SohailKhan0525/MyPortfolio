@@ -10,8 +10,6 @@ Original scripted synthetic speech for Zaheer’s portfolio. No person’s voice
 - Reproduction: scripts/generate-robot-voice.py MODEL_PATH VOICES_PATH, using Python, kokoro-onnx==0.6.1, soundfile==0.14.0 and FFmpeg.
 - Only these small generated recordings are distributed. No model weights or inference library are shipped with the website. No speech API, microphone or visitor audio data is involved.
 
-Spoken lines:
-1. Hi! I'm Zaheer.
-2. Ha ha ha ha! Looks like you like my portfolio. And by the way... I'm A I! Ha ha ha ha!
+Current spoken line: “Hi! I'm Zaheer.”
 
-The current recordings are hello-v2.mp3 and still-here-v2.mp3. The previous version is retained only for already-cached pages. The hero greeting starts automatically when the browser permits it, otherwise on an ordinary user gesture while the hero is visible. Scrolling out of the hero interrupts the greeting. The second line waits for 50 seconds of visible homepage time and the greeting to finish. Each cue plays once per homepage visit, with no replay or Hear me button. A persisted mute stops playback; hidden tabs and leaving the homepage stop it. The floating controls provide captions and a mute control during speech; a saved mute can be reversed with Unmute. Idle controls are hidden.
+Only hello-v2.mp3 is used. It is present in the server-rendered audio element with preload="auto", so downloading begins before hydration. Playback is attempted immediately in the hero, without a timer or playback button. If the browser blocks audible autoplay, an ordinary click or keypress in the hero retries it. There is no 50-second follow-up. Leaving the hero or hiding the tab stops speech; a started line is not replayed. Mute remains persisted. Old recordings are unused and retained only for cached deployments.

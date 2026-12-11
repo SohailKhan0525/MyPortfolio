@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import FooterThemeSwitch from "./FooterThemeSwitch";
 import BrandMark from "./BrandMark";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { gsap, useGSAP } from "./gsap";
@@ -74,6 +75,7 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
           </div>
         </div>
         <div className="footer-signature" aria-hidden="true">{"ZAHEER".split("").map((letter, index) => <span className="footer-signature-mask" key={index}><span className="footer-signature-letter">{letter}</span></span>)}</div>
+        <FooterThemeSwitch />
         <div className="footer-bottom">
           <div><span>© 2026 Mohd Zaheer Uddin.</span><span>Built with Next.js &amp; deployed on Vercel.</span></div>
           <span>Available for internships &amp; collaborations.</span>

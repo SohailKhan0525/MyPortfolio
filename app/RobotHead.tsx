@@ -32,6 +32,10 @@ export default function RobotHead() {
       catch { node.dataset.renderer = "illustration"; return; }
       const scene = new T.Scene();
       scene.fog = new T.Fog(0xffffff, 7, 17);
+      const updateTheme = () => { (scene.fog as import("three").Fog).color.set(document.documentElement.dataset.theme === "dark" ? 0x0c0c0c : 0xffffff); };
+      updateTheme();
+      const themeObserver = new MutationObserver(updateTheme);
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
       const camera = new T.PerspectiveCamera(35, 1, .1, 50);
       camera.position.set(0, .18, 5.9); camera.lookAt(0, .08, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
@@ -109,7 +113,7 @@ export default function RobotHead() {
       const restored=()=>{contextLost=false;node.dataset.renderer='webgl';restart();};
       window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restored);
       node.dataset.renderer='webgl';fallback.revert();restart();
-      release=()=>{cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
+      release=()=>{themeObserver.disconnect();cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
     }).catch(()=>{if(!disposed)node.dataset.renderer='illustration';});
     return()=>{disposed=true;release();posterObserver.disconnect();document.removeEventListener("visibilitychange",pausePoster);fallback.revert();};
   },[]);

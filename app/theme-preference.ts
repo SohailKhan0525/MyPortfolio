@@ -4,11 +4,11 @@ export const DEFAULT_THEME: Theme = "light";
 export const THEME_STORAGE_KEY = "portfolio-theme";
 export const THEME_COLORS: Record<Theme, string> = {
   light: "#ffffff",
-  dark: "#111a15",
+  dark: "#0c0c0c",
 };
 
 export function resolveThemePreference(saved: string | null): Theme {
-  return DEFAULT_THEME;
+  return saved === "dark" ? "dark" : DEFAULT_THEME;
 }
 
 export function readThemePreference(): Theme {
@@ -31,7 +31,7 @@ export function applyDocumentTheme(theme: Theme): void {
 export const themeBootstrapScript = `(() => {
   var theme = ${JSON.stringify(DEFAULT_THEME)};
   try {
-    localStorage.setItem(${JSON.stringify(THEME_STORAGE_KEY)}, "light");
+    if (localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}) === "dark") theme = "dark";
   } catch {}
   var root = document.documentElement;
   root.dataset.theme = theme;

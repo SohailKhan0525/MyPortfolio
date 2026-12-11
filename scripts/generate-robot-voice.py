@@ -12,7 +12,6 @@ model = Kokoro(sys.argv[1], sys.argv[2])
 voice = .7 * model.get_voice_style('bm_fable') + .3 * model.get_voice_style('bm_lewis')
 lines = {
  'hello': [("Hi! I'm Zaheer.", 1.0, .2)],
- 'still-here': [("Ha ha ha ha!", 1.12, .35), ("Looks like you like my portfolio.", 1.0, .45), ("And by the way... I'm A I!", 1.03, .25), ("Ha ha ha ha!", 1.12, .1)],
 }
 for name, parts in lines.items():
  chunks=[]

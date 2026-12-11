@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 
 const clips = [
   { src: "/sounds/robot/hello-v2.mp3", text: "Hi! I’m Zaheer." },
-  { src: "/sounds/robot/still-here-v2.mp3", text: "Hahahaha… Looks like you like my portfolio. And by the way, I’m AI! Hahahaha…" },
 ];
-const FOLLOW_UP_MS = 50_000;
 const MUTE_KEY = "portfolio-robot-muted";
 
-/** One audio element, two once-per-visit cues. Native autoplay policy is respected. */
+/** One audio element, one immediate, once-per-visit greeting. Native autoplay policy is respected. */
 export default function RobotVoice() {
   const audio = useRef<HTMLAudioElement>(null);
   const controls = useRef({ toggle: () => {} });
@@ -22,10 +20,9 @@ export default function RobotVoice() {
     const player = audio.current;
     if (!player) return;
     let disposed = false, busy = false, mutedNow = false, started = false;
-    let current = -1, elapsed = 0, visibleSince = document.hidden ? 0 : performance.now();
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let current = -1;
     let generation = 0;
-    const done = [false, false];
+    const done = [false];
     const hero = document.getElementById("intro");
     const heroBounds = hero?.getBoundingClientRect();
     let heroVisible = Boolean(heroBounds && heroBounds.bottom > window.innerHeight * .35 && heroBounds.top < window.innerHeight * .65);
@@ -51,7 +48,6 @@ export default function RobotVoice() {
       player.play().then(() => {
         if (disposed || attempt !== generation) return;
         started = true;
-        if (index === 1) done[0] = true;
         setStatus("speaking"); setCaption(clips[index].text);
         document.documentElement.dataset.robotSpeaking = "true";
       }).catch((error: unknown) => {
@@ -61,15 +57,9 @@ export default function RobotVoice() {
         setCaption("");
       });
     };
-    const totalTime = () => elapsed + (visibleSince ? performance.now() - visibleSince : 0);
     const check = () => {
       if (disposed || mutedNow || document.hidden || busy || menuIsOpen) return;
       if (!done[0] && heroVisible) play(0);
-      else if (!done[1] && totalTime() >= FOLLOW_UP_MS) play(1);
-    };
-    const armTimer = () => {
-      clearTimeout(timer);
-      if (!document.hidden && !done[1]) timer = setTimeout(check, Math.max(0, FOLLOW_UP_MS - totalTime()));
     };
     const ended = () => {
       if (current >= 0) done[current] = true;
@@ -85,12 +75,10 @@ export default function RobotVoice() {
     };
     const visibility = () => {
       if (document.hidden) {
-        if (visibleSince) elapsed += performance.now() - visibleSince;
-        visibleSince = 0; clearTimeout(timer);
         // An interrupted line is not replayed unexpectedly on tab return.
         if (started && current >= 0) done[current] = true;
         stop(); setStatus("ready");
-      } else { visibleSince = performance.now(); armTimer(); check(); }
+      } else { check(); }
     };
     const menu = (event: Event) => {
       menuIsOpen = Boolean((event as CustomEvent<{open: boolean}>).detail?.open);
@@ -111,7 +99,7 @@ export default function RobotVoice() {
         mutedNow = !mutedNow; setMuted(mutedNow);
         try { localStorage.setItem(MUTE_KEY, String(mutedNow)); } catch {}
         if (mutedNow) { if (started && current >= 0) done[current] = true; stop(); setStatus("ready"); }
-        else { check(); armTimer(); }
+        else { check(); }
       },
     };
     player.addEventListener("ended", ended);
@@ -119,9 +107,9 @@ export default function RobotVoice() {
     document.addEventListener("keydown", gesture);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("portfolio:menu-state", menu);
-    armTimer(); check();
+    check();
     return () => {
-      disposed = true; generation++; clearTimeout(timer); heroObserver.disconnect();
+      disposed = true; generation++; heroObserver.disconnect();
       player.pause(); player.removeAttribute("src"); player.load();
       document.documentElement.removeAttribute("data-robot-speaking");
       player.removeEventListener("ended", ended);
@@ -132,7 +120,7 @@ export default function RobotVoice() {
   }, []);
 
   return <aside className="robot-voice" aria-label="Robot voice controls" hidden={menuOpen || (!caption && !muted)} data-voice-status={muted ? "muted" : status}>
-    <audio ref={audio} preload="none" aria-hidden="true" />
+    <audio ref={audio} src="/sounds/robot/hello-v2.mp3" preload="auto" aria-hidden="true" />
     {caption && <p className="robot-voice-caption" aria-live="polite"><span>AI ROBOT</span>{caption}</p>}
     <div className="robot-voice-actions">
       <button type="button" onClick={() => controls.current.toggle()} aria-pressed={!muted} aria-label={muted ? "Unmute robot voice" : "Mute robot voice"}>

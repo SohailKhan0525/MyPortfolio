@@ -62,3 +62,7 @@ Navigation diagnosis and final implementation: body overflow locking displaced t
 
 ## Hero voice correction
 User removed the greeting/replay button and requested a cute, polished assistant voice rather than deep speech. Regenerate clips with British Kokoro Fable/Lewis blend at natural pitch, use Ha ha ha ha syllables, and version URLs to avoid stale cached audio. Attempt greeting automatically only when hero is visible; ordinary gesture fallback obeys browser autoplay restrictions without adding a play button. Stop greeting on hero exit. Keep the existing50second follow-up, captions and a mute control during speech.
+
+## Footer themes and single greeting — 11 December 2026
+Current scope supersedes the two-clip behavior above: only “Hi! I'm Zaheer.” remains. Audio downloads from server markup with preload auto; immediate hero playback has no intentional delay. Browser autoplay restrictions and saved mute remain respected. No play/replay button or 50-second cue.
+Footer-only Light/Dark switch persists preference. Semantic paper/ink tokens carry the existing composition into dark mode without inverting images, robot materials or accent colours. A 640ms GSAP diagonal katana wipe swaps theme under its cover; overlay is portalled to body, pointer-transparent, and cleaned up. Rapid repeated clicks cannot overlap transitions.
