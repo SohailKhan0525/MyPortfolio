@@ -42,8 +42,6 @@ export default function LearningJourney() {
         const position = index / milestones.length;
         timeline.fromTo(stop.querySelector(".learning-node-fill"), { scaleY: 0 },
           { scaleY: 1, duration: 0.14 }, position);
-        timeline.fromTo(stop.querySelector(".learning-copy"), { y: 16, opacity: 0.55 },
-          { y: 0, opacity: 1, duration: 0.2 }, position);
         timeline.fromTo(stop.querySelector(".learning-step-rule"), { scaleX: 0 },
           { scaleX: 1, duration: 0.2 }, position);
       });

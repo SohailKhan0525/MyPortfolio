@@ -1,66 +1,64 @@
 "use client";
 import { useRef, type ReactNode, type ComponentPropsWithoutRef, type RefObject } from "react";
-import { SplitText } from "gsap/SplitText";
-import { gsap, useGSAP } from "./gsap";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
-gsap.registerPlugin(SplitText);
 export const easeOut = "power3.out";
 
 export function Reveal({ children, delay = 0, className = "", sequence = false, variant = "lift" }: {
   children: ReactNode; delay?: number; className?: string; sequence?: boolean; variant?: "lift" | "panel" | "slide";
 }) {
-  const scope = useRef<HTMLDivElement>(null);
-  const { ready, reduced } = usePortfolioMotion();
-  useGSAP(() => {
-    if (!ready || reduced || !scope.current) return;
-    gsap.fromTo(Array.from(scope.current.children),
-      { opacity: .5, x: variant === "slide" ? 20 : 0, y: variant === "slide" ? 0 : 32 },
-      { opacity: 1, x: 0, y: 0, duration: .85, ease: easeOut,
-        delay: Math.min(delay, .18), stagger: sequence ? .08 : 0, immediateRender: false,
-        scrollTrigger: { trigger: scope.current, start: "top 94%", once: true }, clearProps: "transform,opacity" });
-  }, { scope, dependencies: [ready, reduced, delay, sequence, variant], revertOnUpdate: true });
-  return <div ref={scope} className={`motion-reveal ${className}`}>
+  return <div className={`motion-reveal ${className}`} data-reveal data-reveal-delay={Math.min(delay, .12)} data-reveal-sequence={sequence || undefined} data-reveal-variant={variant}>
     {sequence ? children : <div className="motion-reveal-content">{children}</div>}
   </div>;
 }
 
+/** One owner per section; no nested transforms or masked text. Content is visible without JS. */
 export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"section">) {
   const scope = useRef<HTMLElement>(null);
-  const { ready, reduced } = usePortfolioMotion();
+  const { ready } = usePortfolioMotion();
   useGSAP(() => {
-    if (!ready || reduced || !scope.current?.querySelector(".section-rule > span")) return;
-    gsap.fromTo(".section-rule > span", { scaleX: 0 }, { scaleX: 1, duration: 1.15, ease: "power2.inOut",
-      immediateRender: false, scrollTrigger: { trigger: scope.current, start: "top 90%", once: true } });
-  }, { scope, dependencies: [ready, reduced], revertOnUpdate: true });
+    const section = scope.current;
+    if (!ready || !section) return;
+    const cleanups: (() => void)[] = [];
+    const candidates = Array.from(section.querySelectorAll<HTMLElement>("[data-reveal], .section-heading, h1, h2, .hero-kicker, .studio-intro-label"));
+    const groups = candidates.filter(node => !candidates.some(parent => parent !== node && parent.contains(node)));
+    groups.forEach((node, index) => {
+      // A restored scroll position must never re-hide already passed content.
+      if (node.getBoundingClientRect().bottom <= 0) return;
+      const targets = node.dataset.revealSequence ? Array.from(node.children) : [node];
+      const hero = section.id === "intro";
+      const tween = gsap.fromTo(targets, { y: hero ? 10 : 12, opacity: .55 }, {
+        y: 0, opacity: 1, duration: hero ? .6 : .5, ease: "power2.out",
+        stagger: node.dataset.revealSequence ? .035 : 0,
+        delay: hero ? Math.min(index * .045, .18) : 0,
+        paused: true, clearProps: "transform,opacity",
+        onStart: () => { node.dataset.motionState = "entering"; },
+        onComplete: () => { node.dataset.motionState = "settled"; },
+      });
+      node.dataset.motionState = "ready";
+      ScrollTrigger.create({ trigger: node, start: "top 94%", end: "bottom top",
+        once: true, onEnter: () => tween.play(), onLeave: () => tween.progress(1),
+      });
+      const focus = () => tween.progress(1);
+      node.addEventListener("focusin", focus);
+      cleanups.push(() => node.removeEventListener("focusin", focus));
+    });
+    const rule = section.querySelector(".section-rule > span");
+    if (rule) gsap.fromTo(rule, { scaleX: .15 }, { scaleX: 1, duration: .7, ease: "power2.out",
+      scrollTrigger: { trigger: section, start: "top 94%", once: true } });
+    return () => cleanups.forEach(cleanup => cleanup());
+  }, { scope, dependencies: [ready], revertOnUpdate: true });
   return <section {...props} ref={scope}>
     {props.className?.includes("section-block") && <span className="section-rule" aria-hidden="true"><span /></span>}
     {children}
   </section>;
 }
 
-function useHeadline(scope: RefObject<HTMLHeadingElement | null>, hero: boolean) {
-  const { ready, reduced } = usePortfolioMotion();
-  useGSAP(() => {
-    if (!ready || reduced || !scope.current) return;
-    SplitText.create(scope.current, {
-      type: "lines", mask: "lines", autoSplit: true, linesClass: "editorial-line",
-      onSplit(self) {
-        return gsap.fromTo(self.lines,
-          { yPercent: hero ? 18 : 102, opacity: hero ? .8 : .4, rotation: hero ? 0 : 1 },
-          { yPercent: 0, opacity: 1, rotation: 0, duration: hero ? 1.15 : .95,
-            stagger: .1, ease: "power4.out", immediateRender: false,
-            scrollTrigger: { trigger: scope.current, start: "top 94%", once: true } });
-      },
-    });
-  }, { scope, dependencies: [ready, reduced, hero], revertOnUpdate: true });
-}
 export function AnimatedHeading({ children }: { children: string }) {
-  const ref = useRef<HTMLHeadingElement>(null); useHeadline(ref, true);
-  return <h1 ref={ref}>{children}</h1>;
+  return <h1>{children}</h1>;
 }
 export function SectionTitle({ children }: { children: string }) {
-  const ref = useRef<HTMLHeadingElement>(null); useHeadline(ref, false);
-  return <h2 ref={ref} className="section-title">{children}</h2>;
+  return <h2 className="section-title">{children}</h2>;
 }
 export function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return <div className="section-heading"><SectionTitle>{title}</SectionTitle>

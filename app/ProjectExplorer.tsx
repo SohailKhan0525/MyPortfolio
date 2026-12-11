@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ArrowUpRight, GithubLogo } from "@phosphor-icons/react";
 import { Flip } from "gsap/Flip";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
 import ProjectIllustration from "./ProjectIllustration";
@@ -24,6 +24,9 @@ export function matchesProjectFilter(project: Project, filter: Filter) {
 
 export default function ProjectExplorer({ projects }: { projects: readonly Project[] }) {
   const scope = useRef<HTMLDivElement>(null);
+  const filterTrack = useRef<HTMLDivElement>(null);
+  const filterPill = useRef<HTMLSpanElement>(null);
+  const positionFill = useRef<HTMLSpanElement>(null);
   const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null);
   const { reduced, ready } = usePortfolioMotion();
   const [selection, setSelection] = useState({ filter: "all" as Filter, id: projects[0]?.[0], direction: 1 });
@@ -32,10 +35,29 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
   const index = selected ? projects.indexOf(selected) : -1;
   const visibleIndex = selected ? visible.indexOf(selected) : -1;
 
+  // designs.here segmented-control: measure the selected label, including resize.
+  useEffect(() => {
+    const track=filterTrack.current, pill=filterPill.current;
+    if (!track || !pill) return;
+    const place=(animate:boolean)=>{
+      const active=track.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if(!active)return;
+      gsap.to(pill,{x:active.offsetLeft,y:active.offsetTop,width:active.offsetWidth,height:active.offsetHeight,opacity:1,duration:animate ? .32 : 0,ease:"power2.out",overwrite:true});
+    };
+    place(true);
+    const observer=new ResizeObserver(()=>place(false));observer.observe(track);
+    return()=>{observer.disconnect();gsap.killTweensOf(pill);};
+  },[selection.filter]);
+  useEffect(()=>{
+    const fill=positionFill.current;if(!fill)return;
+    gsap.to(fill,{scaleX:(visibleIndex+1)/visible.length,duration:.35,ease:"power2.out",overwrite:true});
+    return()=>{gsap.killTweensOf(fill);};
+  },[visibleIndex,visible.length]);
+
   useGSAP(() => {
     if (!ready || reduced || !scope.current) return;
-    gsap.fromTo(".project-explorer-detail", { y: 32 }, {
-      y: 0, duration: 0.9, ease: "power3.out", clearProps: "transform",
+    gsap.fromTo(".project-explorer-detail", { y: 12 }, {
+      y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform",
       scrollTrigger: { trigger: scope.current, start: "top 88%", once: true },
     });
     gsap.fromTo(".project-explorer-toolbar-rule", { scaleX: 0 }, {
@@ -48,7 +70,7 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     if (!scope.current || !ready) return;
     if (flipState.current && !reduced) {
       Flip.from(flipState.current, {
-        duration: 0.55, ease: "power3.inOut", scale: false, nested: true,
+        duration: 0.35, ease: "power3.inOut", scale: false, nested: true,
         onEnter: elements => gsap.fromTo(elements, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, clearProps: "opacity,transform" }),
         onComplete: () => ScrollTrigger.refresh(),
       });
@@ -60,14 +82,14 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     const timeline = gsap.timeline({ defaults: { ease: "power3.out" },
       scrollTrigger: belowFold ? { trigger: detail, start: "top 88%", once: true } : undefined,
     });
-    timeline.fromTo(".project-explorer-summary > *", { y: 22, opacity: 0.3 }, {
-      y: 0, opacity: 1, duration: 0.6, stagger: 0.055, clearProps: "transform,opacity",
+    timeline.fromTo(".project-explorer-summary > *", { y: 8, opacity: 0.65 }, {
+      y: 0, opacity: 1, duration: 0.32, stagger: 0.025, clearProps: "transform,opacity",
     }, 0)
-      .fromTo(".project-explorer-large-number > span", { yPercent: selection.direction * 105 }, {
-        yPercent: 0, duration: 0.7, clearProps: "transform",
+      .fromTo(".project-explorer-large-number > span", { yPercent: selection.direction * 12 }, {
+        yPercent: 0, duration: 0.38, clearProps: "transform",
       }, 0)
-      .fromTo(".project-explorer-illustration", { x: selection.direction * 28, opacity: 0.3 }, {
-        x: 0, opacity: 1, duration: 0.7, clearProps: "transform,opacity",
+      .fromTo(".project-explorer-illustration", { x: selection.direction * 12, opacity: 0.65 }, {
+        x: 0, opacity: 1, duration: 0.38, clearProps: "transform,opacity",
       }, 0.05);
   }, { scope, dependencies: [selected?.[0], selection.filter, selection.direction, ready, reduced], revertOnUpdate: true });
 
@@ -103,7 +125,8 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
 
   return <div ref={scope} className="project-explorer" data-reduced={reduced}>
     <div className="project-explorer-toolbar">
-      <div className="project-explorer-filters" role="group" aria-label="Filter projects">
+      <div ref={filterTrack} className="project-explorer-filters" role="group" aria-label="Filter projects">
+        <span ref={filterPill} className="project-filter-pill" aria-hidden="true"/>
         {filters.map(filter => <button key={filter.id} type="button" data-sound
           className="project-explorer-filter" aria-pressed={selection.filter === filter.id}
           aria-controls="project-options" onClick={() => chooseFilter(filter.id)}>
@@ -129,6 +152,7 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
             </button>
           </li>)}
         </ul>
+        <div className="project-position-track" role="progressbar" aria-label="Project position" aria-valuemin={0} aria-valuemax={visible.length} aria-valuenow={visibleIndex+1} aria-valuetext={`Project ${visibleIndex+1} of ${visible.length}`}><span ref={positionFill}/></div>
         <div className="project-explorer-pagination">
           <span>{String(visibleIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {String(visible.length).padStart(2, "0")}</span>
           <div>

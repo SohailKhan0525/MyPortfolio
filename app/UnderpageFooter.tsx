@@ -44,10 +44,9 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
       defaults: { ease: "none" },
       scrollTrigger: { trigger: marker.current, start: "top bottom", end: () => `+=${size.height}`, scrub: true, invalidateOnRefresh: true },
     })
-      .fromTo(footer.current, { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
-      .fromTo(".underpage-footer-content", { y: 34 }, { y: 0, duration: 1 }, 0)
+      .fromTo(".underpage-footer-content", { y: 10 }, { y: 0, duration: 1 }, 0)
       .fromTo(".underpage-footer-rule > span", { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
-      .fromTo(".footer-signature-letter", { yPercent: 90, rotate: 3 }, { yPercent: 0, rotate: 0, stagger: 0.035, duration: 0.7 }, 0.08);
+      .fromTo(".footer-signature-letter", { yPercent: 8, rotate: 0 }, { yPercent: 0, rotate: 0, stagger: 0.015, duration: 0.7 }, 0.08);
   }, { scope: footer, dependencies: [enabled, size.height], revertOnUpdate: true });
 
   const revealForKeyboard = (event: FocusEvent<HTMLElement>) => {

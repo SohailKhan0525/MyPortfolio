@@ -22,3 +22,30 @@ Public React/CSS read on 11 December 2026. Licence permits own/client projects a
 10. /designs/footer-glow/ — contained footer, grouped links and bottom attribution; adapted to white with a restrained coloured edge.
 
 Previous MotionSites studies remain composition references: character studio, experiments gallery, racing portfolio, living portrait hero and Orvante agency. Preserve genuine portfolio content rather than adding third-party client work or an unrelated image gallery.
+
+## Revision: hero depth and readable motion
+
+User scope: correct reveals, place robot in the hero background only, preserve white theme and all content. No OS reduced-motion branches. Keep native scrolling. Scene clipping and pointer handling must not affect following sections.
+
+Ten MotionSites public previews studied directly in browser on 11 December 2026 (prompt-copy quota prevented copying source):
+
+| Reference under https://motionsites.ai/design/ | Observed principle | Original adaptation |
+| --- | --- | --- |
+| racing-portfolio | Foreground index anchored against a deep scene | Stable hero copy, separate moving backdrop |
+| axon | Technical labels over a large spatial subject | Small mono hero labels, restrained scene grid |
+| nature-portfolio | Object field recedes behind readable typography | Right-offset head in perspective, clear text zone |
+| vhs-archive | White environment, floor shadows, orderly index | White fog and studio floor, project position track |
+| experiments-gallery | Active item is visually distinct in a collection | Sliding project-filter selection, quicker detail transition |
+| vasari-vhs-hero | Quiet selection controls above the featured item | Unified recessed filter track |
+| laptop-portfolio | Oversized background composition layered with copy | Full hero scene rather than a portrait card |
+| vante-ribbon-hero | Wide curved depth and stable peripheral labels | Subtle perspective floor and hero bottom labels |
+| living-portrait-hero | A single expressive head is the focal subject | Retain original smiling head, gentle eye/pointer movement |
+| 3d-jack-portfolio-hero | Strong type hierarchy, sectional boundaries and character | Plain unclipped headings, short entrances, isolated hero art |
+
+Also inspected Dot Portrait, but its main preview did not finish loading; not counted.
+
+Five additional designs.here public React/CSS implementations read: segmented-control (measured sliding selection), progress-bar (labelled numeric position track), field-states (reserved inline validation messages and aria-describedby), accordion (compact caret and short disclosure), horizon-grid (bounded full-bleed canvas, transparent perspective grid, clear copy zone). No extra GPU renderer: floor added to existing Three scene and CSS fallback.
+
+Motion corrections: remove line splitting/masks/rotation on headings; group section heading and description; 12px entrances at 0.5s, no long cascades; force completed state on leaving below, never reverse-hide text. Hero text and action sequence stays under 0.8s. Project details use 0.3–0.4s transitions. Learning copy stays readable while rail progresses. Footer text stays visible while its decorative signature shifts slightly. Scene is absolute inside hero, clipped, non-interactive, offscreen-paused.
+
+QA: desktop/mobile/tablet, fast and reverse scroll, anchor jumps, repeat navigation, project filters and links, accordion reversal, form invalid state, no content deletion, build/typecheck. WebGL visual check may remain blocked by cloud GPU; report it accurately.

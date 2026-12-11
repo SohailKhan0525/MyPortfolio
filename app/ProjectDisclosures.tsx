@@ -76,11 +76,11 @@ function DisclosureBody({ id, open, children }: { id: string; open: boolean; chi
     const timeline = gsap.timeline({ onComplete: () => ScrollTrigger.refresh() });
     activeTimeline.current = timeline;
     timeline.to(node, { height: open ? "auto" : 0, opacity: open ? 1 : 0,
-      duration: open ? .55 : .35, ease: "power3.inOut", overwrite: true }, 0);
-    if (caret) timeline.to(caret, { rotation: open ? 180 : 0, duration: .4, ease: "power3.inOut" }, 0);
-    if (open) timeline.fromTo(node.querySelectorAll(".ai-card-body-inner > *"), { y: 12, opacity: .4 }, {
-      y: 0, opacity: 1, duration: .45, stagger: .06, clearProps: "opacity,transform", ease: "power2.out",
-    }, .1);
+      duration: .28, ease: "power2.out", overwrite: true }, 0);
+    if (caret) timeline.to(caret, { rotation: open ? 180 : 0, duration: .28, ease: "power2.out" }, 0);
+    if (open) timeline.fromTo(node.querySelectorAll(".ai-card-body-inner > *"), { y: 4, opacity: .7 }, {
+      y: 0, opacity: 1, duration: .25, stagger: .02, clearProps: "opacity,transform", ease: "power2.out",
+    }, 0);
   }, { scope: body, dependencies: [open, ready, reduced] });
   return <Accordion.Content forceMount asChild id={id}>
     <div ref={body} className="ai-card-body" aria-hidden={!open} inert={!open}

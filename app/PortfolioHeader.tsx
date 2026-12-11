@@ -48,9 +48,9 @@ export default function PortfolioHeader() {
     if (reduced || !ready) return;
     gsap.set(nav, { visibility: "hidden", clipPath: "inset(0 0 100% 0)" });
     menuTimeline.current = gsap.timeline({ paused: true, onReverseComplete: () => { gsap.set(nav, { visibility: "hidden" }); } })
-      .fromTo(nav, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.64, ease: "power4.inOut" })
-      .fromTo(nav.querySelectorAll(".navigation-link-label"), { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 0.58, stagger: 0.035, ease: "power3.out" }, 0.16)
-      .fromTo(nav.querySelectorAll(".navigation-caption, .navigation-note"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.07 }, 0.36);
+      .fromTo(nav, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.35, ease: "power4.inOut" })
+      .fromTo(nav.querySelectorAll(".navigation-link-label"), { yPercent: 12, rotate: 0 }, { yPercent: 0, rotate: 0, duration: 0.3, stagger: 0.02, ease: "power3.out" }, 0.04)
+      .fromTo(nav.querySelectorAll(".navigation-caption, .navigation-note"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.07 }, 0.08);
     return () => { menuTimeline.current = null; };
   }, { scope: headerRef, dependencies: [compact, reduced, ready], revertOnUpdate: true });
 

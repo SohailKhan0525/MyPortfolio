@@ -1,7 +1,11 @@
 # Motion manifest
 
-Existing GSAP motion system remains responsible for page reveals, text entrances, magnetic controls, project transitions, disclosures, counters and journey progress. Original content and interactive controls remain intact.
+See motion-manifest.json for the section-by-section contract and verification.md for actual browser observations.
 
-RobotHead owns a separate Three.js render loop: pointer-following head rotation, gentle floating, short blinks and antenna movement. Delta time is capped; pixel ratio capped at 1.6. Intersection and document visibility pause rendering; effect cleanup releases renderer, geometry, materials, environment and listeners. A GSAP animated SVG head is used when WebGL cannot initialize.
+Heading reveals are now plain, unclipped HTML. MotionSection owns short 10–12px entrances with 0.5–0.6s easing; nested reveal targets are excluded. Completed entries stay visible on reverse scroll, focus immediately settles motion, and restored scroll positions skip passed entries. No SplitText line masks remain.
 
-No operating-system reduced-motion branch is added, per explicit user instruction. Existing manual animation controls are preserved.
+Project filters use a measured sliding selection pill; a labelled position track follows the current project. Project detail transitions are shortened. AI disclosures reverse over 0.28s, and learning copy remains fully visible while its progress rail animates. Footer opacity stays at one.
+
+RobotHead is mounted only inside the hero’s absolute clipped background. A single Three.js scene provides the head, white studio lighting, shadow floor, fog and perspective grid. Pointer rotation, float, blinks and small scroll-depth shift are bounded. Rendering pauses outside view or in hidden documents. The animated SVG fallback also pauses offscreen/hidden. Resize and cleanup release listeners, geometry, materials, environment and renderer. No body, arms, or following global robot layer.
+
+User explicitly requested ongoing robot motion and no OS reduced-motion support; that remains the operating choice. Existing manual diagram animation controls are preserved.

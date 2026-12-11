@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "status": "implemented",
+  "framework": "nextjs",
+  "routes": [
+    {
+      "path": "/",
+      "kind": "marketing",
+      "sections": [
+        {
+          "id": "intro",
+          "purpose": "Introduce Zaheer and link to projects",
+          "selector": "#intro",
+          "engine": "gsap",
+          "recipe": "scene-depth",
+          "family": "scene-depth",
+          "trigger": "Pointer and hero scroll; offscreen and hidden pause",
+          "start_state": "White lit head and stable copy",
+          "end_state": "Gently floating head behind readable copy",
+          "scroll_linked": true,
+          "animation_source": "app/RobotHead.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "desk",
+          "purpose": "Explore genuine project commands",
+          "selector": "#desk",
+          "engine": "gsap",
+          "recipe": "entrance",
+          "family": "entrance",
+          "trigger": "Top 94%",
+          "start_state": "12px translation, .55 opacity",
+          "end_state": "Settled transform none, opacity 1",
+          "scroll_linked": false,
+          "animation_source": "app/MotionElements.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "process",
+          "purpose": "Explain data to model to app",
+          "selector": "#process",
+          "engine": "gsap",
+          "recipe": "path-story",
+          "family": "path-story",
+          "trigger": "Visible diagram",
+          "start_state": "Input record",
+          "end_state": "Output app trace",
+          "scroll_linked": false,
+          "animation_source": "app/DataInstrument.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "work",
+          "purpose": "Browse all seven original projects",
+          "selector": "#work",
+          "engine": "gsap",
+          "recipe": "selection-transition",
+          "family": "selection-transition",
+          "trigger": "Filter and project selection",
+          "start_state": "Previous choice",
+          "end_state": "Current choice and position track",
+          "scroll_linked": false,
+          "animation_source": "app/ProjectExplorer.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "ai-era",
+          "purpose": "Read three AI product records",
+          "selector": "#ai-era",
+          "engine": "gsap",
+          "recipe": "stack-depth",
+          "family": "stack-depth",
+          "trigger": "Next card enters; disclosure click",
+          "start_state": "Full-size card",
+          "end_state": "0.97 scale as next card advances; disclosure .28s",
+          "scroll_linked": true,
+          "animation_source": "app/ProjectDisclosures.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "about",
+          "purpose": "Read profile and real GitHub activity",
+          "selector": "#about",
+          "engine": "gsap",
+          "recipe": "entrance",
+          "family": "entrance",
+          "trigger": "Top 94%",
+          "start_state": "12px translation, .55 opacity",
+          "end_state": "Settled text and card",
+          "scroll_linked": false,
+          "animation_source": "app/MotionElements.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "journey",
+          "purpose": "Read four learning milestones",
+          "selector": "#journey",
+          "engine": "gsap",
+          "recipe": "progress-rail",
+          "family": "progress-rail",
+          "trigger": "Top 76% to bottom 38% desktop / 66% narrow",
+          "start_state": "Readable text, unfilled rail",
+          "end_state": "Readable text, completed rail",
+          "scroll_linked": true,
+          "animation_source": "app/LearningJourney.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "skills",
+          "purpose": "Review actual toolkit",
+          "selector": "#skills",
+          "engine": "gsap",
+          "recipe": "entrance",
+          "family": "entrance",
+          "trigger": "Top 94% per card",
+          "start_state": "12px translation, .55 opacity",
+          "end_state": "Settled card",
+          "scroll_linked": false,
+          "animation_source": "app/MotionElements.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "contact",
+          "purpose": "Compose an email or use original contact links",
+          "selector": "#contact",
+          "engine": "gsap",
+          "recipe": "entrance",
+          "family": "entrance",
+          "trigger": "Top 94%; focus completes motion",
+          "start_state": "Visible card and inputs",
+          "end_state": "Settled card, working validation",
+          "scroll_linked": false,
+          "animation_source": "app/MotionElements.tsx",
+          "mobile": "Native document flow; head confined to upper hero; same short unclipped entrances.",
+          "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "illustrations": [],
+  "scope_notes": "Targeted correction. Original procedural robot has continuous float and blink by user request; manual controls in existing diagrams preserved. Three render loop is separate from GSAP fallback."
+}

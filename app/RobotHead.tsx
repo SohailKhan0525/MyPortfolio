@@ -12,19 +12,31 @@ export default function RobotHead() {
     if (!node) return;
     let disposed = false;
     let release = () => {};
+    const posterMotion: gsap.core.Animation[] = [];
     const fallback = gsap.context(() => {
-      gsap.to(".head-poster-actor", { y: -8, rotation: 2, transformOrigin: "50% 50%", duration: 2.8, ease: "sine.inOut", repeat: -1, yoyo: true });
-      gsap.timeline({ repeat: -1, repeatDelay: 4 }).to(".head-poster-eye", { scaleY: .08, transformOrigin: "50% 50%", duration: .09, delay: 3 }).to(".head-poster-eye", { scaleY: 1, duration: .12 });
+      posterMotion.push(gsap.to(".head-poster-actor", { y: -8, rotation: 2, transformOrigin: "50% 50%", duration: 2.8, ease: "sine.inOut", repeat: -1, yoyo: true }));
+      posterMotion.push(gsap.timeline({ repeat: -1, repeatDelay: 4 }).to(".head-poster-eye", { scaleY: .08, transformOrigin: "50% 50%", duration: .09, delay: 3 }).to(".head-poster-eye", { scaleY: 1, duration: .12 }));
     }, node);
+    let posterVisible = true;
+    const pausePoster = () => posterMotion.forEach(t => t.paused(!posterVisible || document.hidden));
+    const posterObserver = new IntersectionObserver(([entry]) => { posterVisible = entry.isIntersecting; pausePoster(); });
+    posterObserver.observe(node);
+    document.addEventListener("visibilitychange", pausePoster);
     Promise.all([import("three"), import("three/addons/geometries/RoundedBoxGeometry.js"), import("three/addons/environments/RoomEnvironment.js")]).then(([T, { RoundedBoxGeometry }, { RoomEnvironment }]) => {
       if (disposed) return;
       let renderer: import("three").WebGLRenderer;
-      try { renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" }); }
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+      if (!context) { node.dataset.renderer = "illustration"; return; }
+      try { renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: "low-power" }); }
       catch { node.dataset.renderer = "illustration"; return; }
       const scene = new T.Scene();
+      scene.fog = new T.Fog(0xffffff, 7, 17);
       const camera = new T.PerspectiveCamera(35, 1, .1, 50);
       camera.position.set(0, .18, 5.9); camera.lookAt(0, .08, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = T.PCFSoftShadowMap;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       renderer.setClearColor(0xffffff, 0);
@@ -39,7 +51,16 @@ export default function RobotHead() {
       const ceramic = material(0xffffff, .24), visor = material(0x080b10, .17, .28), blue = material(0x3269ce, .27, .24), green = material(0x39a866), yellow = material(0xe1b52b), seam = material(0x7c838c, .36, .65);
       const glow = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5 }); materials.push(glow);
       const head = new T.Group();scene.add(head);
-      function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);return object; }
+      // A single bounded studio environment, inspired by the Horizon Grid study.
+      const grid = new T.GridHelper(36, 36, 0x3269ce, 0x3269ce);
+      grid.position.y = -1.55;
+      const gridMaterial = grid.material as import("three").LineBasicMaterial;
+      gridMaterial.transparent = true; gridMaterial.opacity = .12;
+      scene.add(grid); geometries.push(grid.geometry); materials.push(gridMaterial);
+      const floorMaterial = new T.ShadowMaterial({ opacity: .09 }); materials.push(floorMaterial);
+      const floor = mesh(new T.PlaneGeometry(40,40), floorMaterial, scene, 0,-1.54,0);
+      floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; floor.castShadow = false;
+      function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);object.castShadow=true;return object; }
       const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,6,r),m,p,x,y,z);
       const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,32,24),m,p,x,y,z);
       rounded(2.18,1.69,1.38,.49,ceramic,head);
@@ -69,28 +90,31 @@ export default function RobotHead() {
       for(let i=0;i<5;i++)rounded(.055,.3,.025,.02,seam,head,-.24+i*.12,.02,-.695);
       for(const side of [-1,1]){const bolt=mesh(new T.CylinderGeometry(.026,.026,.014,12),seam,head,side*.75,-.53,.7);bolt.rotation.x=Math.PI/2;}
       scene.add(new T.HemisphereLight(0xffffff,0xffffff,1.2));
-      const key = new T.DirectionalLight(0xffffff,3.1);key.position.set(-3,4,5);scene.add(key);
+      const key = new T.DirectionalLight(0xffffff,3.1);key.position.set(-3,4,5);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.normalBias=.03;key.shadow.radius=4;scene.add(key);
       const rim = new T.DirectionalLight(0xffffff,2.2);rim.position.set(3,2,-3);scene.add(rim);
-      let frame=0,visible=true,contextLost=false,px=0,py=0,previous=0;
+      let frame=0,visible=true,contextLost=false,px=0,py=0,previous=0,baseX=0,scrollDepth=0;
       const start=performance.now();
       const draw=(now:number)=>{frame=0;if(disposed||!visible||contextLost||document.hidden)return;const t=(now-start)/1000;const dt=Math.min((now-previous)/1000,.05);previous=now;const f=1-Math.exp(-dt*6);
-        head.position.y=Math.sin(t*1.25)*.065;head.rotation.y+=(-.12+px*.28-head.rotation.y)*f;head.rotation.x+=(-py*.13-head.rotation.x)*f;head.rotation.z=Math.sin(t*.7)*.035;
+        head.position.x=baseX;head.position.y=Math.sin(t*1.0)*.045-scrollDepth*.14;head.rotation.y+=(-.12+px*.16+scrollDepth*.08-head.rotation.y)*f;head.rotation.x+=(-py*.08-head.rotation.x)*f;head.rotation.z=Math.sin(t*.55)*.018;
         const blink=t%4.8;const squash=blink>4.55?Math.max(.055,Math.abs(blink-4.675)/.125):1;eyeL.scale.y=eyeR.scale.y=squash;
         antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;renderer.render(scene,camera);frame=requestAnimationFrame(draw);
       };
       const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
-      const resize=new ResizeObserver(()=>{const {width,height}=node.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;camera.position.z=camera.aspect<1?6.5:5.9;camera.updateProjectionMatrix();restart();});resize.observe(node);
+      const resize=new ResizeObserver(()=>{const {width,height}=node.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;const narrow=window.innerWidth<901;camera.position.z=narrow?5.8:5.9; baseX=narrow?0:Math.min(1.8,camera.aspect*.92);camera.updateProjectionMatrix();restart();});resize.observe(node);
       const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(node);
       const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
       const reset=()=>{px=0;py=0;};
+      const hero=node.closest("#intro");
+      const scroll=()=>{if(!visible||!hero)return;const b=hero.getBoundingClientRect();scrollDepth=Math.max(0,Math.min(1,-b.top/b.height));};
+      window.addEventListener('scroll',scroll,{passive:true});
       const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else restart();};
       const lost=(e:Event)=>{e.preventDefault();contextLost=true;node.dataset.renderer='illustration';cancelAnimationFrame(frame);frame=0;};
       const restored=()=>{contextLost=false;node.dataset.renderer='webgl';restart();};
       window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restored);
       node.dataset.renderer='webgl';fallback.revert();restart();
-      release=()=>{cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
+      release=()=>{cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
     }).catch(()=>{if(!disposed)node.dataset.renderer='illustration';});
-    return()=>{disposed=true;release();fallback.revert();};
+    return()=>{disposed=true;release();posterObserver.disconnect();document.removeEventListener("visibilitychange",pausePoster);fallback.revert();};
   },[]);
   return <div className="studio-head" ref={host} role="img" aria-label="A cute floating robot head with a glossy white shell, blue ear caps, smiling eyes and a little yellow antenna. It gently floats, blinks, and follows your pointer.">
     <svg className="head-poster" viewBox="0 0 600 500" aria-hidden="true">
