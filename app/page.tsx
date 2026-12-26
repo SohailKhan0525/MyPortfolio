@@ -278,7 +278,7 @@ export default function Home() {
             <span><HeadingWords>Zaheer.</HeadingWords></span>
           </h1>
           <Reveal>
-            <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models</strong>.<br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
+            <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models.</strong><br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
           </Reveal>
           <Reveal className="greeting-actions" sequence>
             <MotionLink className="action action-ink" data-sound href="#work">See my work <ArrowDown weight="bold" /></MotionLink>
