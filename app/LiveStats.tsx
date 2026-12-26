@@ -1,7 +1,7 @@
 "use client";
 
 import { gsap, useGSAP } from "./gsap";
-import { AnimatedMetric, Reveal } from "./MotionElements";
+import { AnimatedMetric, HeadingWords, MotionSection, Reveal } from "./MotionElements";
 import { usePortfolioMotion } from "./MotionPreferences";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -82,11 +82,11 @@ export default function LiveStats() {
   }, { scope: chart, dependencies: [ready, reduced, stats?.configured, stats?.error, days.length], revertOnUpdate: true });
 
   return (
-    <section id="analytics" className="section-pad vs-section">
+    <MotionSection id="analytics" className="section-pad vs-section">
       <Reveal className="surface vs-card" sequence>
         <div className="vs-head">
           <div>
-            <h3>Site visits</h3>
+            <h3 aria-label="Site visits"><HeadingWords>Site visits</HeadingWords></h3>
           </div>
           <span className="vs-updated">{secs === null ? "connecting…" : secs < 5 ? "updated just now" : `updated ${secs}s ago`}</span>
         </div>
@@ -113,6 +113,6 @@ export default function LiveStats() {
           </>
         )}
       </Reveal>
-    </section>
+    </MotionSection>
   );
 }

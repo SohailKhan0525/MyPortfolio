@@ -35,7 +35,7 @@ function useStickyProjects(expanded: string[], reduced: boolean) {
       };
       const fullCardsFit = cards.every((card, index) => baseTop + index * 12 + heightOf(card) + 32 < viewport);
       // A sticky heading alone can slide over the project's text and diagram.
-      const mode = !reduced && fullCardsFit ? "cards" : "flow";
+      const mode = !reduced && expanded.length === 1 && fullCardsFit ? "cards" : "flow";
       setLayout(previous => previous.mode === mode && previous.top === baseTop ? previous : { mode, top: baseTop });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
@@ -51,40 +51,33 @@ function useStickyProjects(expanded: string[], reduced: boolean) {
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [expandedKey, reduced]);
+  }, [expandedKey, expanded.length, reduced]);
   return { stack, layout };
 }
 
 function DisclosureBody({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
   const body = useRef<HTMLDivElement>(null);
   const { ready, reduced } = usePortfolioMotion();
-  const first = useRef(true);
-  const initialOpen = useRef(open);
-  const activeTimeline = useRef<gsap.core.Timeline | null>(null);
+  const previous = useRef(open);
   useGSAP(() => {
     const node = body.current;
     if (!node) return;
-    activeTimeline.current?.kill();
+    const changed = open !== previous.current;
+    previous.current = open;
     const caret = node.closest(".ai-card")?.querySelector(".ai-caret");
-    gsap.set(node.querySelectorAll(".ai-card-body-inner > *"), { clearProps: "opacity,transform" });
-    if (!ready || reduced || first.current) {
-      gsap.set(node, { height: open ? "auto" : 0, opacity: open ? 1 : 0 });
-      if (caret) gsap.set(caret, { rotation: open ? 180 : 0 });
-      if (ready) first.current = false;
-      return;
+    if (caret) gsap.fromTo(caret, { rotation: open ? 0 : 180 }, {
+      rotation: open ? 180 : 0, duration: changed && ready && !reduced ? .42 : 0, ease: "power3.out",
+    });
+    // The expanded state determines the normal document height immediately.
+    // Only the contents enter, so the browser does not reflow on every frame.
+    if (open && changed && ready && !reduced) {
+      gsap.fromTo(node.querySelectorAll(".ai-card-body-inner > *"), { y: 12, opacity: 0 }, {
+        y: 0, opacity: 1, duration: .62, stagger: .045, ease: "expo.out", clearProps: "opacity,transform",
+      });
     }
-    const timeline = gsap.timeline({ onComplete: () => ScrollTrigger.refresh() });
-    activeTimeline.current = timeline;
-    timeline.to(node, { height: open ? "auto" : 0, opacity: open ? 1 : 0,
-      duration: .28, ease: "power2.out", overwrite: true }, 0);
-    if (caret) timeline.to(caret, { rotation: open ? 180 : 0, duration: .28, ease: "power2.out" }, 0);
-    if (open) timeline.fromTo(node.querySelectorAll(".ai-card-body-inner > *"), { y: 4, opacity: .7 }, {
-      y: 0, opacity: 1, duration: .25, stagger: .02, clearProps: "opacity,transform", ease: "power2.out",
-    }, 0);
-  }, { scope: body, dependencies: [open, ready, reduced] });
+  }, { scope: body, dependencies: [open, ready, reduced], revertOnUpdate: true });
   return <Accordion.Content forceMount asChild id={id}>
-    <div ref={body} className="ai-card-body" aria-hidden={!open} inert={!open}
-      style={{ height: initialOpen.current ? "auto" : 0, pointerEvents: open ? "auto" : "none", overflow: "hidden" }}>
+    <div ref={body} className="ai-card-body" hidden={!open} aria-hidden={!open} inert={!open}>
       {children}
     </div>
   </Accordion.Content>;
@@ -115,10 +108,9 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".ai-card"));
     cards.forEach((card, index) => {
       const line = card.querySelector(".ai-diagram-path");
-      if (line instanceof SVGPathElement) {
-        const length = line.getTotalLength();
-        gsap.fromTo(line, { strokeDasharray: length, strokeDashoffset: length }, {
-          strokeDashoffset: 0, duration: 1.25, ease: "power2.inOut",
+      if (line && card.dataset.state === "open") {
+        gsap.fromTo(line, { scaleX: 0, transformOrigin: "left center" }, {
+          scaleX: 1, duration: .94, ease: "power3.inOut",
           scrollTrigger: { trigger: card, start: "top 82%", once: true },
         });
       }

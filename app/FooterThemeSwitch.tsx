@@ -16,7 +16,6 @@ export default function FooterThemeSwitch() {
   const sound = useRef<HTMLAudioElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const pending = useRef<Theme | null>(null);
-  const pageTransition = useRef<{ skipTransition: () => void } | null>(null);
   const animation = useRef<gsap.core.Timeline | null>(null);
   useEffect(() => {
     setTheme(readThemePreference()); setMounted(true);
@@ -27,7 +26,6 @@ export default function FooterThemeSwitch() {
     };
     const finishWhenHidden = () => {
       if (!document.hidden) return;
-      pageTransition.current?.skipTransition();
       if (pending.current) animation.current?.progress(1);
       sound.current?.pause();
     };
@@ -35,7 +33,7 @@ export default function FooterThemeSwitch() {
     window.addEventListener("storage", sync);
     const player = sound.current;
     return () => {
-      animation.current?.kill(); pageTransition.current?.skipTransition(); player?.pause();
+      animation.current?.kill(); player?.pause();
       if (pending.current) applyDocumentTheme(pending.current);
       document.removeEventListener("visibilitychange", finishWhenHidden);
       window.removeEventListener("storage", sync);
@@ -57,35 +55,17 @@ export default function FooterThemeSwitch() {
     const sparks = node.querySelectorAll(".katana-spark");
     node.style.setProperty("--katana-old", theme === "dark" ? "#0c0c0c" : "#fff");
     const apply = () => { applyDocumentTheme(next); setTheme(next); };
-    const finish = () => { pending.current = null; pageTransition.current = null; gsap.set(node, { autoAlpha: 0 }); };
-    const reveal = () => {
-      if (!document.startViewTransition || document.hidden) {
-        // Older browsers keep a covered swap with the same diagonal opening.
-        gsap.set(panels, { opacity: 1 }); apply();
-        animation.current = gsap.timeline({ onComplete: finish })
-          .to(panels[0], { yPercent: -105, duration: .85, ease: "power3.inOut" }, 0)
-          .to(panels[1], { yPercent: 105, duration: .85, ease: "power3.inOut" }, 0)
-          .to(trail, { opacity: 0, duration: .3 }, .15);
-        if (document.hidden) animation.current.progress(1);
-        return;
-      }
-      // Capture real page pixels, not two blank sheets. The new theme grows
-      // out of the exact diagonal left by the blade, in both directions.
+    const finish = () => {
+      pending.current = null;
+      animation.current = null;
       gsap.set(node, { autoAlpha: 0 });
-      const transition = document.startViewTransition(apply);
-      pageTransition.current = transition;
-      void transition.ready.then(() => {
-        document.documentElement.animate([
-          { clipPath: "polygon(0 72%,100% 28%,100% 28%,0 72%)" },
-          { clipPath: "polygon(0 0,100% 0,100% 100%,0 100%)" },
-        ], { duration: 900, easing: "cubic-bezier(.65,0,.25,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
-      }).catch(() => {});
-      void transition.finished.finally(finish).catch(() => {});
     };
     // The trail angle is derived from viewport geometry so it meets the
     // page's 72% / 28% diagonal on phones as well as wide screens.
     const angle = Math.atan2(-window.innerHeight * .44, window.innerWidth) * 180 / Math.PI;
-    animation.current = gsap.timeline()
+    // Both shutters have fixed diagonal silhouettes. Translate the layers
+    // apart from the same cut instead of repainting a polygon on each frame.
+    animation.current = gsap.timeline({ onComplete: finish })
       .set(node, { autoAlpha: 1 })
       .set(panels, { xPercent: 0, yPercent: 0, opacity: 0 })
       .set(trail, { rotation: angle, scaleX: 0, opacity: 0 })
@@ -96,7 +76,12 @@ export default function FooterThemeSwitch() {
       .to(trail, { scaleX: 1, opacity: 1, duration: .19, ease: "power2.in" }, .23)
       .to(sparks, { scale: 1, opacity: .8, duration: .08, stagger: .015 }, .32)
       .to(sparks, { scale: 1.7, opacity: 0, duration: .12 }, .4)
-      .call(reveal, [], .52);
+      .to(panels, { opacity: 1, duration: .19, ease: "power2.in" }, .26)
+      .call(apply, [], .45)
+      .to(panels[0], { yPercent: -75, duration: .74, ease: "power3.inOut" }, .45)
+      .to(panels[1], { yPercent: 75, duration: .74, ease: "power3.inOut" }, .45)
+      .to(trail, { opacity: 0, duration: .34 }, .49)
+      .to(panels, { opacity: 0, duration: .44 }, .75);
 
   };
   const toggleSound = () => {

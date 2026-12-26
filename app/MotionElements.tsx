@@ -1,5 +1,5 @@
 "use client";
-import { useRef, type ReactNode, type ComponentPropsWithoutRef, type RefObject } from "react";
+import { Fragment, useRef, type ReactNode, type ComponentPropsWithoutRef, type RefObject } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
 export const easeOut = "power3.out";
@@ -12,60 +12,82 @@ export function Reveal({ children, delay = 0, className = "", sequence = false, 
   </div>;
 }
 
-/** One owner per section; no nested transforms or masked text. Content is visible without JS. */
-export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"section">) {
-  const scope = useRef<HTMLElement>(null);
-  const { ready } = usePortfolioMotion();
-  useGSAP(() => {
-    const section = scope.current;
-    if (!ready || !section) return;
-    const cleanups: (() => void)[] = [];
-    const candidates = Array.from(section.querySelectorAll<HTMLElement>("[data-reveal], .section-heading, h1, h2, .hero-kicker, .studio-intro-label"));
-    const groups = candidates.filter(node => !candidates.some(parent => parent !== node && parent.contains(node)));
-    groups.forEach((node, index) => {
-      // A restored scroll position must never re-hide already passed content.
-      if (node.getBoundingClientRect().bottom <= 0) return;
-      const hero = section.id === "intro";
-      const greeting = hero && node.tagName === "H1";
-      const targets = node.dataset.revealSequence || greeting ? Array.from(node.children) : [node];
-      const panel = node.dataset.revealVariant === "panel";
-      const slide = node.dataset.revealVariant === "slide";
-      const tween = gsap.fromTo(targets, {
-        y: greeting ? 22 : panel ? 28 : 12, x: slide ? -10 : 0,
-        opacity: hero ? .65 : .45, scale: panel ? .975 : 1,
-      }, {
-        x: 0, y: 0, scale: 1, opacity: 1, duration: hero || panel ? .72 : .5, ease: "power3.out",
-        stagger: greeting ? .055 : node.dataset.revealSequence ? .05 : 0,
-        delay: hero ? Math.min(index * .08, .24) : Number(node.dataset.revealDelay || 0),
-        paused: true, clearProps: "transform,opacity",
-        onStart: () => { node.dataset.motionState = "entering"; },
-        onComplete: () => { node.dataset.motionState = "settled"; },
-      });
-      node.dataset.motionState = "ready";
-      ScrollTrigger.create({ trigger: node, start: "top 94%", end: "bottom top",
-        once: true, onEnter: () => tween.play(), onLeave: () => tween.progress(1),
-      });
-      const focus = () => tween.progress(1);
-      node.addEventListener("focusin", focus);
-      cleanups.push(() => node.removeEventListener("focusin", focus));
-    });
-    const rule = section.querySelector(".section-rule > span");
-    if (rule) gsap.fromTo(rule, { scaleX: .15 }, { scaleX: 1, duration: .7, ease: "power2.out",
-      scrollTrigger: { trigger: section, start: "top 94%", once: true } });
-    return () => cleanups.forEach(cleanup => cleanup());
-  }, { scope, dependencies: [ready], revertOnUpdate: true });
-  return <section {...props} ref={scope}>
-    {props.className?.includes("section-block") && <span className="section-rule" aria-hidden="true"><span /></span>}
-    {children}
-  </section>;
+/** The server renders real words, including whitespace for selection and wrapping. */
+export function HeadingWords({ children }: { children: string }) {
+  return children.split(" ").map((word, index) =>
+    <Fragment key={index}>{index > 0 && " "}<span className="word-window"><span data-word>{word}</span></span></Fragment>
+  );
 }
 
-export function AnimatedHeading({ children }: { children: string }) {
-  return <h1>{children}</h1>;
-}
 export function SectionTitle({ children }: { children: string }) {
-  return <h2 className="section-title">{children}</h2>;
+  return <h2 className="section-title" aria-label={children}><HeadingWords>{children}</HeadingWords></h2>;
 }
+
+export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"section">) {
+  const scope = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const section = scope.current;
+    if (!section) return;
+    const hero = section.id === "intro";
+    const listeners = new AbortController();
+
+    function enter(node: HTMLElement, timeline: gsap.core.Timeline) {
+      node.dataset.motionState = "ready";
+      timeline.eventCallback("onStart", () => { node.dataset.motionState = "entering"; });
+      timeline.eventCallback("onComplete", () => { node.dataset.motionState = "settled"; });
+      const settle = () => { timeline.progress(1).pause(); };
+      node.addEventListener("focusin", settle, { signal: listeners.signal });
+      if (node.contains(document.activeElement)) settle();
+      else if (hero) timeline.play();
+      else ScrollTrigger.create({
+        trigger: node, start: "top 93%", end: "bottom top", once: true,
+        onEnter: () => timeline.play(), onLeave: settle,
+      });
+    }
+
+    for (const heading of section.querySelectorAll<HTMLElement>("h1,h2,h3")) {
+      const words = heading.querySelectorAll("[data-word]");
+      if (!words.length || heading.getBoundingClientRect().bottom < 0) continue;
+      const timeline = gsap.timeline({ paused: true });
+      timeline.fromTo(words, { yPercent: 116, opacity: .25 }, {
+        yPercent: 0, opacity: 1, duration: hero ? 1.02 : .86,
+        stagger: hero ? .075 : .048, ease: "expo.out", clearProps: "transform,opacity",
+      }, hero ? .06 : 0);
+      const face = heading.querySelector(".face-entrance");
+      if (face) timeline.fromTo(face, { scale: .76, rotation: -10, y: 14, opacity: .3 }, {
+        scale: 1, rotation: 0, y: 0, opacity: 1, duration: .94, ease: "back.out(1.35)", clearProps: "transform,opacity",
+      }, .1);
+      enter(heading, timeline);
+    }
+
+    // The outer wrapper is the trigger. Animated children never move its measurement.
+    const groups = section.querySelectorAll<HTMLElement>("[data-reveal], .learning-stop, .ai-card");
+    groups.forEach((node, index) => {
+      if (node.getBoundingClientRect().bottom < 0) return;
+      const panel = node.dataset.revealVariant === "panel";
+      const slide = node.dataset.revealVariant === "slide";
+      const sequence = node.hasAttribute("data-reveal-sequence");
+      const targets = sequence ? Array.from(node.children).filter(child => !child.matches("h1,h2,h3")) :
+        [node.querySelector(":scope > .motion-reveal-content, :scope > .learning-copy, :scope > .ai-card-shell") ?? node];
+      if (targets.length === 0) return;
+      const timeline = gsap.timeline({ paused: true });
+      const delay = hero ? [0, .24, .34][index] ?? 0 : Number(node.dataset.revealDelay || 0);
+      // Stacked AI cards already own their scale, so use just y and opacity here.
+      const scale = panel && !sequence;
+      timeline.fromTo(targets, {
+        y: panel ? 32 : 22, opacity: .24, ...(slide && { x: -12 }), ...(scale && { scale: .97 }),
+      }, {
+        y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
+        duration: panel ? .98 : .79, ease: "expo.out", stagger: sequence ? .064 : 0,
+        clearProps: node.matches(".ai-card") ? "opacity" : "transform,opacity",
+      }, delay);
+      enter(node, timeline);
+    });
+    return () => listeners.abort();
+  }, { scope });
+  return <section {...props} ref={scope}>{children}</section>;
+}
+
 export function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
   return <div className="section-heading"><SectionTitle>{title}</SectionTitle>
     {children && <Reveal className="section-heading-copy" delay={.08}><p>{children}</p></Reveal>}
@@ -77,7 +99,7 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
   useGSAP(() => {
     const node = ref.current;
     if (!node || !ready || reduced) return;
-    // Keep the hit target steady. Only its icon responds; no stretchy buttons.
+    // Icon feedback is independent of the magnetic translation on its parent.
     const icon = node.querySelector("svg");
     const animate = (active: boolean) => {
       if (node.matches(":disabled") || !icon) return;
@@ -119,12 +141,11 @@ export function AnimatedMetric({ value }: { value: number }) {
   useGSAP(() => {
     if (!ready || reduced || !ref.current) return;
     const node = ref.current.querySelector<HTMLElement>("[aria-hidden]")!;
-    const count = { value: 0 };
-    gsap.to(count, { value, duration: 1.2, ease: "power2.out",
+    // Set the actual value once. Scaling the numerals avoids relayout on every frame.
+    gsap.fromTo(node, { opacity: .3, yPercent: 32 }, {
+      opacity: 1, yPercent: 0, duration: .82, ease: "expo.out", clearProps: "transform,opacity",
       scrollTrigger: { trigger: ref.current, start: "top 95%", once: true },
-      onUpdate: () => { node.textContent = Math.round(count.value).toLocaleString("en-IN"); },
-      onComplete: () => { node.textContent = value.toLocaleString("en-IN"); } });
-    return () => { node.textContent = value.toLocaleString("en-IN"); };
+    });
   }, { scope: ref, dependencies: [ready, reduced, value], revertOnUpdate: true });
-  return <span ref={ref}><span className="metric-accessible">{value.toLocaleString("en-IN")}</span><span aria-hidden="true">{value.toLocaleString("en-IN")}</span></span>;
+  return <span ref={ref}><span className="metric-accessible">{value.toLocaleString("en-IN")}</span><span className="metric-value" aria-hidden="true">{value.toLocaleString("en-IN")}</span></span>;
 }

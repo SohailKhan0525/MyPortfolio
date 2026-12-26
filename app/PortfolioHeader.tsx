@@ -32,13 +32,17 @@ export default function PortfolioHeader() {
     const sections = navigation.filter(([, href]) => href.startsWith("#"))
       .map(([, href]) => document.querySelector<HTMLElement>(href)).filter((node): node is HTMLElement => Boolean(node));
     let frame = 0;
+    let measuredHeight = 0;
     const update = () => {
       frame = 0;
       const headerHeight = headerRef.current?.offsetHeight ?? 70;
-      headerRef.current?.style.setProperty("--header-height", `${headerHeight}px`);
       let current = "";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= headerHeight + 100) current = `#${section.id}`;
+      }
+      if (measuredHeight !== headerHeight) {
+        measuredHeight = headerHeight;
+        headerRef.current?.style.setProperty("--header-height", `${headerHeight}px`);
       }
       setCurrentSection(current);
     };
@@ -57,15 +61,15 @@ export default function PortfolioHeader() {
     const nav = navRef.current;
     if (!nav) return;
     if (!compact) {
-      gsap.set(nav, { clearProps: "clipPath,visibility,opacity,transform" });
-      gsap.set(nav.querySelectorAll(".navigation-link-label"), { clearProps: "all" });
+      gsap.set(nav, { clearProps: "visibility,opacity,transform" });
+      gsap.set(nav.querySelectorAll(".navigation-link-label"), { clearProps: "transform" });
       return;
     }
     if (reduced || !ready) return;
-    gsap.set(nav, { visibility: "hidden", clipPath: "inset(0 0 100% 0)" });
+    gsap.set(nav, { visibility: "hidden" });
     menuTimeline.current = gsap.timeline({ paused: true, onReverseComplete: () => { gsap.set(nav, { visibility: "hidden" }); } })
-      .fromTo(nav, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.35, ease: "power4.inOut" })
-      .fromTo(nav.querySelectorAll(".navigation-link-label"), { yPercent: 12, rotate: 0 }, { yPercent: 0, rotate: 0, duration: 0.3, stagger: 0.02, ease: "power3.out" }, 0.04)
+      .fromTo(nav, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: .54, ease: "expo.out" })
+      .fromTo(nav.querySelectorAll(".navigation-link-label"), { yPercent: 100 }, { yPercent: 0, duration: .52, stagger: .035, ease: "expo.out" }, .035)
       .fromTo(nav.querySelectorAll(".navigation-caption, .navigation-note"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.07 }, 0.08);
     return () => { menuTimeline.current = null; };
   }, { scope: headerRef, dependencies: [compact, reduced, ready], revertOnUpdate: true });
@@ -73,7 +77,7 @@ export default function PortfolioHeader() {
   useEffect(() => {
     if (!compact || !navRef.current) return;
     if (reduced || !ready) {
-      gsap.set(navRef.current, { visibility: mobile ? "visible" : "hidden", clipPath: mobile ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)" });
+      gsap.set(navRef.current, { visibility: mobile ? "visible" : "hidden" });
       return;
     }
     const timeline = menuTimeline.current;
@@ -82,7 +86,7 @@ export default function PortfolioHeader() {
       gsap.set(navRef.current, { visibility: "visible" });
       timeline?.timeScale(1).play();
     }
-    else timeline?.timeScale(1.4).reverse();
+    else timeline?.timeScale(2.15).reverse();
   }, [mobile, compact, reduced, ready]);
 
   useGSAP(() => {
@@ -94,18 +98,30 @@ export default function PortfolioHeader() {
     if (compact || !navRef.current) return;
     const nav = navRef.current;
     const marker = nav.querySelector<HTMLElement>(".nav-current");
+    if (!marker) return;
+    // Align to the stationary item, independent of the link's magnetic movement.
+    // Scaling a 1px underline keeps the animation entirely off the layout path.
     const align = () => {
-      const current = nav.querySelector<HTMLElement>('[aria-current="location"]');
-      if (!current || !marker) { if (marker) gsap.set(marker, { opacity: 0 }); return; }
+      const current = nav.querySelector<HTMLElement>('[aria-current="location"]')?.parentElement;
+      if (!current?.offsetWidth) {
+        gsap.killTweensOf(marker);
+        gsap.set(marker, { opacity: 0 });
+        return;
+      }
       const outer = nav.getBoundingClientRect();
       const inner = current.getBoundingClientRect();
-      gsap.to(marker, { x: inner.left - outer.left + 10, width: Math.max(0, inner.width - 20), opacity: 1, duration: reduced ? 0 : 0.42, ease: "power3.out", overwrite: true });
+      gsap.to(marker, {
+        x: inner.left - outer.left + 10, scaleX: Math.max(0, inner.width - 20),
+        opacity: 1, duration: reduced ? 0 : .6, ease: "expo.out", overwrite: true,
+      });
     };
     align();
     const observer = new ResizeObserver(align);
     observer.observe(nav);
-    return () => { observer.disconnect(); if (marker) gsap.killTweensOf(marker); };
-  }, { scope: headerRef, dependencies: [currentSection, compact, reduced], revertOnUpdate: true });
+    const active = new MutationObserver(align);
+    active.observe(nav, { attributes: true, attributeFilter: ["aria-current"], subtree: true });
+    return () => { observer.disconnect(); active.disconnect(); gsap.killTweensOf(marker); };
+  }, { scope: headerRef, dependencies: [compact, reduced], revertOnUpdate: true });
 
   useEffect(() => {
     if (!compact || !mobile) return;

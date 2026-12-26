@@ -4,7 +4,6 @@ import { useIllustrationTimeline } from "./useIllustrationPlayback";
 import "./illustration-motion.css";
 
 import { gsap } from "./gsap";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { useRef, type ReactNode } from "react";
 
 const ink = "var(--text)";
@@ -31,8 +30,6 @@ function Registration({ x, y }: { x: number; y: number }) {
   return <path d={`M${x - 4} ${y}h8 M${x} ${y - 4}v8`} stroke={line} />;
 }
 
-gsap.registerPlugin(DrawSVGPlugin);
-
 function Accent({ d, delay = 0.7 }: { d: string; draw: boolean; delay?: number }) {
   return <path d={d} data-draw-path data-delay={delay} fill="none" stroke={signal} strokeWidth="2" />;
 }
@@ -42,8 +39,8 @@ function Arrive({ delay = 0, children }: { draw: boolean; delay?: number; childr
 }
 
 function Pulse({ x, y, delay = 0, radius = 30 }: { x: number; y: number; draw: boolean; delay?: number; radius?: number }) {
-  return <circle cx={x} cy={y} r={radius} data-draw-pulse data-delay={delay} data-radius={radius}
-    fill="none" stroke={signal} strokeWidth="1.5" opacity="0" />;
+  return <circle cx={x} cy={y} r={radius} data-draw-pulse data-delay={delay}
+    fill="none" stroke={signal} strokeWidth="1.5" vectorEffect="non-scaling-stroke" opacity="0" />;
 }
 
 function House({ draw }: { draw: boolean }) {
@@ -206,11 +203,13 @@ function createStudyTimeline(node: SVGSVGElement) {
     timeline.fromTo(element, { opacity: 0.25, y: 10 }, { opacity: 1, y: 0, duration: 0.8, immediateRender: false }, Number(element.dataset.delay));
   });
   node.querySelectorAll<SVGElement>("[data-draw-path]").forEach(element => {
-    timeline.fromTo(element, { drawSVG: "0%" }, { drawSVG: "100%", duration: 1.6, immediateRender: false }, Number(element.dataset.delay));
+    timeline.fromTo(element, { scaleX: .06, opacity: 0, transformOrigin: "0% 50%" }, {
+      scaleX: 1, opacity: 1, duration: 1.1, ease: "expo.out", immediateRender: false,
+    }, Number(element.dataset.delay));
   });
   node.querySelectorAll<SVGElement>("[data-draw-pulse]").forEach(element => {
     const at = Number(element.dataset.delay);
-    timeline.fromTo(element, { attr: { r: 5 }, opacity: 0 }, { attr: { r: Number(element.dataset.radius) }, duration: 1.4, immediateRender: false }, at)
+    timeline.fromTo(element, { scale: .15, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 1.2, immediateRender: false }, at)
       .to(element, { opacity: 0.7, duration: 0.3 }, at)
       .to(element, { opacity: 0, duration: 0.95 }, at + 0.4);
   });

@@ -15,7 +15,7 @@ import ContactComposer from "./ContactComposer";
 import UnderpageFooter from "./UnderpageFooter";
 import { scrollToPortfolioSection } from "./portfolio-scroll";
 import { usePortfolioMotion } from "./MotionPreferences";
-import { AnimatedMetric, CopyLabel, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
+import { AnimatedMetric, CopyLabel, HeadingWords, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
 import { ArrowDown, ArrowUpRight, Check, Code, GithubLogo, LinkedinLogo, PaperPlaneTilt, Sparkle, Brain, Copy, TerminalWindow, ChartBar, GridFour, Browser, GitBranch, BracketsAngle, TreeStructure, GraduationCap } from "@phosphor-icons/react";
 
 type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
@@ -273,9 +273,9 @@ export default function Home() {
         <MotionSection id="intro" className="greeting">
           <Reveal><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>
           <h1 aria-label="Hi, I’m Zaheer.">
-            <span>Hi, I’m</span>{" "}
-            <span aria-hidden="true" className="face-slot"><RobotHead /></span>{" "}
-            <span>Zaheer.</span>
+            <span><HeadingWords>Hi, I’m</HeadingWords></span>{" "}
+            <span aria-hidden="true" className="face-slot"><span className="face-entrance"><RobotHead /></span></span>{" "}
+            <span><HeadingWords>Zaheer.</HeadingWords></span>
           </h1>
           <Reveal>
             <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models</strong>.<br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
@@ -294,11 +294,11 @@ export default function Home() {
         </MotionSection>
 
         <MotionSection id="process" className="section-pad">
-          <div className="process-story">
-            <h2>From data to an app.</h2>
+          <Reveal className="process-story" sequence>
+            <SectionTitle>From data to an app.</SectionTitle>
             <p>How much might a house cost? I start with sales data, train a model and build a page where you can try it.</p>
             <MotionLink href={projects[0][5]} target="_blank" rel="noreferrer" className="story-link">Try the house price predictor <ArrowUpRight/></MotionLink>
-          </div>
+          </Reveal>
           <DataInstrument />
         </MotionSection>
 

@@ -106,3 +106,26 @@ Use GSAP with scoped cleanup. Mobile retains the same gestures and content. The 
 | #skills · which tools? | Stagger icon and text groups 12px to rest on entry over .5s | compact list, check final row |
 | #contact · can we work together? | Copy feedback on click over .22s and second cloud passage | verify keyboard and contact links |
 | Analytics and footer · what else is available? | Counts on entry, footer signature reveals from 8% over last footer height | normal flow if too tall, check theme and back to top |
+
+## Portfolio motion upgrade · 26 December 2026
+
+Keep all portfolio content, the white and black themes, Geist type, the pixel landscapes and the responsive grid. Recruiters and collaborators should be able to reach a project or the contact form during any animation. Take the restrained pointer feedback and large type entrances the owner identified in the Dennis Snellenberg and Minh Pham references, and adapt them to Zaheer’s existing site.
+
+1. Replace the custom wheel tween with one Lenis instance advanced by GSAP. Keep the document as the scrolling element. Honor menu locks, native touch, nested scrollers, history, terminal commands and skip links.
+2. Use a small high-contrast cursor on precise pointers with a ring for controls, a sign for external links and a short magnetic pull. Keep native editing, touch and keyboard behavior.
+3. Mask words in headings and use separate transforms for panels and project information. Retain the causal diagrams and their pause buttons outside the artwork. Use transform and opacity for transitions. The owner's latest instruction explicitly keeps motion enabled regardless of system settings.
+
+| Location | Trigger and range | Phone and verification |
+|---|---|---|
+| Global navigation | Pointer over, ring expands and links pull up to 9px then settle in .65s | native cursor, menu and Escape |
+| #intro | First view, masked greeting and head settle in under 1.2s | retain centered head, check focus on CTA |
+| #desk and #contact | Scroll through sky, near and far clouds move in opposite directions, window lifts into place | type a command and test form fields |
+| #process | Title enters and the model diagram moves from record through fit to output | verify controls remain separate |
+| #work | Stagger choices once, hover or focus a project for context | check project selection and touch fallback |
+| #ai-era | Cards rise on entry, body appears on opening | check diagram and states |
+| #about and #skills | Heading rises as words, copy and icons follow in order | check wrapping and reading order |
+| #journey | Rail follows reading progress and panels settle | vertical rail, scroll both ways |
+| Activity and footer | Bars scale when visible, signature enters as footer rises | theme switch and keyboard return |
+| Résumé, terms, privacy and missing page | Template entrance under one second, headings and body remain readable on navigation | route back, print and check anchors |
+
+Check production build, audit motion declaration, inspect the deployed page at wide, tablet and phone widths, and confirm input and history behavior after navigating away and returning.

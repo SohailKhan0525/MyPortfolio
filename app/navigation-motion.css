@@ -6,7 +6,7 @@
 .site-header .nav-link { display: flex; align-items: center; }
 .navigation-link-label { display: inline-block; }
 .navigation-caption, .navigation-note, .navigation-number, .navigation-arrow { display: none; }
-.site-header .nav-current { position: absolute; top: auto; right: auto; bottom: 4px; left: 0; width: 0; height: 1px; opacity: 0; background: var(--signal); pointer-events: none; }
+.site-header .nav-current { position: absolute; top: auto; right: auto; bottom: 4px; left: 0; width: 1px; height: 1px; transform-origin: left center; opacity: 0; background: var(--signal); pointer-events: none; }
 .site-header .navigation-surface[inert] { pointer-events: none; }
 .menu-glyph { display: flex; flex-direction: column; gap: 5px; width: 20px; }
 .menu-glyph > span { display: block; width: 20px; height: 2px; border-radius: 2px; background: currentColor; transform-origin: center; }
@@ -17,7 +17,7 @@
     width: 100%; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0;
     padding: max(96px, calc(env(safe-area-inset-top) + 80px)) max(24px, calc((100vw - 900px) / 2)) max(28px, env(safe-area-inset-bottom));
     background: var(--bg); box-shadow: none; overflow-x: hidden; overflow-y: auto;
-    overscroll-behavior: contain; visibility: hidden; clip-path: inset(0 0 100% 0);
+    overscroll-behavior: contain; visibility: hidden;
   }
   .site-header .navigation-caption { display: block; padding: 0 0 20px; color: var(--muted); font: 12px/1.5 var(--font-code); }
   .site-header .navigation-item { flex-shrink: 0; width: 100%; border-top: 1px solid var(--line); }

@@ -4,11 +4,9 @@ import { useIllustrationTimeline } from "./useIllustrationPlayback";
 import "./illustration-motion.css";
 
 import { gsap } from "./gsap";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { useId, useRef } from "react";
 import "./data-instrument.css";
 
-gsap.registerPlugin(DrawSVGPlugin);
 
 function createInstrumentTimeline(node: HTMLElement) {
   const find = (selector: string) => node.querySelector(selector);
@@ -18,13 +16,13 @@ function createInstrumentTimeline(node: HTMLElement) {
     .set(find(".instrument-record"), { x: 0, opacity: 0 }, 0)
     .to(find(".instrument-record"), { opacity: 1, duration: 0.25 }, 0.1)
     .to(find(".instrument-record"), { x: 184, duration: 1.05 }, 0.35)
-    .fromTo(find(".instrument-fit"), { drawSVG: "0%", opacity: 1 }, { drawSVG: "100%", duration: 1.1, immediateRender: false }, 1.1)
-    .fromTo(find(".instrument-halo"), { attr: { r: 5 }, opacity: 0.6 }, { attr: { r: 22 }, opacity: 0, duration: 0.8, immediateRender: false }, 1.4)
+    .fromTo(find(".instrument-fit"), { scale: .05, transformOrigin: "0% 100%", opacity: .2 }, { scale: 1, opacity: 1, duration: 1.1, immediateRender: false }, 1.1)
+    .fromTo(find(".instrument-halo"), { scale: 1, transformOrigin: "50% 50%", opacity: .6 }, { scale: 4.4, opacity: 0, duration: 0.8, immediateRender: false }, 1.4)
     .to(find(".instrument-record"), { x: 368, duration: 1.05 }, 1.85)
     .to(find(".instrument-record"), { opacity: 0, duration: 0.3 }, 2.9)
     .to(find(".instrument-output"), { opacity: 0.45, duration: 0.25 }, 2.85)
     .to(find(".instrument-output"), { opacity: 0, duration: 0.55 }, 3.1)
-    .fromTo(find(".instrument-check"), { drawSVG: "0%", opacity: 1 }, { drawSVG: "100%", duration: 0.65, immediateRender: false }, 2.9)
+    .fromTo(find(".instrument-check"), { scale: .2, transformOrigin: "50% 50%", opacity: .1 }, { scale: 1, opacity: 1, duration: 0.65, immediateRender: false }, 2.9)
     .to(find(".instrument-fit"), { opacity: 0, duration: 0.3 }, 3.4)
     .to(find(".instrument-check"), { opacity: 0, duration: 0.3 }, 3.6);
   node.querySelectorAll(".instrument-labels span").forEach((label, index) => {

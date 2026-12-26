@@ -40,30 +40,84 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
   const index = selected ? projects.indexOf(selected) : -1;
   const visibleIndex = selected ? visible.indexOf(selected) : -1;
 
-  // designs.here segmented-control: measure the selected label, including resize.
+  // Keep the pill's layout size constant. Resize and selection both translate
+  // and scale it against the selected button without animating its dimensions.
   useEffect(() => {
-    const track=filterTrack.current, pill=filterPill.current;
-    if (!track || !pill) return;
-    const place=(animate:boolean)=>{
-      const active=track.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if(!active)return;
-      gsap.to(pill,{x:active.offsetLeft,y:active.offsetTop,width:active.offsetWidth,height:active.offsetHeight,opacity:1,duration:animate ? .32 : 0,ease:"power2.out",overwrite:true});
+    const track = filterTrack.current;
+    const pill = filterPill.current;
+    const active = track?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!track || !pill || !active) return;
+    let previous = "";
+    const place = (animate: boolean) => {
+      const x = active.offsetLeft, y = active.offsetTop;
+      const width = active.offsetWidth, height = active.offsetHeight;
+      const bounds = [x, y, width, height].join(",");
+      if (previous === bounds || !pill.offsetWidth || !pill.offsetHeight) return;
+      previous = bounds;
+      gsap.to(pill, {
+        x, y, scaleX: width / pill.offsetWidth, scaleY: height / pill.offsetHeight,
+        opacity: 1, duration: animate && ready && !reduced ? .6 : 0, ease: "expo.out", overwrite: true,
+      });
     };
     place(true);
-    const observer=new ResizeObserver(()=>place(false));observer.observe(track);
+    const observer = new ResizeObserver(() => place(false));
+    observer.observe(track);
     track.querySelectorAll("button").forEach(button => observer.observe(button));
-    return()=>{observer.disconnect();gsap.killTweensOf(pill);};
-  },[selection.filter]);
-  useEffect(()=>{
-    const fill=positionFill.current;if(!fill || !visible.length)return;
-    gsap.to(fill,{scaleX:(visibleIndex+1)/visible.length,duration:.35,ease:"power2.out",overwrite:true});
-    return()=>{gsap.killTweensOf(fill);};
-  },[visibleIndex,visible.length]);
+    return () => { observer.disconnect(); gsap.killTweensOf(pill); };
+  }, [selection.filter, ready, reduced]);
+  useEffect(() => {
+    const fill = positionFill.current;
+    if (!fill || !visible.length) return;
+    gsap.to(fill, {
+      scaleX: (visibleIndex + 1) / visible.length,
+      duration: ready && !reduced ? .6 : 0, ease: "expo.out", overwrite: true,
+    });
+    return () => { gsap.killTweensOf(fill); };
+  }, [visibleIndex, visible.length, ready, reduced]);
+
+  // Leave the hit areas and playback controls still. Touch readers see the
+  // repository name immediately instead of having to discover a hover state.
+  useGSAP(() => {
+    const card = scope.current?.querySelector<HTMLElement>(".project-explorer-detail");
+    if (!ready || reduced || !card) return;
+    const media = gsap.matchMedia();
+    media.add("(hover: hover) and (pointer: fine)", () => {
+      const timeline = gsap.timeline({ paused: true, defaults: { duration: .72, ease: "expo.out", easeReverse: true } })
+        .to(card.querySelector(".project-card-surface"), { scale: 1.018 }, 0)
+        .to(card.querySelector(".project-drawing"), { scale: 1.045, transformOrigin: "50% 50%" }, 0)
+        .fromTo(card.querySelector(".project-repo"), { y: 8, opacity: 0 }, { y: 0, opacity: 1 }, 0);
+      const update = () => {
+        if (card.matches(":hover, :focus-within")) timeline.timeScale(1).play();
+        else timeline.timeScale(1.6).reverse();
+      };
+      const blur = (event: FocusEvent) => {
+        if (!card.contains(event.relatedTarget as Node | null) && !card.matches(":hover")) {
+          timeline.timeScale(1.6).reverse();
+        }
+      };
+      update();
+      card.addEventListener("pointerenter", update);
+      card.addEventListener("pointerleave", update);
+      card.addEventListener("focusin", update);
+      card.addEventListener("focusout", blur);
+      return () => {
+        card.removeEventListener("pointerenter", update);
+        card.removeEventListener("pointerleave", update);
+        card.removeEventListener("focusin", update);
+        card.removeEventListener("focusout", blur);
+      };
+    });
+    return () => media.revert();
+  }, { scope, dependencies: [ready, reduced], revertOnUpdate: true });
 
   useGSAP(() => {
     if (!ready || reduced || !scope.current) return;
-    gsap.fromTo(".project-explorer-detail", { y: 12 }, {
-      y: 0, duration: 0.5, ease: "power3.out", clearProps: "transform",
+    gsap.fromTo(".project-explorer-detail", { y: 28, opacity: .45 }, {
+      y: 0, opacity: 1, duration: .9, ease: "expo.out", clearProps: "transform,opacity",
+      scrollTrigger: { trigger: scope.current, start: "top 88%", once: true },
+    });
+    gsap.fromTo(".project-explorer-option", { y: 18, opacity: .45 }, {
+      y: 0, opacity: 1, duration: .75, stagger: .055, ease: "expo.out", clearProps: "transform,opacity",
       scrollTrigger: { trigger: scope.current, start: "top 88%", once: true },
     });
     gsap.fromTo(".project-explorer-toolbar-rule", { scaleX: 0 }, {
@@ -76,8 +130,8 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     if (!scope.current || !ready) return;
     if (flipState.current && !reduced) {
       Flip.from(flipState.current, {
-        duration: 0.35, ease: "power3.inOut", scale: false, nested: true,
-        onEnter: elements => gsap.fromTo(elements, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, clearProps: "opacity,transform" }),
+        duration: .62, ease: "expo.out", scale: true, nested: true,
+        onEnter: elements => gsap.fromTo(elements, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, ease: "expo.out", clearProps: "opacity,transform" }),
         onComplete: () => ScrollTrigger.refresh(),
       });
     }
@@ -85,14 +139,14 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     if (reduced) return;
     const detail = scope.current.querySelector<HTMLElement>(".project-explorer-detail");
     const belowFold = detail && detail.getBoundingClientRect().top >= window.innerHeight;
-    const timeline = gsap.timeline({ defaults: { ease: "power3.out" },
+    const timeline = gsap.timeline({ defaults: { ease: "expo.out" },
       scrollTrigger: belowFold ? { trigger: detail, start: "top 88%", once: true } : undefined,
     });
     timeline.fromTo(".project-explorer-summary > *", { y: 8, opacity: 0.65 }, {
-      y: 0, opacity: 1, duration: 0.32, stagger: 0.025, clearProps: "transform,opacity",
+      y: 0, opacity: 1, duration: .6, stagger: .045, clearProps: "transform,opacity",
     }, 0)
       .fromTo(".project-explorer-illustration", { x: selection.direction * 12, opacity: 0.65 }, {
-        x: 0, opacity: 1, duration: 0.38, clearProps: "transform,opacity",
+        x: 0, opacity: 1, duration: .72, clearProps: "transform,opacity",
       }, 0.05);
   }, { scope, dependencies: [selected?.[0], selection.filter, selection.direction, ready, reduced], revertOnUpdate: true });
 
@@ -173,9 +227,15 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
       </div>
 
       <article id="project-detail" className="project-explorer-detail" aria-labelledby="selected-project-title">
+        <span className="project-card-surface" aria-hidden="true" />
         <div className="project-explorer-content" data-direction={selection.direction}>
           <div className="project-explorer-summary">
-            <div className="project-explorer-meta">{selected[2]}</div>
+            <div className="project-explorer-meta">
+              <span>{selected[2]}</span>
+              <span className="project-repo">
+                <GithubLogo size={17} aria-hidden="true" />{selected[6].split("/").pop()}
+              </span>
+            </div>
             <h3 id="selected-project-title">{selected[1]}</h3>
             <p className="project-explorer-description">{selected[3]}</p>
             <ul className="project-explorer-stack" aria-label="Technologies">{selected[4].map(technology => <li key={technology}>{technology}</li>)}</ul>

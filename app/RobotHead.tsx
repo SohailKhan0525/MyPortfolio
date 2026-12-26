@@ -36,7 +36,7 @@ export default function RobotHead() {
       camera.position.set(0, .18, 5.9); camera.lookAt(0, .08, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.shadowMap.type = T.PCFShadowMap;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       renderer.outputColorSpace = T.SRGBColorSpace;

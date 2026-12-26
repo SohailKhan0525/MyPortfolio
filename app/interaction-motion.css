@@ -33,3 +33,38 @@
 @media print {
   .portfolio-pointer { display: none; }
 }
+
+/* The masks overlap just enough to clear accents, curled quotes and descenders. */
+.word-window {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  padding: .12em .07em .17em;
+  margin: -.12em -.07em -.17em;
+  line-height: inherit;
+}
+.word-window > [data-word], .metric-value { display: inline-block; }
+.face-entrance { position: absolute; inset: 0; display: block; }
+@media print {
+  .word-window > [data-word], [data-reveal] > *, .resume-shell > * {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Kept outside the route's stacking context. The page is immediately interactive. */
+.route-sheet {
+  position: fixed;
+  inset: 0 0 -6vh;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  border-radius: 0 0 50% 50% / 0 0 6vh 6vh;
+  transform: translateY(-101%);
+  pointer-events: none;
+  background: var(--studio-ink);
+  color: var(--studio-paper);
+  font: 500 clamp(56px, 9vw, 136px)/1 var(--font-body);
+  letter-spacing: -.07em;
+}
+@media print { .route-sheet { display: none; } }
