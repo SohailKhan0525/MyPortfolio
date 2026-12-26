@@ -131,7 +131,7 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
 
     // Let a tap play the whole sweep. A mouse or keyboard can hold it filled.
     const sweep = gsap.timeline({ paused: true })
-      .fromTo(fill, { yPercent: 102 }, { yPercent: 0, duration: .48, ease: "power3.out" }, 0)
+      .fromTo(fill, { y: 0, yPercent: 102 }, { y: 0, yPercent: 0, duration: .48, ease: "power3.out" }, 0)
       .set(label, { color: "#fff" }, .065)
       .to(fill, { yPercent: -102, duration: .42, ease: "power2.inOut" }, .48)
       .set(label, { clearProps: "color" }, .68);
@@ -142,7 +142,7 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
     const show = () => {
       if (node.matches(":disabled")) return;
       hold?.kill();
-      if (sweep.progress() === 1) sweep.restart();
+      if (sweep.time() > .68) sweep.restart();
       hold = sweep.tweenTo(.48);
     };
     const leave = () => {
@@ -169,7 +169,7 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
     node.addEventListener("pointercancel", () => {
       hovering = false;
       press.reverse();
-      if (!focused) sweep.play();
+      if (!focused) { hold?.kill(); sweep.pause(0); }
     }, options);
     node.addEventListener("focus", () => {
       focused = node.matches(":focus-visible");
