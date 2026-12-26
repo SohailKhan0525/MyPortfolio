@@ -20,6 +20,7 @@ import "./motion-choreography.css";
 import "./gsap-redesign.css";
 import "./white-studio.css";
 import "./theme-polish.css";
+import "./meadow.css";
 import ThemeSync from "./ThemeSync";
 
 const shareTitle = "Mohd Zaheer Uddin | AI Builder & Developer";

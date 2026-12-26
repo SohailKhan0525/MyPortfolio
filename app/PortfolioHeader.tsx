@@ -7,7 +7,7 @@ import { gsap, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
 import "./navigation-motion.css";
 
-const navigation = [["Work", "#work"], ["AI Era", "#ai-era"], ["About", "#about"], ["Journey", "#journey"], ["Skills", "#skills"], ["Resume", "/resume"], ["Contact", "#contact"]] as const;
+const navigation = [["Work", "#work"], ["AI projects", "#ai-era"], ["About", "#about"], ["Journey", "#journey"], ["Skills", "#skills"], ["Résumé", "/resume"], ["Contact", "#contact"]] as const;
 
 /** One navigation tree serves both breakpoints; only the mobile curtain is modal. */
 export default function PortfolioHeader() {
@@ -181,7 +181,7 @@ export default function PortfolioHeader() {
       inert={compact && !mobile ? true : undefined} data-menu-surface={compact ? "mobile" : "desktop"}
       data-menu-present={mobile} data-scroll-native>
       <span className="navigation-caption">Explore the portfolio</span>
-      {navigation.map(([label, href], index) => <span key={label} className="navigation-item">
+      {navigation.map(([label, href], index) => <span key={label} className="navigation-item" data-destination={href}>
         <Link href={href} className="nav-link" aria-current={currentSection === href ? "location" : undefined}
           data-sound onClick={() => closeMenu(compact)}>
           <span className="navigation-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>

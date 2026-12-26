@@ -8,14 +8,15 @@ import DataInstrument from "./DataInstrument";
 import ProjectExplorer from "./ProjectExplorer";
 import LearningJourney from "./LearningJourney";
 import PortfolioHeader from "./PortfolioHeader";
+import Meadow from "./Meadow";
 import RobotHead from "./RobotHead";
 import RobotVoice from "./RobotVoice";
 import ContactComposer from "./ContactComposer";
 import UnderpageFooter from "./UnderpageFooter";
 import { scrollToPortfolioSection } from "./portfolio-scroll";
 import { usePortfolioMotion } from "./MotionPreferences";
-import { AnimatedHeading, AnimatedMetric, CopyLabel, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
-import { ArrowDown, ArrowUpRight, Briefcase, Check, Code, GithubLogo, LinkedinLogo, PaperPlaneTilt, Sparkle } from "@phosphor-icons/react";
+import { AnimatedMetric, CopyLabel, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
+import { ArrowDown, ArrowUpRight, Check, Code, GithubLogo, LinkedinLogo, PaperPlaneTilt, Sparkle, Brain, Copy, TerminalWindow, ChartBar, GridFour, Browser, GitBranch, BracketsAngle, TreeStructure, GraduationCap } from "@phosphor-icons/react";
 
 type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 
@@ -29,15 +30,25 @@ const projects = [
   ["07", "File Handling", "Python CLI", "A focused project for everyday file operations and application code.", ["Python", "OOP", "pathlib", "JSON"], "https://github.com/SohailKhan0525/File_Handling_Project", "https://github.com/SohailKhan0525/File_Handling_Project"],
 ] as const;
 
-const skills = [["Python", "Primary language"], ["scikit learn", "ML workflows"], ["pandas", "Data analysis"], ["NumPy", "Numerical computing"], ["Streamlit", "Interactive apps"], ["Git / GitHub", "Version control"], ["HTML / CSS / JS", "Web foundations"], ["AI tools & agents", "Research, design & development"], ["AI workflows", "Prompting, review & iteration"]];
+const toolIcons = [TerminalWindow, Brain, ChartBar, GridFour, Browser, GitBranch, BracketsAngle, Sparkle, TreeStructure];
+const skills = [["Python", "Primary language"], ["scikit-learn", "ML workflows"], ["pandas", "Data analysis"], ["NumPy", "Numerical computing"], ["Streamlit", "Interactive apps"], ["Git / GitHub", "Version control"], ["HTML / CSS / JS", "Web foundations"], ["AI tools & agents", "Research, design & development"], ["AI workflows", "Prompting, review & iteration"]];
 
 const aiEra = [
+  {
+    id: "agentx",
+    name: "AgentX Code",
+    tag: "Open-source CLI",
+    status: "Actively improving",
+    blurb: "I renamed AI AgentX CLI to AgentX Code. The original command-line tool passed 26,000 downloads on npm. I’m still working on it.",
+    why: "I use coding agents to try changes, then test how they feel in the terminal. The project is open source.",
+    stack: ["Node.js", "npm", "CLI tooling"],
+  },
   {
     id: "loopproof",
     name: "LoopProof",
     tag: "SaaS product",
     status: "Abandoned",
-    blurb: "An abandoned testimonial-tool concept for solo founders and indie hackers: collect feedback, approve and embed it, then use AI to draft social posts from approved testimonials.",
+    blurb: "I wanted solo founders to collect and publish testimonials, then turn approved feedback into draft social posts with AI.",
     why: "I shaped the spec and explored the build with AI coding agents. I’ve decided to move on and leave room for new ideas. The work stays here as part of my learning.",
     stack: ["Next.js", "Appwrite", "Cloudflare Pages", "Gemini API", "Clerk"],
   },
@@ -46,18 +57,9 @@ const aiEra = [
     name: "Qofeno Labs",
     tag: "Web tools platform",
     status: "Abandoned",
-    blurb: "An abandoned platform concept for 1,000+ web tools. The plan combined serverless functions for lightweight jobs with cloud containers for PDF, image and media processing.",
-    why: "I used AI to explore the architecture and reached roughly 85% of the planned build. I’m no longer working on it. Sometimes moving forward means letting an idea go and carrying the lessons with you.",
+    blurb: "I planned a home for 1,000+ web tools. Simple jobs would run in serverless functions, with containers handling PDFs, images and media.",
+    why: "I explored the architecture with AI and got about 85% of the way through the build before deciding to move on.",
     stack: ["React", "Vite", "Appwrite", "Azure Container Apps", "Cloudflare"],
-  },
-  {
-    id: "agentx",
-    name: "AgentX Code",
-    tag: "Open-source CLI",
-    status: "Actively improving",
-    blurb: "Previously AI AgentX CLI, now AgentX Code: an open-source tool published on npm. The earlier CLI reached 26,000+ downloads, and I’m continuing to improve it.",
-    why: "I’m refining the experience, testing AI-assisted changes and making it better one iteration at a time. The code remains public, and the project is still evolving.",
-    stack: ["Node.js", "npm", "CLI tooling"],
   },
 ] as const;
 
@@ -120,7 +122,7 @@ function Terminal() {
   const { reduced } = usePortfolioMotion();
   const commands = ["help", "about", "projects", "ai", "skills", "contact", "clear"];
   const [input, setInput] = useState("");
-  const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate, AI-assisted builder", "building with AI, Python and web tools."]);
+  const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate", "I build apps with Python, machine learning and AI."]);
   const [index, setIndex] = useState(-1);
   const [ready, setReady] = useState(false);
   const [bootLines, setBootLines] = useState(0);
@@ -149,7 +151,7 @@ function Terminal() {
   const output = (cmd: string) => cmd === "help"
     ? ["help      show commands", "about     current focus", "projects  selected work", "ai        AI projects and their current status", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
     : cmd === "about" || cmd === "whoami"
-      ? ["Mohd Zaheer Uddin", "CSIT undergraduate, AI-assisted builder", "building with AI, Python and web tools."]
+      ? ["Mohd Zaheer Uddin", "CSIT undergraduate", "I build apps with Python, machine learning and AI."]
       : cmd === "projects" || cmd === "ls"
         ? projects.map(p => `${p[0]}  ${p[1]}`)
         : cmd === "ai"
@@ -211,14 +213,14 @@ function Terminal() {
 
   return (
     <div ref={terminalRef} className="hero-terminal-real" dir="ltr">
-      <div className="terminal-top"><div className="terminal-top-left"><span className="terminal-tab">portfolio.py</span><span className="terminal-title">zsh: portfolio</span></div><span className="terminal-status"><i /> {ready ? "ready" : "booting"}</span></div>
+      <div className="terminal-top"><div className="terminal-top-left"><span aria-hidden="true" className="window-dots"><i/><i/><i/></span><span className="terminal-tab">zaheer@portfolio</span></div><span className="terminal-status"><i /> {ready ? "ready" : "booting"}</span></div>
       <div className="terminal-screen">
         <div className="terminal-boot" aria-live="polite">{bootLines >= 1 && <div><b>portfolio@zaheer</b>:~$ ./start.sh</div>}{bootLines >= 2 && <div><span>{ready ? "profile loaded. terminal ready." : "loading profile…"}</span></div>}</div>
         <div ref={historyRef} className="terminal-history" aria-live="polite" aria-label="Terminal output">{history.slice(-14).map((line, i) => <div key={`${line}-${i}`} className={`terminal-line ${line.startsWith("$ ") ? "terminal-command" : "terminal-output-line"}`}>{line}</div>)}</div>
         <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={!ready} placeholder={ready ? "type a command…" : "booting…"} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!ready || !input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
         <div className="terminal-help"><span><kbd>↑↓</kbd> history / <kbd>Tab</kbd> complete / <kbd>Enter</kbd> run</span><div className="terminal-quick" role="group" aria-label="Quick terminal commands">{["help", "projects", "ai", "skills", "about"].map(cmd => <MotionButton key={cmd} type="button" className="terminal-chip" disabled={!ready} aria-label={`Run ${cmd} command`} onClick={() => runCommand(cmd)}>{cmd}</MotionButton>)}</div></div>
       </div>
-      <div className="terminal-bottom"><span>Portfolio shell v1.1</span><span>Type or tap a command</span></div>
+      
     </div>
   );
 }
@@ -240,16 +242,89 @@ export default function Home() {
       <div className="portfolio-foreground">
       <PortfolioHeader />
       <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
-        <div className="folio-line section-pad"><span>Mohd Zaheer Uddin / Portfolio</span><span>AI, code &amp; working ideas</span><span>2026</span></div>
-        <MotionSection id="intro" className="hero studio-hero section-pad"><div className="hero-copy"><span className="hero-kicker"><i /> CSIT undergraduate · Open to internships</span><span className="studio-intro-label">Hi, I’m Zaheer.</span><AnimatedHeading>I turn ideas into software with AI.</AnimatedHeading><Reveal delay={0.16}><p className="hero-description">I use AI across research, design and development, backed by Python, machine learning and web skills.</p></Reveal><Reveal delay={0.24}><div className="hero-actions"><MotionLink className="button button-primary" data-sound href="#work">See the work <ArrowDown size={17} /></MotionLink><MotionButton className="text-button" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={16} /> : <PaperPlaneTilt size={16} />}</CopyLabel></MotionButton></div></Reveal><Reveal delay={0.32}><div className="proof-row"><span>7 projects</span><span>AI + Python + ML</span><span>Open to internships</span></div></Reveal></div><div className="studio-robot-scene" aria-hidden="true"><div className="hero-horizon" /><RobotHead /><div className="hero-scene-clearing" /></div><div className="robot-caption"><span>HELLO, HUMAN.</span><span>A little curiosity goes a long way.</span></div></MotionSection>
-        <MotionSection id="desk" className="studio-desk section-pad section-block"><div className="desk-intro"><span className="studio-eyebrow">THE WORKING DESK / 01</span><SectionTitle>Go on. Try a command.</SectionTitle><p>The terminal is part of the portfolio. Explore my projects, toolkit, and what I’m building.</p><a className="studio-text-link" href="#work">Or jump straight to the work <ArrowDown size={18}/></a></div><Reveal className="hero-art" delay={0.16} variant="panel"><div className="terminal-caption"><span>01 / The working desk</span><ArrowDown size={18} aria-hidden="true" /></div><Terminal /><p className="hero-note">Try <b>help</b>, <b>projects</b>, <b>skills</b>, or <b>about</b>.</p></Reveal></MotionSection>
-        <MotionSection id="process" className="studio-process section-pad"><div className="hero-process"><span className="process-caption">From a question<br />to something that works.</span><DataInstrument /></div></MotionSection>
-        <MotionSection id="work" className="section-pad section-block"><SectionHeading title="Selected projects">Select a project to see the app and its source code.</SectionHeading><ProjectExplorer projects={projects} /></MotionSection>
-        <MotionSection id="ai-era" className="section-pad section-block ai-era"><SectionHeading title="Building with AI">AI is part of my everyday workflow—from exploring ideas to building and improving them. Here’s the honest status of my experiments: two I’ve moved on from, and one I’m still developing.</SectionHeading><ProjectDisclosures items={aiEra} /></MotionSection>
-        <MotionSection id="about" className="section-pad section-block"><SectionHeading title="About me" /><div className="about-grid"><Reveal className="about-copy" sequence><p>I’m a CSIT undergraduate and an AI-first builder. I enjoy discovering what tools can do, then turning that knowledge into useful software.</p><p className="about-detail">I use AI throughout my process: researching ideas, exploring designs, working with coding agents and improving what I build. I’m confident with AI tools, and I like shaping prompts, comparing results and iterating until things work.</p><p className="about-detail">Python, machine learning, data analysis and web development give me a foundation to keep learning. Not every experiment becomes a finished product. I’m learning when to keep improving an idea, and when to move on to the next one.</p><div className="about-facts"><span><Briefcase size={17} /> Open to internships</span><span><Code size={17} /> Python + ML</span><span><Sparkle size={17} /> AI-assisted building</span></div></Reveal><Contributions /></div></MotionSection>
-        <MotionSection id="journey" className="section-pad section-block"><SectionHeading title="What I’m learning">From Python fundamentals to models, apps, and deployment.</SectionHeading><LearningJourney /></MotionSection>
-        <MotionSection id="skills" className="section-pad section-block"><SectionHeading title="Tools I use">The languages, libraries and AI workflows I build with.</SectionHeading><div className="skills-grid">{skills.map(([name, desc], i) => <Reveal key={name} delay={i * 0.045} variant="slide"><article className="skill-card surface"><span className="skill-index">0{i + 1}</span><strong>{name}</strong><span>{desc}</span></article></Reveal>)}</div></MotionSection>
-        <MotionSection id="contact" className="section-pad section-block"><div className="surface contact-card"><Reveal variant="panel"><SectionTitle>Let’s build something.</SectionTitle><span className="contact-section-label">Get in touch</span><p>I’m open to internships and collaborations. Email me or connect on LinkedIn.</p></Reveal><Reveal className="contact-actions" sequence><MotionLink className="contact-email" href={`mailto:${email}`}>{email}</MotionLink><MotionButton className="button button-primary" data-sound type="button" onClick={copyEmail}><CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check size={17} /> : <PaperPlaneTilt size={17} />}</CopyLabel></MotionButton><MotionLink className="button button-secondary" data-sound href={linkedin} target="_blank" rel="noreferrer"><LinkedinLogo size={17} /> LinkedIn</MotionLink><MotionLink className="button button-secondary" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo size={17} /> GitHub</MotionLink></Reveal></div><Reveal className="composer-wrap" variant="panel"><ContactComposer email={email} /></Reveal></MotionSection>
+        <MotionSection id="intro" className="greeting">
+          <Reveal><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>
+          <h1 aria-label="Hi, I’m Zaheer.">
+            <span>Hi, I’m</span>{" "}
+            <span aria-hidden="true" className="face-slot"><RobotHead /></span>{" "}
+            <span>Zaheer.</span>
+          </h1>
+          <Reveal>
+            <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models</strong>.<br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
+          </Reveal>
+          <Reveal className="greeting-actions" sequence>
+            <MotionLink className="action action-ink" data-sound href="#work">See my work <ArrowDown weight="bold" /></MotionLink>
+            <MotionButton className="action" type="button" onClick={copyEmail}>
+              <CopyLabel copied={copied}><span aria-live="polite">{copied ? "Email copied" : "Copy email"}</span> {copied ? <Check /> : <Copy />}</CopyLabel>
+            </MotionButton>
+          </Reveal>
+        </MotionSection>
+
+        <MotionSection id="desk" className="vista" aria-label="Interactive portfolio terminal">
+          <Meadow />
+          <Reveal className="shell-window" variant="panel"><Terminal /></Reveal>
+        </MotionSection>
+
+        <MotionSection id="process" className="section-pad">
+          <div className="process-story">
+            <h2>From data to an app.</h2>
+            <p>How much might a house cost? I start with sales data, train a model and build a page where you can try it.</p>
+            <MotionLink href={projects[0][5]} target="_blank" rel="noreferrer" className="story-link">Try the house price predictor <ArrowUpRight/></MotionLink>
+          </div>
+          <DataInstrument />
+        </MotionSection>
+
+        <MotionSection id="work" className="section-pad section-block">
+          <SectionHeading title="Selected projects">Seven projects you can run or explore on GitHub.</SectionHeading>
+          <ProjectExplorer projects={projects} />
+        </MotionSection>
+        <MotionSection id="ai-era" className="section-pad section-block ai-era">
+          <SectionHeading title="Building with AI">One tool I’m still improving and two ideas I’ve moved on from.</SectionHeading>
+          <ProjectDisclosures items={aiEra} />
+        </MotionSection>
+        <MotionSection id="about" className="section-pad section-block">
+          <div className="about-grid">
+            <Reveal className="about-copy" sequence>
+              <GraduationCap size={46} weight="duotone" aria-hidden="true" />
+              <SectionTitle>About me</SectionTitle>
+              <p>I’m Mohd Zaheer Uddin, a CSIT undergraduate. I like taking a question I can answer in Python and turning it into something someone else can try.</p>
+              <p>I use AI to research ideas, sketch interfaces and write code. If two tools give me different answers, I change the prompt, compare the results and test the code myself.</p>
+              <p>I’m learning when to keep refining a model, when to fix the interface and when to let an idea go.</p>
+            </Reveal>
+            <Contributions />
+          </div>
+        </MotionSection>
+        <MotionSection id="journey" className="section-pad section-block">
+          <SectionHeading title="What I’m learning">I started with Python. Now I’m learning what it takes to put an app in someone else’s hands.</SectionHeading>
+          <LearningJourney />
+        </MotionSection>
+        <MotionSection id="skills" className="section-pad section-block">
+          <SectionHeading title="Tools I use" />
+          <div className="tool-shelf">
+            {skills.map(([name, desc], i) => {
+              const Icon = toolIcons[i];
+              return <Reveal key={name} delay={(i % 3) * .05} variant="slide">
+                <article><Icon weight="duotone" size={38} aria-hidden="true"/><div><h3>{name}</h3><p>{desc}</p></div></article>
+              </Reveal>;
+            })}
+          </div>
+        </MotionSection>
+        <MotionSection id="contact" className="section-pad section-block">
+          <Reveal className="send-note" sequence>
+            <PaperPlaneTilt size={46} weight="duotone" aria-hidden="true"/>
+            <SectionTitle>Let’s talk.</SectionTitle>
+            <p>I’m open to internships and collaborations.</p>
+            <MotionLink className="contact-email" href={`mailto:${email}`}>{email}</MotionLink>
+            <div className="social-actions">
+              <MotionButton className="action action-ink" type="button" onClick={copyEmail}>
+                <CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check /> : <Copy />}</CopyLabel>
+              </MotionButton>
+              <MotionLink className="action" data-sound href={linkedin} target="_blank" rel="noreferrer"><LinkedinLogo /> LinkedIn</MotionLink>
+              <MotionLink className="action" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo /> GitHub</MotionLink>
+            </div>
+          </Reveal>
+          <div className="vista"><Meadow /><Reveal className="note-window" variant="panel"><ContactComposer email={email} /></Reveal></div>
+        </MotionSection>
       </main>
 
       <LiveStats />

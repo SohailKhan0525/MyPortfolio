@@ -79,3 +79,30 @@ Browser verification: visible katana captured during the transition; audio playb
 
 ## Refined katana reveal
 Replace the oversized blue blade with a slimmer steel blade and wrapped dark handle. A 460ms anticipation/swing leaves a viewport-aligned diagonal trail. At 520ms, native View Transition snapshots reveal the real new-theme page outward from the cut over 900ms, without covering content with blank panels. Older browsers retain the diagonal shutter fallback. Pending-transition guard prevents overlap; hidden/unmount cleanup skips native transitions. Browser checks captured both swing and diagonal old/new page boundary, with clean final states in both directions. Production build and TypeScript passed.
+
+## December 26, 2026 · The interactive desktop
+
+The homepage helps a hiring manager, collaborator or curious developer meet Zaheer, try his work and get in touch. Keep the live portfolio data, public routes, social card, navigation anchors and personal voice. The primary action opens the seven-project explorer. The second copies his email.
+
+### Observed in Chrome
+
+- Vbase Studio uses an animated example inside a 76.8px Inter headline at 1280px, 15px Geist navigation, a cat and a ghost, then scroll-driven story beats, an editing demonstration, scheduling, questions and a compact final signup. At 390px its heading is 30px and navigation gives way to the main action. Use the inline character, changing examples and progressively disclosed details.
+- Dusk uses a 94.7px medium General Sans greeting, a pixel character, inline icons in 17.5px copy, 48px actions, a landscape framing a working demo, use cases, bot conversations, setup, model choices, plans, questions and a matching landscape by the footer. Mobile uses a 48px heading and 32px subheads. Adapt its hierarchy and generous whitespace to the working portfolio shell.
+- Original composition in Geist. A friendly 3D head sits between the words of a centered greeting, above the type on narrow screens. A hand-built pixel landscape frames a real terminal. Give software examples concrete names, shorten the personal story, and let tools be recognizable by their icons. Use black and white type with blue, green and yellow accents. Reverse paper and ink and turn day to night with the existing theme control. Retain structure and navigation of résumé, privacy and terms.
+
+### Reading sequence and motion
+
+Use GSAP with scoped cleanup. Mobile retains the same gestures and content. The owner's explicit preference for full motion applies in both OS modes.
+
+| Section and question | Motion, trigger and span | Phone and verification |
+|---|---|---|
+| #intro · who is this? | Lift words 12px to rest on load over .6s, Three.js head blinks and follows pointer while in view | centered face peeks over name, check text and actions |
+| #desk · can I try it? | Scrub drifting cloud layers across the viewport passage, live shell boots on entry | crop sky, check command buttons and typing |
+| #process · how does a model become an app? | DataInstrument moves a row to a fitted line and output on entry | diagram scales, check three stages |
+| #work · what has he built? | Selected content crossfades and project diagram draws on selection | verify selection and source links |
+| #ai-era · what is active? | Status rows open on activation, paths draw over 1.25s | verify expanded and collapsed, native reading order |
+| #about · how does he use AI? | Stagger paragraphs to rest over .5s, count activity on entry over 1.2s | stack and check loaded or fallback |
+| #journey · what is he learning? | Track fills across four milestones with scroll through section | vertical rail, check reverse |
+| #skills · which tools? | Stagger icon and text groups 12px to rest on entry over .5s | compact list, check final row |
+| #contact · can we work together? | Copy feedback on click over .22s and second cloud passage | verify keyboard and contact links |
+| Analytics and footer · what else is available? | Counts on entry, footer signature reveals from 8% over last footer height | normal flow if too tall, check theme and back to top |

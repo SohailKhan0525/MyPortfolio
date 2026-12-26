@@ -106,7 +106,7 @@ function ProjectDiagram({ index, stack }: { index: number; stack: readonly strin
 }
 
 export default function ProjectDisclosures({ items }: { items: readonly ProjectRecord[] }) {
-  const [expanded, setExpanded] = useState<string[]>(() => items.map(item => item.id));
+  const [expanded, setExpanded] = useState<string[]>(() => items.filter(item => item.id === "agentx").map(item => item.id));
   const { reduced, ready } = usePortfolioMotion();
   const { stack, layout } = useStickyProjects(expanded, reduced);
   useGSAP(() => {
@@ -131,7 +131,7 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
       }
     });
     ScrollTrigger.refresh();
-  }, { scope: stack, dependencies: [ready, reduced, layout.mode, layout.top, items.length], revertOnUpdate: true });
+  }, { scope: stack, dependencies: [ready, reduced, layout.mode, layout.top, items.length, expanded], revertOnUpdate: true });
 
   return <Accordion.Root ref={stack} type="multiple" value={expanded} onValueChange={setExpanded}
     className="ai-era-grid ai-project-stack" data-sticky-mode={layout.mode}

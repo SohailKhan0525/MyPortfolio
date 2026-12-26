@@ -5,7 +5,7 @@ import { gsap } from "./gsap";
 
 /** Original procedural head. Only the head is geometry; the studio is light. */
 export default function RobotHead() {
-  const host = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLSpanElement>(null);
   const uid = useId().replaceAll(":", "");
   useEffect(() => {
     const node = host.current;
@@ -52,15 +52,6 @@ export default function RobotHead() {
       const ceramic = material(0xf4f5f7, .3, .04), visor = material(0x080b10, .13, .4), blue = material(0x3269ce, .27, .24), green = material(0x39a866), yellow = material(0xe1b52b), seam = material(0x7c838c, .36, .65);
       const glow = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5 }); materials.push(glow);
       const head = new T.Group();scene.add(head);
-      // A single bounded studio environment, inspired by the Horizon Grid study.
-      const grid = new T.GridHelper(36, 36, 0x3269ce, 0x3269ce);
-      grid.position.y = -1.55;
-      const gridMaterial = grid.material as import("three").LineBasicMaterial;
-      gridMaterial.transparent = true; gridMaterial.opacity = .12;
-      scene.add(grid); geometries.push(grid.geometry); materials.push(gridMaterial);
-      const floorMaterial = new T.ShadowMaterial({ opacity: .09 }); materials.push(floorMaterial);
-      const floor = mesh(new T.PlaneGeometry(40,40), floorMaterial, scene, 0,-1.54,0);
-      floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; floor.castShadow = false;
       function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);object.castShadow=true;return object; }
       const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,6,r),m,p,x,y,z);
       const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,32,24),m,p,x,y,z);
@@ -114,22 +105,20 @@ export default function RobotHead() {
         key.intensity = dark ? 2.2 : 2.6;
         rim.intensity = dark ? 3 : 1.7;
         fill.intensity = dark ? .45 : .7;
-        gridMaterial.opacity = dark ? .2 : .12;
-        floorMaterial.opacity = dark ? .18 : .1;
         glow.emissiveIntensity = dark ? .8 : 1.1;
       };
       updateTheme();
       const themeObserver = new MutationObserver(updateTheme);
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      let frame=0,visible=true,contextLost=false,px=0,py=0,previous=0,baseX=0;
+      let frame=0,visible=true,contextLost=false,px=0,py=0,previous=0;
       const start=performance.now();
       const draw=(now:number)=>{frame=0;if(disposed||!visible||contextLost||document.hidden)return;const t=(now-start)/1000;const dt=Math.min((now-previous)/1000,.05);previous=now;const f=1-Math.exp(-dt*6);
-        head.position.x=baseX;head.position.y=Math.sin(t*1.0)*.045;head.rotation.y+=(-.12+px*.16-head.rotation.y)*f;head.rotation.x+=(-py*.08-head.rotation.x)*f;head.rotation.z=Math.sin(t*.55)*.018;
+        head.position.y=Math.sin(t*1.0)*.045;head.rotation.y+=(-.12+px*.16-head.rotation.y)*f;head.rotation.x+=(-py*.08-head.rotation.x)*f;head.rotation.z=.10+Math.sin(t*.7)*.038;
         const blink=t%4.8;const squash=blink>4.55?Math.max(.055,Math.abs(blink-4.675)/.125):1;eyeL.scale.y=eyeR.scale.y=squash;
         antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;renderer.render(scene,camera);frame=requestAnimationFrame(draw);
       };
       const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
-      const resize=new ResizeObserver(()=>{const {width,height}=node.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;const narrow=window.innerWidth<901;camera.position.z=narrow?Math.max(5.8,2.9/(2*Math.tan(35*Math.PI/360)*camera.aspect)):5.9; baseX=narrow?0:Math.min(1.8,camera.aspect*.92);camera.updateProjectionMatrix();restart();});resize.observe(node);
+      const resize=new ResizeObserver(()=>{const {width,height}=node.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
       const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(node);
       const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
       const reset=()=>{px=0;py=0;};
@@ -142,7 +131,7 @@ export default function RobotHead() {
     }).catch(()=>{if(!disposed)node.dataset.renderer='illustration';});
     return()=>{disposed=true;release();posterObserver.disconnect();document.removeEventListener("visibilitychange",pausePoster);fallback.revert();};
   },[]);
-  return <div className="studio-head" ref={host} role="img" aria-label="A cute floating robot head with a glossy white shell, blue ear caps, smiling eyes and a little yellow antenna. It gently floats, blinks, and follows your pointer.">
+  return <span className="studio-head" ref={host} role="img" aria-label="A cute floating robot head with a glossy white shell, blue ear caps, smiling eyes and a little yellow antenna. It gently floats, blinks, and follows your pointer.">
     <svg className="head-poster" viewBox="0 0 600 500" aria-hidden="true">
       <defs>
         <linearGradient id={`${uid}shell`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor="white"/><stop offset=".55" stopColor="#fff"/><stop offset="1" stopColor="#b8c0cb"/></linearGradient>
@@ -174,5 +163,5 @@ export default function RobotHead() {
         </g>
       </g>
     </svg>
-  </div>;
+  </span>;
 }

@@ -37,8 +37,8 @@ export default function ContactComposer({ email }: { email: string }) {
   const helper=(name:FieldName,text='')=><small className="composer-field-note" id={`${uid}-${name}-help`} aria-live="polite">{errors[name] ? `! ${errors[name]}` : text || '\u00a0'}</small>;
   return <form className="studio-contact-form" onSubmit={submit} noValidate>
     <div className="composer-band" aria-hidden="true"/>
-    <h3>A good idea starts with hello.</h3>
-    <p>Write a note, then send it from your email app.</p>
+    <h3>Write me a note</h3>
+    <p>This opens a draft in your email app.</p>
     <div className="composer-fields">
       <label>Your name<input name="name" autoComplete="name" required maxLength={100} {...stateProps('name')}/>{helper('name')}</label>
       <label>Email address<input name="email" autoComplete="email" type="email" required maxLength={200} {...stateProps('email')}/>{helper('email','Used only in your email draft.')}</label>
