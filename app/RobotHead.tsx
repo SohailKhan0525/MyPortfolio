@@ -137,7 +137,7 @@ export default function RobotHead() {
         antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;renderer.render(scene,camera);frame=requestAnimationFrame(draw);
       };
       const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
-      const resize=new ResizeObserver(()=>{const {width,height}=node.getBoundingClientRect();if(!width||!height)return;renderer.setSize(width,height);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
+      const resize=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
       const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(node);
       const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
       const reset=()=>{px=0;py=0;};

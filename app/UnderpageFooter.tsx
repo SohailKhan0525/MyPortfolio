@@ -13,7 +13,7 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
   const marker = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
   const { reduced, ready } = usePortfolioMotion();
-  const [size, setSize] = useState({ height: 0, viewport: 1, fits: false });
+  const [size, setSize] = useState({ height: 0, fits: false });
   const enabled = ready && !reduced && size.fits;
 
   useEffect(() => {
@@ -24,8 +24,8 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
       const viewport = document.documentElement.clientHeight || window.innerHeight;
       const available = window.visualViewport?.height ?? viewport;
       const fits = height > 0 && height < available - 80;
-      setSize(current => current.height === height && current.viewport === viewport && current.fits === fits
-        ? current : { height, viewport, fits });
+      setSize(current => current.height === height && current.fits === fits
+        ? current : { height, fits });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -40,25 +40,46 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
   }, []);
 
   useGSAP(() => {
-    if (!footer.current || !marker.current || !enabled) return;
-    gsap.timeline({
+    const start = marker.current;
+    const node = footer.current;
+    if (!node || !start || !ready || reduced || !size.height) return;
+    const curtain = gsap.timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: marker.current, start: "top bottom", end: () => `+=${size.height}`, scrub: true, invalidateOnRefresh: true },
-    })
-      .fromTo(".underpage-footer-content", { y: 10 }, { y: 0, duration: 1 }, 0)
-      .fromTo(".underpage-footer-rule > span", { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
-      .fromTo(".footer-signature-letter", { yPercent: 8, rotate: 0 }, { yPercent: 0, rotate: 0, stagger: 0.015, duration: 0.7 }, 0.08);
-  }, { scope: footer, dependencies: [enabled, size.height], revertOnUpdate: true });
+      scrollTrigger: {
+        trigger: start, start: "top bottom",
+        end: () => "+=" + Math.min(size.height, window.innerHeight * .88),
+        scrub: true, invalidateOnRefresh: true,
+      },
+    });
+    curtain
+      .fromTo(start.firstElementChild, { scaleY: 1 }, { scaleY: 0, duration: .88 }, 0)
+      .fromTo(".underpage-footer-content", { y: 24 }, { y: 0, duration: 1 }, 0)
+      .fromTo(".underpage-footer-rule > span", { scaleX: 0 }, { scaleX: 1, duration: .84 }, .1);
+    // The letter masks travel with the footer on short screens. Tie them to
+    // their own position there so the word can't finish offscreen.
+    const letters = node.querySelectorAll(".footer-signature-letter");
+    if (enabled) {
+      curtain.fromTo(letters, { yPercent: 92 }, {
+        yPercent: 0, stagger: .025, ease: "power2.out", duration: .38,
+      }, .41);
+    } else {
+      gsap.fromTo(letters, { yPercent: 92 }, {
+        yPercent: 0, stagger: .038, duration: .8, ease: "power4.out",
+        scrollTrigger: { trigger: node.querySelector(".footer-signature"), start: "top 94%", once: true },
+      });
+    }
+  }, { scope: footer, dependencies: [enabled, ready, reduced, size.height], revertOnUpdate: true });
 
   const revealForKeyboard = (event: FocusEvent<HTMLElement>) => {
     if (!enabled || !(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
     const top = marker.current?.getBoundingClientRect().top;
-    if (top === undefined || top + size.height <= size.viewport) return;
-    window.scrollTo({ top: window.scrollY + top + size.height - size.viewport, behavior: "instant" });
+    const viewport = document.documentElement.clientHeight;
+    if (top === undefined || top + size.height <= viewport) return;
+    window.scrollTo({ top: window.scrollY + top + size.height - viewport, behavior: "instant" });
   };
 
   return <>
-    <div ref={marker} className="footer-reveal-marker" aria-hidden="true" />
+    <div ref={marker} className="footer-reveal-marker" aria-hidden="true"><span /></div>
     <footer ref={footer} id="portfolio-footer" className="underpage-footer" data-reveal={enabled ? "enabled" : "static"} onFocusCapture={revealForKeyboard}>
       <div className="underpage-footer-rule" aria-hidden="true"><span /></div>
       <div className="underpage-footer-content">

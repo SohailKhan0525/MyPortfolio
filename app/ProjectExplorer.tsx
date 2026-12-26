@@ -7,6 +7,7 @@ import {
 import { Flip } from "gsap/Flip";
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { MotionLink } from "./MotionElements";
 import { usePortfolioMotion } from "./MotionPreferences";
 import ProjectIllustration from "./ProjectIllustration";
 import "./project-explorer.css";
@@ -112,13 +113,17 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
 
   useGSAP(() => {
     if (!ready || reduced || !scope.current) return;
-    gsap.fromTo(".project-explorer-detail", { y: 28, opacity: .45 }, {
-      y: 0, opacity: 1, duration: .9, ease: "expo.out", clearProps: "transform,opacity",
-      scrollTrigger: { trigger: scope.current, start: "top 88%", once: true },
+    const compact = window.matchMedia("(max-width: 60rem)").matches;
+    const detail = scope.current.querySelector(".project-explorer-detail");
+    const choices = scope.current.querySelector(".project-explorer-list");
+    if (!detail || !choices) return;
+    gsap.fromTo(detail, { y: compact ? 18 : 28, opacity: .45 }, {
+      y: 0, opacity: 1, duration: .82, ease: "power4.out", clearProps: "transform,opacity",
+      scrollTrigger: { trigger: detail, start: "top 92%", once: true },
     });
-    gsap.fromTo(".project-explorer-option", { y: 18, opacity: .45 }, {
-      y: 0, opacity: 1, duration: .75, stagger: .055, ease: "expo.out", clearProps: "transform,opacity",
-      scrollTrigger: { trigger: scope.current, start: "top 88%", once: true },
+    gsap.fromTo(".project-explorer-option", { y: compact ? 12 : 18, opacity: .45 }, {
+      y: 0, opacity: 1, duration: .72, stagger: compact ? .026 : .055, ease: "power4.out", clearProps: "transform,opacity",
+      scrollTrigger: { trigger: choices, start: "top 91%", once: true },
     });
     gsap.fromTo(".project-explorer-toolbar-rule", { scaleX: 0 }, {
       scaleX: 1, duration: 1, ease: "power3.inOut",
@@ -140,7 +145,7 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     const detail = scope.current.querySelector<HTMLElement>(".project-explorer-detail");
     const belowFold = detail && detail.getBoundingClientRect().top >= window.innerHeight;
     const timeline = gsap.timeline({ defaults: { ease: "expo.out" },
-      scrollTrigger: belowFold ? { trigger: detail, start: "top 88%", once: true } : undefined,
+      scrollTrigger: belowFold ? { trigger: detail, start: "top 92%", once: true } : undefined,
     });
     timeline.fromTo(".project-explorer-summary > *", { y: 8, opacity: 0.65 }, {
       y: 0, opacity: 1, duration: .6, stagger: .045, clearProps: "transform,opacity",
@@ -246,8 +251,8 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
         </div>
         {/* The links change with React state immediately; animations never leave stale targets behind. */}
         <div className="project-explorer-actions">
-          <a className="project-explorer-link project-explorer-link-primary" data-sound href={selected[5]} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={20} aria-hidden="true" /></a>
-          <a className="project-explorer-link project-explorer-link-source" data-sound href={selected[6]} target="_blank" rel="noreferrer"><GithubLogo size={18} aria-hidden="true" /> Source</a>
+          <MotionLink className="project-explorer-link project-explorer-link-primary" data-sound href={selected[5]} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={20} aria-hidden="true" /></MotionLink>
+          <MotionLink className="project-explorer-link project-explorer-link-source" data-sound href={selected[6]} target="_blank" rel="noreferrer"><GithubLogo size={18} aria-hidden="true" /> Source</MotionLink>
         </div>
       </article>
     </div> : <p className="project-explorer-empty">No projects in this category yet.</p>}

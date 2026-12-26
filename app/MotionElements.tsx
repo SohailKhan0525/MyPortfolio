@@ -29,6 +29,7 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
     const section = scope.current;
     if (!section) return;
     const hero = section.id === "intro";
+    const phone = window.matchMedia("(max-width: 48rem)").matches;
     const listeners = new AbortController();
 
     function enter(node: HTMLElement, timeline: gsap.core.Timeline) {
@@ -40,7 +41,7 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
       if (node.contains(document.activeElement)) settle();
       else if (hero) timeline.play();
       else ScrollTrigger.create({
-        trigger: node, start: "top 93%", end: "bottom top", once: true,
+        trigger: node, start: phone ? "top 91%" : "top 93%", end: "bottom top", once: true,
         onEnter: () => timeline.play(), onLeave: settle,
       });
     }
@@ -50,8 +51,8 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
       if (!words.length || heading.getBoundingClientRect().bottom < 0) continue;
       const timeline = gsap.timeline({ paused: true });
       timeline.fromTo(words, { yPercent: 116, opacity: .25 }, {
-        yPercent: 0, opacity: 1, duration: hero ? 1.02 : .86,
-        stagger: hero ? .075 : .048, ease: "expo.out", clearProps: "transform,opacity",
+        yPercent: 0, opacity: 1, duration: hero ? .98 : phone ? .76 : .86,
+        stagger: hero ? .073 : phone ? .036 : .048, ease: "power4.out", clearProps: "transform,opacity",
       }, hero ? .06 : 0);
       const face = heading.querySelector(".face-entrance");
       if (face) timeline.fromTo(face, { scale: .76, rotation: -10, y: 14, opacity: .3 }, {
@@ -61,27 +62,39 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
     }
 
     // The outer wrapper is the trigger. Animated children never move its measurement.
-    const groups = section.querySelectorAll<HTMLElement>("[data-reveal], .learning-stop, .ai-card");
+    const groups = section.querySelectorAll<HTMLElement>("[data-reveal], .learning-stop, .ai-card, .data-instrument");
     groups.forEach((node, index) => {
       if (node.getBoundingClientRect().bottom < 0) return;
-      const panel = node.dataset.revealVariant === "panel";
+      const panel = node.dataset.revealVariant === "panel" || node.matches(".data-instrument");
       const slide = node.dataset.revealVariant === "slide";
       const sequence = node.hasAttribute("data-reveal-sequence");
       const targets = sequence ? Array.from(node.children).filter(child => !child.matches("h1,h2,h3")) :
         [node.querySelector(":scope > .motion-reveal-content, :scope > .learning-copy, :scope > .ai-card-shell") ?? node];
       if (targets.length === 0) return;
-      const timeline = gsap.timeline({ paused: true });
-      const delay = hero ? [0, .24, .34][index] ?? 0 : Number(node.dataset.revealDelay || 0);
-      // Stacked AI cards already own their scale, so use just y and opacity here.
+      const delay = hero ? [0, .18, .28][index] ?? 0 : phone ? 0 : Number(node.dataset.revealDelay || 0);
       const scale = panel && !sequence;
-      timeline.fromTo(targets, {
-        y: panel ? 32 : 22, opacity: .24, ...(slide && { x: -12 }), ...(scale && { scale: .97 }),
-      }, {
-        y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
-        duration: panel ? .98 : .79, ease: "expo.out", stagger: sequence ? .064 : 0,
-        clearProps: node.matches(".ai-card") ? "opacity" : "transform,opacity",
-      }, delay);
-      enter(node, timeline);
+      const rise = phone ? (panel ? 22 : 16) : (panel ? 32 : 22);
+      const reveal = (trigger: HTMLElement, items: Element[]) => {
+        const timeline = gsap.timeline({ paused: true });
+        timeline.fromTo(items, {
+          y: rise, opacity: .18, ...(slide && { x: -10 }), ...(scale && { scale: phone ? .985 : .97 }),
+        }, {
+          y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
+          duration: panel ? .9 : phone ? .68 : .79,
+          ease: "power4.out", stagger: phone ? .046 : .064,
+          clearProps: node.matches(".ai-card") ? "opacity" : "transform,opacity",
+        }, delay);
+        enter(trigger, timeline);
+      };
+      // In a single column, lower paragraphs can be a whole screen away.
+      if (phone && sequence && node.matches(".about-copy, .send-note, .process-story")) {
+        for (const item of targets) {
+          if (item instanceof HTMLElement) reveal(item, [item]);
+          else reveal(node, [item]);
+        }
+      } else {
+        reveal(node, targets);
+      }
     });
     return () => listeners.abort();
   }, { scope });
@@ -94,38 +107,102 @@ export function SectionHeading({ title, children }: { title: string; children?: 
   </div>;
 }
 
+/** The wave travels behind the label. The anchor and its focus ring stay put. */
 function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
-  const { ready, reduced } = usePortfolioMotion();
   useGSAP(() => {
     const node = ref.current;
-    if (!node || !ready || reduced) return;
-    // Icon feedback is independent of the magnetic translation on its parent.
+    if (!node) return;
+    const fill = node.querySelector(".ink-wave");
+    const label = node.querySelector(".ink-label");
     const icon = node.querySelector("svg");
-    const animate = (active: boolean) => {
-      if (node.matches(":disabled") || !icon) return;
-      gsap.to(icon, { x: active ? 2 : 0, duration: .18, ease: "power2.out", overwrite: true });
+    if (!label || !fill) {
+      if (!icon) return;
+      const nudge = gsap.to(icon, { x: 3, duration: .28, ease: "power3.out", paused: true });
+      const enter = () => nudge.play();
+      const leave = () => nudge.reverse();
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      node.addEventListener("pointerenter", enter, options);
+      node.addEventListener("pointerdown", enter, options);
+      node.addEventListener("focus", enter, options);
+      for (const event of ["pointerleave", "pointercancel", "pointerup", "blur"]) node.addEventListener(event, leave, options);
+      return () => events.abort();
+    }
+
+    // Let a tap play the whole sweep. A mouse or keyboard can hold it filled.
+    const sweep = gsap.timeline({ paused: true })
+      .fromTo(fill, { yPercent: 102 }, { yPercent: 0, duration: .48, ease: "power3.out" }, 0)
+      .set(label, { color: "#fff" }, .065)
+      .to(fill, { yPercent: -102, duration: .42, ease: "power2.inOut" }, .48)
+      .set(label, { clearProps: "color" }, .68);
+    const press = gsap.to(label, { scale: .94, duration: .16, ease: "power2.out", paused: true });
+    let hovering = false;
+    let focused = false;
+    let hold: gsap.core.Tween | undefined;
+    const show = () => {
+      if (node.matches(":disabled")) return;
+      hold?.kill();
+      if (sweep.progress() === 1) sweep.restart();
+      hold = sweep.tweenTo(.48);
     };
-    const enter = () => { if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) animate(true); };
-    const leave = () => animate(false);
-    const down = () => animate(false);
-    const focus = () => { if (node.matches(":focus-visible")) animate(true); };
-    node.addEventListener("pointerenter", enter); node.addEventListener("pointerleave", leave);
-    node.addEventListener("pointerdown", down); node.addEventListener("pointerup", leave);
-    node.addEventListener("pointercancel", leave); node.addEventListener("focus", focus); node.addEventListener("blur", leave);
-    return () => {
-      node.removeEventListener("pointerenter", enter); node.removeEventListener("pointerleave", leave);
-      node.removeEventListener("pointerdown", down); node.removeEventListener("pointerup", leave);
-      node.removeEventListener("pointercancel", leave); node.removeEventListener("focus", focus); node.removeEventListener("blur", leave);
+    const leave = () => {
+      press.reverse();
+      if (hovering || focused) return;
+      hold?.kill();
+      if (sweep.time() > 0) sweep.play();
     };
-  }, { scope: ref, dependencies: [ready, reduced], revertOnUpdate: true });
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    node.addEventListener("pointerenter", (event: PointerEvent) => {
+      if (event.pointerType === "mouse") { hovering = true; show(); }
+    }, options);
+    node.addEventListener("pointerleave", () => { hovering = false; leave(); }, options);
+    node.addEventListener("pointerdown", (event: PointerEvent) => {
+      if (event.button || node.matches(":disabled")) return;
+      press.play();
+      if (event.pointerType !== "mouse") {
+        hold?.kill();
+        sweep.restart();
+      }
+    }, options);
+    node.addEventListener("pointerup", leave, options);
+    node.addEventListener("pointercancel", () => {
+      hovering = false;
+      press.reverse();
+      if (!focused) sweep.play();
+    }, options);
+    node.addEventListener("focus", () => {
+      focused = node.matches(":focus-visible");
+      if (focused) show();
+    }, options);
+    node.addEventListener("blur", () => { focused = false; leave(); }, options);
+    return () => { events.abort(); hold?.kill(); };
+  }, { scope: ref });
 }
-export function MotionLink(props: ComponentPropsWithoutRef<"a">) {
-  const ref = useRef<HTMLAnchorElement>(null); useControl(ref);
-  return <a {...props} ref={ref} className={`motion-control ${props.className ?? ""}`} />;
+
+function ControlFace({ children, className }: { children: ReactNode; className?: string }) {
+  if (!className?.split(" ").some(name => ["action", "studio-header-contact", "button", "project-explorer-link"].includes(name))) {
+    return children;
+  }
+  return <>
+    <span className="ink-clip" aria-hidden="true"><span className="ink-wave" /></span>
+    <span className="ink-label">{children}</span>
+  </>;
 }
-export function MotionButton(props: ComponentPropsWithoutRef<"button">) {
-  const ref = useRef<HTMLButtonElement>(null); useControl(ref);
-  return <button {...props} ref={ref} type={props.type ?? "button"} className={`motion-control ${props.className ?? ""}`} />;
+
+export function MotionLink({ children, className, ...props }: ComponentPropsWithoutRef<"a">) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  useControl(ref);
+  return <a {...props} ref={ref} className={`motion-control ${className ?? ""}`}>
+    <ControlFace className={className}>{children}</ControlFace>
+  </a>;
+}
+export function MotionButton({ children, className, ...props }: ComponentPropsWithoutRef<"button">) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useControl(ref);
+  return <button {...props} ref={ref} type={props.type ?? "button"} className={`motion-control ${className ?? ""}`}>
+    <ControlFace className={className}>{children}</ControlFace>
+  </button>;
 }
 export function CopyLabel({ copied, children }: { copied: boolean; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null);

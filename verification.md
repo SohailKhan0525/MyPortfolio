@@ -92,3 +92,9 @@ Replace the oversized blue blade with a slimmer steel blade and wrapped dark han
 - Built the production app with TypeScript after each implementation pass. The workspace Node process uses the same local network-interface fallback as the previous build. The fallback is outside the repository.
 - In Chrome on the first deployed pass at 1600×732 the root acquired the Lenis class. The pointer's ring entered its hover state over See my work. The computed button translation measured +6.76px and −8.18px on opposite sides and the hit remained on the link. The Work anchor progressed from 1467.5 to 1740.8px, changed the hash and moved focus to the section. A forward wheel event reached 2248.3px, then reversing reached 1490.8px. The browser reported an old Three.js PCFSoftShadowMap warning. The second pass uses PCFShadowMap.
 - Motion stays on as requested. Touch scrolling is native, controls keep normal focus behavior, and inputs retain native editing cursors.
+
+## 27 December 2026 · Mobile gestures and reveals
+
+- Inspected the reference home page in Chrome at phone widths. Reviewed the scrolling masthead, circular CTA, compact menu, project sequence, outlined contact buttons, blue hover fill and curved footer edge.
+- On the existing portfolio at 390×844, the data diagram started near 1489px, the work section at 1690px and the project panel at 2152px. The narrow contact section spanned about 1383px. These are separate reveal positions.
+- Exercised the installed Lenis 1.3.32 with a temporary synthetic touch fixture and a 60Hz clock. All 16 checks passed, covering direct drag, release decay, re-touch, reversal, hold, taps, horizontal and vertical gestures over projects, pinch and zoom, native inputs, noncancelable gestures and terminal edge handoff. The sample swipe moved from 1000 to 1259.6 at lift, 1406.2 after 100ms, 1536 after 300ms and settled at 1597.1. This is a simulation, not a device performance benchmark.

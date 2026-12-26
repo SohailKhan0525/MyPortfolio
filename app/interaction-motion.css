@@ -68,3 +68,45 @@
   letter-spacing: -.07em;
 }
 @media print { .route-sheet { display: none; } }
+
+/* Clip the moving paint, never the link or its counter-translated hit area. */
+.studio-site .motion-control:has(> .ink-clip) {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.motion-control .ink-clip {
+  position: absolute;
+  inset: -1px;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.motion-control .ink-wave {
+  position: absolute;
+  inset: -40% -24%;
+  background: #315fda;
+  border-radius: 50%;
+  transform: translateY(102%);
+}
+.studio-site .motion-control .ink-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  gap: inherit;
+  pointer-events: none;
+  translate: calc(var(--pull-x, 0px) * .42) calc(var(--pull-y, 0px) * .42);
+}
+.studio-site #work .motion-control.project-explorer-link-primary,
+.studio-site #contact .studio-contact-form .motion-control.button-primary {
+  background: var(--studio-ink);
+  border-color: transparent;
+  color: var(--studio-paper);
+}
+.studio-site #work .motion-control.project-explorer-link-source {
+  color: var(--studio-ink);
+  background: var(--studio-paper);
+  border-color: var(--line-strong);
+}

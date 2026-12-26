@@ -129,3 +129,15 @@ Keep all portfolio content, the white and black themes, Geist type, the pixel la
 | Résumé, terms, privacy and missing page | Template entrance under one second, headings and body remain readable on navigation | route back, print and check anchors |
 
 Check production build, audit motion declaration, inspect the deployed page at wide, tablet and phone widths, and confirm input and history behavior after navigating away and returning.
+
+## Mobile motion · 27 December 2026
+
+Keep the existing portfolio, themes and routes. Adapt the curved section edge, magnetic button fill and separately moving labels observed on Dennis Snellenberg’s site. A swipe should track the finger directly and glide briefly on release. A fresh gesture must stop the glide. Pinch zoom, horizontal project choices, text input, menu and terminal history retain native control. Motion stays on in both system settings at the owner's request.
+
+| Surface | Change and test |
+|---|---|
+| All pages | Drive touch and wheel with the same Lenis and GSAP clock. Check interrupted gestures, reverse scroll, anchor positions and navigation. |
+| Hero and contact | Masked greeting, shorter phone travel and overlapping stagger. A blue curved fill rises under the label, then leaves through the top. Test press, cancel, focus and hover on dark and light surfaces. |
+| Terminal, process and work | Keep cloud parallax. Use the diagram, project rail and detail as independent entrance triggers. Test vertical scrolling over the chooser and horizontal selection. |
+| AI, About, journey, tools, activity | Let copy and rows enter near their own viewport boundary, keep timeline progress tied to scrolling, and settle skipped items during quick jumps. |
+| Footer | A curved edge flattens over the reveal distance. Stagger the signature in its own mask even on a short screen. Verify complete access to the theme and return links. |

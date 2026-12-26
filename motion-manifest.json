@@ -37,7 +37,7 @@
           "end_state": "Clouds pass and plane crosses sky above working controls",
           "scroll_linked": true,
           "animation_source": "app/Meadow.tsx",
-          "mobile": "Center crop around controls, same native scroll.",
+          "mobile": "Center the sky and hand over vertical swipes at the transcript boundaries.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -73,7 +73,7 @@
           "end_state": "Reveal repository and scale artwork by 4.5 percent, then return on leave",
           "scroll_linked": false,
           "animation_source": "app/ProjectExplorer.tsx",
-          "mobile": "Repository visible without a hover gesture. Horizontal selector keeps native scrolling.",
+          "mobile": "The selector rail and project detail enter at their own scroll positions. Horizontal project swipes stay native.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -163,7 +163,7 @@
           "end_state": "Clouds pass and plane crosses sky above working controls",
           "scroll_linked": true,
           "animation_source": "app/Meadow.tsx",
-          "mobile": "Center crop around controls, same native scroll.",
+          "mobile": "Reveal copy individually at narrow widths. Preserve native text editing and selection.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
             "verification.md"
@@ -199,7 +199,7 @@
           "end_state": "Word at rest after .86–1.02 seconds",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
-          "mobile": "Use the same timeline with a responsive layout. Retain native touch panning.",
+          "mobile": "Follow vertical touch scrolling with phone-sized entrances.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"
@@ -217,7 +217,7 @@
           "end_state": "Scaled to measured chart values",
           "scroll_linked": false,
           "animation_source": "app/LiveStats.tsx",
-          "mobile": "Use the same timeline with a responsive layout. Retain native touch panning.",
+          "mobile": "Follow vertical touch scrolling with phone-sized entrances.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"
@@ -230,13 +230,13 @@
           "engine": "gsap",
           "recipe": "progress-rail",
           "family": "progress-rail",
-          "trigger": "Mouse wheel and same-page links",
+          "trigger": "Vertical finger drags, mouse wheel and same-page links",
           "start_state": "Current window offset",
           "end_state": "ScrollTrigger follows the real window to its destination",
           "scroll_linked": true,
           "scroll_source": "app/SmoothScroll.tsx",
           "animation_source": "app/ChromeEffects.tsx",
-          "mobile": "Use the same timeline with a responsive layout. Retain native touch panning.",
+          "mobile": "Track a single finger, then glide on release. Keep horizontal swipes, pinch zoom and nested controls native.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"
@@ -272,7 +272,7 @@
           "end_state": "Small translated surface and stable hit area",
           "scroll_linked": false,
           "animation_source": "app/magnetic.ts",
-          "mobile": "Use native touch interaction with no cursor or magnets.",
+          "mobile": "A tap presses the label and sweeps a blue wave upward. The hit area remains stationary.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"
@@ -290,7 +290,25 @@
           "end_state": "Translate up 101 percent",
           "scroll_linked": false,
           "animation_source": "app/ChromeEffects.tsx",
-          "mobile": "Use the same timeline with a responsive layout. Retain native touch panning.",
+          "mobile": "Follow vertical touch scrolling with phone-sized entrances.",
+          "reduced_motion": "Full motion retained by explicit owner request.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "footer",
+          "purpose": "Return to the top or use the links and theme controls",
+          "selector": "#portfolio-footer",
+          "engine": "gsap",
+          "recipe": "progress-rail",
+          "family": "progress-rail",
+          "trigger": "Footer marker enters the bottom of the viewport",
+          "start_state": "Raised edge and masked signature",
+          "end_state": "Flat edge and all letters visible",
+          "scroll_linked": true,
+          "animation_source": "app/UnderpageFooter.tsx",
+          "mobile": "Short screens reveal the signature when its mask enters view.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"

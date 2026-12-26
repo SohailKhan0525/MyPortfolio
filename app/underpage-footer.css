@@ -40,3 +40,25 @@
   .underpage-footer .footer-bottom > span { flex-basis: 100%; order: 3; }
 }
 
+
+/* A rolling edge between the final stats and the footer. */
+.studio-site .footer-reveal-marker { z-index: 2; }
+.footer-reveal-marker > span {
+  position: absolute;
+  top: -1px;
+  width: 100%;
+  height: clamp(38px, 10vw, 96px);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: top;
+  transform: scaleY(0);
+  background: var(--studio-paper);
+}
+.studio-site #portfolio-footer {
+  background: color-mix(in srgb, var(--studio-ink) 7%, var(--studio-paper));
+  border-top: none;
+}
+.studio-site #portfolio-footer .underpage-footer-rule { background: transparent; }
+.studio-site #portfolio-footer .underpage-footer-rule > span {
+  background: linear-gradient(90deg, #3269ce 0 33.3%, #39a866 33.3% 66.6%, #e1b52b 66.6%);
+  transform-origin: center;
+}

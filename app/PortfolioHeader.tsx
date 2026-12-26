@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
-import { gsap, useGSAP } from "./gsap";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { MotionLink } from "./MotionElements";
 import { usePortfolioMotion } from "./MotionPreferences";
 import "./navigation-motion.css";
 
@@ -31,30 +32,43 @@ export default function PortfolioHeader() {
   useEffect(() => {
     const sections = navigation.filter(([, href]) => href.startsWith("#"))
       .map(([, href]) => document.querySelector<HTMLElement>(href)).filter((node): node is HTMLElement => Boolean(node));
-    let frame = 0;
-    let measuredHeight = 0;
+    let previous = "";
+    let headerHeight = 0;
+    let offsets: number[] = [];
     const update = () => {
-      frame = 0;
-      const headerHeight = headerRef.current?.offsetHeight ?? 70;
+      const position = window.scrollY + headerHeight + 100;
       let current = "";
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= headerHeight + 100) current = `#${section.id}`;
+      for (let i = 0; i < sections.length; i++) {
+        if (offsets[i] <= position) current = "#" + sections[i].id;
       }
-      if (measuredHeight !== headerHeight) {
-        measuredHeight = headerHeight;
-        headerRef.current?.style.setProperty("--header-height", `${headerHeight}px`);
-      }
+      if (current === previous) return;
+      previous = current;
       setCurrentSection(current);
     };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const resize = new ResizeObserver(queue);
+    // Anchor positions are stable between layout changes. Keep the scroll
+    // handler free of forced layout reads and redundant React updates.
+    const measure = () => {
+      const y = window.scrollY;
+      offsets = sections.map(section => y + section.getBoundingClientRect().top);
+      const height = headerRef.current?.offsetHeight ?? 70;
+      if (headerHeight !== height) {
+        headerHeight = height;
+        headerRef.current?.style.setProperty("--header-height", height + "px");
+      }
+      update();
+    };
+    const resize = new ResizeObserver(measure);
     if (headerRef.current) resize.observe(headerRef.current);
     const main = document.querySelector("main");
     if (main) resize.observe(main);
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    update();
-    return () => { cancelAnimationFrame(frame); resize.disconnect(); window.removeEventListener("scroll", queue); window.removeEventListener("resize", queue); };
+    window.addEventListener("scroll", update, { passive: true });
+    ScrollTrigger.addEventListener("refresh", measure);
+    measure();
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      ScrollTrigger.removeEventListener("refresh", measure);
+    };
   }, []);
 
   useGSAP(() => {
@@ -209,7 +223,7 @@ export default function PortfolioHeader() {
       <span className="navigation-note">AI, Python &amp; things I’m building.</span>
     </nav>
     <div className="header-actions">
-      <a className="studio-header-contact" href="#contact" onClick={() => closeMenu()}>Let’s talk <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></a>
+      <MotionLink className="studio-header-contact" href="#contact" onClick={() => closeMenu()}>Let’s talk <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></MotionLink>
       <button ref={menuRef} className="mobile-menu-button" aria-controls="primary-navigation" data-sound type="button"
         onClick={() => setMobile(value => !value)} aria-expanded={mobile} aria-label={mobile ? "Close navigation" : "Open navigation"}>
         <span className="menu-glyph" aria-hidden="true"><span className="menu-line-first" /><span className="menu-line-last" /></span>

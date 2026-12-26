@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "./gsap";
 import { registerSectionScroller } from "./portfolio-scroll";
+import { createScrollInput, touchOptions } from "./scroll-input";
 import "lenis/dist/lenis.css";
 import "./smooth-scroll.css";
 
-const native = "[data-scroll-native], .terminal-history, .project-explorer-list, textarea, input, select, [contenteditable]";
+const native = "[data-scroll-native], textarea, input, select, [contenteditable]";
 const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"]);
 
 export default function SmoothScroll() {
@@ -18,16 +19,17 @@ export default function SmoothScroll() {
     const events = new AbortController();
     const { signal } = events;
     let menuOpen = false;
+    const input = createScrollInput();
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
-      syncTouch: false,
+      ...touchOptions,
       respectReducedMotion: false,
       lerp: .095,
       anchors: false, // The portfolio owns history, focus and its sticky header offset.
       prevent: node => node.matches(native),
-      virtualScroll: ({ deltaX, deltaY, event }) => !menuOpen && !event.defaultPrevented &&
-        !event.shiftKey && !event.metaKey && Math.abs(deltaX) <= Math.abs(deltaY),
+      virtualScroll: data => !menuOpen && input(data) &&
+        !(data.event.type === "wheel" && data.event.target instanceof Element && data.event.target.closest(".terminal-history")),
     });
     root.dataset.scrollEngine = "lenis";
     const tick = (seconds: number) => lenis.raf(seconds * 1000);
@@ -81,14 +83,15 @@ export default function SmoothScroll() {
       if (menuOpen) cancel();
     }, { signal });
     window.addEventListener("pointerdown", cancel, { passive: true, signal });
+    window.addEventListener("touchcancel", cancel, { passive: true, signal });
     window.addEventListener("popstate", cancel, { signal });
     window.addEventListener("hashchange", cancel, { signal });
     document.addEventListener("visibilitychange", cancel, { signal });
 
-    // Recalculate only when the document's actual height changes (filters, fonts, disclosures).
+    // Lenis observes its own dimensions. Calling resize() here would also
+    // reset the scroll target in the middle of a drag or anchor transition.
     const refresh = gsap.delayedCall(.12, () => {
-      lenis.resize();
-      ScrollTrigger.refresh();
+      ScrollTrigger.refresh(true);
     }).pause();
     const sizes = new ResizeObserver(() => refresh.restart(true));
     sizes.observe(document.body);

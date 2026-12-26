@@ -52,7 +52,6 @@
   letter-spacing: -.025em;
   gap: 10px;
 }
-.studio-site .studio-header-contact:hover { background: #ffd544; color: #000; }
 @media (min-width: 64.001rem) {
   .studio-site .site-header .navigation-item[data-destination="#contact"] { display: none; }
   .studio-site .site-header .navigation-surface { gap: clamp(1px, 1vw, 16px); }
@@ -160,8 +159,6 @@
 .studio-site .action-ink { color: var(--studio-paper); background: var(--studio-ink); }
 .action svg { font-size: 18px; }
 .studio-site .action .copy-label > span { display: inline-flex; align-items: center; gap: 9px; }
-.studio-site .action:hover { background: rgb(var(--studio-ink-rgb) / .105); }
-.studio-site .action-ink:hover { background: #3269ce; color: #fff; }
 .studio-site .action:focus-visible { outline: 3px solid #3269ce; outline-offset: 4px; }
 
 /* The terminal and contact form are real controls outside the decorative drawing. */
