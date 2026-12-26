@@ -25,8 +25,6 @@
 .ai-project-stack .ai-card-body-inner .stack-row { grid-column: 1 / -1; margin: 0; padding-top: 16px; border-top: 1px solid var(--line); gap: 7px 20px; }
 .ai-project-stack .stack-row span { margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--muted); font: 400 10px/1.6 var(--font-code); }
 .ai-project-stack[data-sticky-mode="cards"] > .ai-card { position: sticky; top: calc(var(--ai-pin-top) + var(--ai-card-order) * 12px); }
-.ai-project-stack[data-sticky-mode="headings"] .ai-record-heading { position: sticky; top: var(--ai-pin-top); background: var(--bg); }
-.ai-project-stack[data-sticky-mode="headings"] .ai-card:nth-child(2) .ai-record-heading { background: var(--surface); }
 .ai-project-stack .ai-card-head:focus-visible { outline: 2px solid var(--signal); outline-offset: -5px; }
 @media (hover: hover) and (pointer: fine) {
   .ai-project-stack .ai-card-head:hover .ai-caret { background: var(--signal-soft); border-color: var(--signal); }

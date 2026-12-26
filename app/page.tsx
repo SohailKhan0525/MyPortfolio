@@ -21,11 +21,11 @@ import { ArrowDown, ArrowUpRight, Check, Code, GithubLogo, LinkedinLogo, PaperPl
 type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 
 const projects = [
-  ["01", "House Price Prediction", "Regression", "Predicting house prices with Python and a practical ML workflow.", ["Python", "pandas", "NumPy", "scikit learn"], "https://housepriceprediction-rqo8ykwgldxbpemwl6kvok.streamlit.app/", "https://github.com/SohailKhan0525/HousePricePrediction"],
-  ["02", "Global Earthquake Prediction", "Classification", "An applied classification project exploring earthquake prediction.", ["Python", "pandas", "NumPy", "scikit learn"], "https://github.com/SohailKhan0525/Global-Earthquake-Prediction", "https://github.com/SohailKhan0525/Global-Earthquake-Prediction"],
-  ["03", "Heart Disease Prediction", "Logistic regression", "A Streamlit app turning a classification model into an interactive experience.", ["Python", "scikit learn", "Streamlit"], "https://heartdiseaseml-4zrcurmudxpfxbwygcuyytm.streamlit.app/", "https://github.com/SohailKhan0525/HeartDiseaseML"],
+  ["01", "House Price Prediction", "Regression", "Predicting house prices with Python and a practical ML workflow.", ["Python", "pandas", "NumPy", "scikit-learn"], "https://housepriceprediction-rqo8ykwgldxbpemwl6kvok.streamlit.app/", "https://github.com/SohailKhan0525/HousePricePrediction"],
+  ["02", "Global Earthquake Prediction", "Classification", "An applied classification project exploring earthquake prediction.", ["Python", "pandas", "NumPy", "scikit-learn"], "https://github.com/SohailKhan0525/Global-Earthquake-Prediction", "https://github.com/SohailKhan0525/Global-Earthquake-Prediction"],
+  ["03", "Heart Disease Prediction", "Logistic regression", "A Streamlit app turning a classification model into an interactive experience.", ["Python", "scikit-learn", "Streamlit"], "https://heartdiseaseml-4zrcurmudxpfxbwygcuyytm.streamlit.app/", "https://github.com/SohailKhan0525/HeartDiseaseML"],
   ["04", "Student Management", "Python app", "A practical student management application with a hosted interface.", ["Python", "Streamlit"], "https://studentmanagementproject-ulj54ytmcyj55upzakbzhn.streamlit.app/", "https://github.com/SohailKhan0525/StudentManagementProject"],
-  ["05", "Student Pass / Fail Predictor", "Classification", "A small interactive application for predicting student outcomes.", ["Python", "scikit learn", "Streamlit"], "https://studentfailpasspredictor-hjymwbpsp4bksec9ycb2xz.streamlit.app/", "https://github.com/SohailKhan0525/StudentFailPassPredictor"],
+  ["05", "Student Pass / Fail Predictor", "Classification", "A small interactive application for predicting student outcomes.", ["Python", "scikit-learn", "Streamlit"], "https://studentfailpasspredictor-hjymwbpsp4bksec9ycb2xz.streamlit.app/", "https://github.com/SohailKhan0525/StudentFailPassPredictor"],
   ["06", "Bank Management", "Python app", "A practical project focused on application logic and Python fundamentals.", ["Python", "Streamlit"], "https://bankmanagementproject-brt9pt282uavy8ddzzy7ql.streamlit.app/", "https://github.com/SohailKhan0525/BankManagementProject"],
   ["07", "File Handling", "Python CLI", "A focused project for everyday file operations and application code.", ["Python", "OOP", "pathlib", "JSON"], "https://github.com/SohailKhan0525/File_Handling_Project", "https://github.com/SohailKhan0525/File_Handling_Project"],
 ] as const;
@@ -148,6 +148,34 @@ function Terminal() {
     if (node) node.scrollTop = node.scrollHeight;
   }, [history]);
 
+  // The changing hint is decorative. It never writes into the visitor’s command.
+  useGSAP(() => {
+    const root = terminalRef.current;
+    const field = root?.querySelector<HTMLInputElement>(".terminal-input");
+    if (!root || !field || !ready || input) return;
+    const examples = ["projects", "skills", "about", "help", "ai"];
+    const timeline = gsap.timeline({
+      repeat: -1,
+      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" },
+    });
+    for (const word of examples) {
+      const letters = { count: 0 };
+      timeline.to(letters, { count: word.length, duration: .65, ease: "none", onUpdate: () => {
+        if (document.activeElement !== field) field.placeholder = "Try “" + word.slice(0, Math.round(letters.count)) + "”";
+      } }).to({}, { duration: 3 });
+    }
+    const focus = () => { timeline.pause(); field.placeholder = "Type a command…"; };
+    const blur = () => { if (timeline.scrollTrigger?.isActive) timeline.resume(); };
+    if (document.activeElement === field) focus();
+    field.addEventListener("focus", focus);
+    field.addEventListener("blur", blur);
+    return () => {
+      field.removeEventListener("focus", focus);
+      field.removeEventListener("blur", blur);
+      field.placeholder = "Type a command…";
+    };
+  }, { scope: terminalRef, dependencies: [ready, Boolean(input)], revertOnUpdate: true });
+
   const output = (cmd: string) => cmd === "help"
     ? ["help      show commands", "about     current focus", "projects  selected work", "ai        AI projects and their current status", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
     : cmd === "about" || cmd === "whoami"
@@ -157,7 +185,7 @@ function Terminal() {
         : cmd === "ai"
           ? [...aiEra.map(a => `${a.name} — ${a.status}`), "scroll to \"Building with AI\" section for the full story"]
           : cmd === "skills"
-          ? ["Python · scikit learn · pandas · NumPy", "Streamlit · Git/GitHub · HTML/CSS/JS", "AI tools · coding agents · prompting & iteration"]
+          ? ["Python · scikit-learn · pandas · NumPy", "Streamlit · Git/GitHub · HTML/CSS/JS", "AI tools · coding agents · prompting & iteration"]
           : cmd === "contact"
             ? ["Opening contact section…"]
             : [`command not found: ${cmd}`, `type "help" to see available commands`];
@@ -217,7 +245,7 @@ function Terminal() {
       <div className="terminal-screen">
         <div className="terminal-boot" aria-live="polite">{bootLines >= 1 && <div><b>portfolio@zaheer</b>:~$ ./start.sh</div>}{bootLines >= 2 && <div><span>{ready ? "profile loaded. terminal ready." : "loading profile…"}</span></div>}</div>
         <div ref={historyRef} className="terminal-history" aria-live="polite" aria-label="Terminal output">{history.slice(-14).map((line, i) => <div key={`${line}-${i}`} className={`terminal-line ${line.startsWith("$ ") ? "terminal-command" : "terminal-output-line"}`}>{line}</div>)}</div>
-        <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={!ready} placeholder={ready ? "type a command…" : "booting…"} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!ready || !input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
+        <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={!ready} placeholder={ready ? "Type a command…" : "booting…"} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!ready || !input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
         <div className="terminal-help"><span><kbd>↑↓</kbd> history / <kbd>Tab</kbd> complete / <kbd>Enter</kbd> run</span><div className="terminal-quick" role="group" aria-label="Quick terminal commands">{["help", "projects", "ai", "skills", "about"].map(cmd => <MotionButton key={cmd} type="button" className="terminal-chip" disabled={!ready} aria-label={`Run ${cmd} command`} onClick={() => runCommand(cmd)}>{cmd}</MotionButton>)}</div></div>
       </div>
       
@@ -239,8 +267,8 @@ export default function Home() {
   return (
     <div className="site-shell studio-site">
       <RobotVoice />
-      <div className="portfolio-foreground">
       <PortfolioHeader />
+      <div className="portfolio-foreground">
       <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
         <MotionSection id="intro" className="greeting">
           <Reveal><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>

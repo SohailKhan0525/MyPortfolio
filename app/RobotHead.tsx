@@ -49,20 +49,39 @@ export default function RobotHead() {
       const material = (color: number, roughness = .3, metalness = .1) => {
         const m = new T.MeshPhysicalMaterial({ color, roughness, metalness, clearcoat: .55, clearcoatRoughness: .22 }); materials.push(m); return m;
       };
-      const ceramic = material(0xf4f5f7, .3, .04), visor = material(0x080b10, .13, .4), blue = material(0x3269ce, .27, .24), green = material(0x39a866), yellow = material(0xe1b52b), seam = material(0x7c838c, .36, .65);
+      const ceramic = material(0xf4f5f7, .3, .04), visor = material(0x080b10, .22, .25), blue = material(0x3269ce, .27, .24), green = material(0x39a866), yellow = material(0xe1b52b), seam = material(0x7c838c, .36, .65);
+      visor.clearcoat = .23;
       const glow = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5 }); materials.push(glow);
       const head = new T.Group();scene.add(head);
       function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);object.castShadow=true;return object; }
       const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,6,r),m,p,x,y,z);
       const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,32,24),m,p,x,y,z);
       rounded(2.18,1.69,1.38,.49,ceramic,head);
-      // A fine gasket separates the ceramic front from the deep glass face.
-      rounded(1.98,1.44,.25,.38,seam,head,0,-.015,.62);
-      rounded(1.92,1.38,.26,.36,ceramic,head,0,-.005,.655);
-      rounded(1.76,1.18,.21,.32,visor,head,0,-.025,.79);
+      // The face has a much wider corner radius than the depth of the glass.
+      // Extrude its outline so thin panels don't end up looking rectangular.
+      const panel = (w:number, h:number, radius:number, front:number, surface:import("three").Material) => {
+        const path = new T.Shape();
+        const a = w / 2, b = h / 2, r = radius;
+        path.moveTo(-a+r,-b);
+        path.lineTo(a-r,-b); path.quadraticCurveTo(a,-b,a,-b+r);
+        path.lineTo(a,b-r); path.quadraticCurveTo(a,b,a-r,b);
+        path.lineTo(-a+r,b); path.quadraticCurveTo(-a,b,-a,b-r);
+        path.lineTo(-a,-b+r); path.quadraticCurveTo(-a,-b,-a+r,-b);
+        const slab = new T.ExtrudeGeometry(path, {
+          depth:.09, bevelSize:.022, bevelThickness:.025, bevelSegments:4, curveSegments:10,
+        });
+        mesh(slab,surface,head,0,-.01,front-.115);
+      };
+      panel(1.98,1.44,.40,.745,seam);
+      panel(1.92,1.38,.38,.785,ceramic);
+      panel(1.76,1.18,.34,.895,visor);
       const face=new T.Group(); head.add(face);
-      const eyeL=rounded(.24,.35,.06,.115,glow,face,-.39,.09,.908);
-      const eyeR=rounded(.24,.35,.06,.115,glow,face,.39,.09,.908);
+      const eye = (x:number) => {
+        const pupil = mesh(new T.CapsuleGeometry(.116,.125,8,24),glow,face,x,.09,.91);
+        pupil.scale.z = .21;
+        return pupil;
+      };
+      const eyeL=eye(-.39), eyeR=eye(.39);
       const smile=Array.from({length:24},(_,i)=>{const t=i/23;return new T.Vector3((t-.5)*.36,-.20-Math.sin(t*Math.PI)*.105,.915);});
       mesh(new T.TubeGeometry(new T.CatmullRomCurve3(smile),30,.022,10,false),glow,face);
       for(const side of [-1,1]) {

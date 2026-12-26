@@ -11,7 +11,7 @@ type ProjectRecord = {
   readonly id: string; readonly name: string; readonly tag: string; readonly status: string;
   readonly blurb: string; readonly why: string; readonly stack: readonly string[];
 };
-type StickyLayout = { mode: "cards" | "headings" | "flow"; top: number };
+type StickyLayout = { mode: "cards" | "flow"; top: number };
 
 /** Only intrinsic, non-animated children are observed. No scroll-frame layout reads. */
 function useStickyProjects(expanded: string[], reduced: boolean) {
@@ -34,8 +34,8 @@ function useStickyProjects(expanded: string[], reduced: boolean) {
         return (heading?.offsetHeight ?? 0) + (card.dataset.state === "open" ? inner?.scrollHeight ?? 0 : 0) + 2;
       };
       const fullCardsFit = cards.every((card, index) => baseTop + index * 12 + heightOf(card) + 32 < viewport);
-      const headingsFit = cards.every(card => baseTop + (card.querySelector<HTMLElement>(".ai-record-heading")?.offsetHeight ?? 0) + 100 < viewport);
-      const mode = reduced ? "flow" : fullCardsFit ? "cards" : headingsFit ? "headings" : "flow";
+      // A sticky heading alone can slide over the project's text and diagram.
+      const mode = !reduced && fullCardsFit ? "cards" : "flow";
       setLayout(previous => previous.mode === mode && previous.top === baseTop ? previous : { mode, top: baseTop });
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };

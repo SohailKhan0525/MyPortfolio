@@ -32,6 +32,14 @@
   padding: 14px 0;
   border: 0;
 }
+.studio-site > .site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  background: var(--studio-paper);
+  z-index: -1;
+  pointer-events: none;
+}
 .studio-site .site-header .brand {
   font: 600 17px/1.2 var(--font-body);
   gap: 8px;
@@ -57,7 +65,7 @@
 .studio-site #intro {
   width: 100%;
   position: relative;
-  padding: clamp(50px, 6.3vw, 118px) 16px clamp(64px, 7.2vw, 124px);
+  padding: clamp(46px, min(6.3vw, 8svh), 108px) 16px clamp(54px, min(7vw, 9svh), 118px);
   text-align: center;
   color: var(--studio-ink);
 }
@@ -79,14 +87,15 @@
   box-shadow: 0 0 0 3px #39a86622;
 }
 .studio-site #intro h1 {
-  margin: clamp(32px, 3vw, 52px) auto 26px;
-  font: 500 clamp(58px, 7.85vw, 124px)/1.03 var(--font-body);
-  letter-spacing: -.076em;
+  margin: clamp(32px, min(3vw, 5svh), 46px) auto 26px;
+  font: 500 clamp(58px, 7.6vw, 114px)/1.03 var(--font-body);
+  letter-spacing: -.058em;
   color: inherit;
   white-space: nowrap;
   max-width: none;
   isolation: isolate;
 }
+#intro h1 > span:not(.face-slot) { display: inline-block; }
 #intro .face-slot {
   position: relative;
   display: inline-block;
@@ -120,8 +129,8 @@
   letter-spacing: -.025em;
   text-wrap: balance;
 }
-.greeting-bio strong { display: inline-flex; align-items: center; gap: .26em; font-weight: 550; }
-.greeting-bio svg { font-size: 1.16em; color: #3279e9; }
+.greeting-bio strong { white-space: nowrap; font-weight: 550; }
+.greeting-bio svg { display: inline-block; vertical-align: -.18em; font-size: 1.16em; color: #3279e9; }
 .greeting-bio strong:nth-of-type(2) svg { color: #30aa66; }
 .greeting-bio strong:last-of-type svg { color: #efb708; }
 #intro .greeting-actions, #contact .social-actions {
@@ -175,7 +184,7 @@
   height: 100%;
   pointer-events: none;
 }
-.moonlight, [data-theme=dark] .daylight { display: none; }
+.compact-sky, .moonlight, [data-theme=dark] .daylight { display: none; }
 [data-theme=dark] .moonlight { display: block; }
 #desk .shell-window, #contact .note-window { width: min(100%, 720px); margin: auto; }
 .studio-site #desk .hero-terminal-real, .studio-site #contact .studio-contact-form {
@@ -203,7 +212,7 @@
   letter-spacing: -.02em;
 }
 #desk .terminal-help { flex-wrap: wrap; gap: 16px; }
-#desk .terminal-history { min-height: 120px; overflow: auto; }
+#desk .terminal-history { min-height: 120px; overflow: auto; overscroll-behavior: contain; }
 #desk .terminal-quick { max-width: 100%; flex-wrap: wrap; }
 #desk .terminal-quick .terminal-chip { font-size: 13px; }
 #desk .terminal-input { min-width: 0; }
@@ -228,7 +237,7 @@
 .studio-site #top :is(.section-heading h2, .process-story h2, .about-copy h2, .send-note h2) {
   max-width: none;
   font: 500 var(--headline)/1.04 var(--font-body);
-  letter-spacing: -.06em;
+  letter-spacing: -.05em;
   color: var(--studio-ink);
   margin: 0;
   text-wrap: balance;
@@ -351,6 +360,9 @@
 #contact .studio-contact-form label, #contact .studio-contact-form > p { font-size: 15px; }
 #contact .studio-contact-form .button { font-size: 15px; border-radius: 32px; }
 .studio-site #portfolio-footer .footer-links a { font: 500 15px/1.65 var(--font-body); letter-spacing: -.02em; }
+@media (min-width: 64.001rem) and (max-height: 750px) {
+  #portfolio-footer .footer-signature { font-size: clamp(130px, 25svh, 190px); }
+}
 #portfolio-footer .footer-bottom, #portfolio-footer .footer-theme-control { font-size: 14px; }
 
 @media (max-width: 60rem) {
@@ -367,7 +379,8 @@
   .studio-site #intro { padding: 38px 16px 54px; }
   #intro .availability { font-size: 13px; }
   .studio-site #intro h1 {
-    font-size: clamp(37px, 12.6vw, 64px);
+    font-size: clamp(37px, 12.6vw, 64px) !important;
+    line-height: 1.05 !important;
     margin: 18px auto 18px;
     padding-top: 116px;
     position: relative;
@@ -379,8 +392,8 @@
   #intro .greeting-actions, #contact .social-actions { margin-top: 22px; gap: 8px; }
   .studio-site .action { min-height: 48px; font-size: 14px; padding: 0 16px; gap: 8px; }
   .studio-site .action svg { font-size: 16px; }
-  .studio-site .vista { padding: 54px 10px 68px; }
-  .studio-site .vista .meadow-sky { width: 100%; height: 100%; }
+  .studio-site .vista { padding: 76px 10px 78px; }
+  .vista .compact-sky { display: block; }
   .studio-site #desk .hero-terminal-real, .studio-site #contact .studio-contact-form { border-radius: 16px; }
   #desk .terminal-top { padding-inline: 14px; min-height: 48px; }
   .window-dots { gap: 4px; }

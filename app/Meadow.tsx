@@ -56,11 +56,18 @@ export default function Meadow() {
     <g className="high-clouds">
       {clouds.map(([x,y,k])=><use href={"#"+id+"cloud"} key={x} transform={`translate(${x} ${y}) scale(${k})`}/>)}
     </g>
-    <g className="flight" transform="translate(237 24)" fill="#fff">
+    <g className="compact-sky">
+      <g className="daylight" transform="translate(139 11) scale(.6)">
+        <path fill="#ffdf48" d="M-10-5h2v-3h3v-2H5v2h3v3h2V5H8v3H5v2H-5V8h-3V5h-2z"/>
+      </g>
+      <path className="moonlight" fill="white" d="M138 4h-2v2h-2v2h-1v4h2v2h6v-1h2v-2h-5v-2h-1V6h1z"/>
+      <use href={"#"+id+"cloud"} transform="translate(115 16) scale(.56)"/>
+    </g>
+    <g transform="translate(224 17)"><g className="flight" fill="#fff">
       <path d="M0 1l22-6-9 12-4-4-4 2 1-3z"/>
       <path d="M5 5l1-3 16-7-13 8z" fill="#739acb"/>
       <path d="M-2 4h-4v1h4zm-8 2h-4v1h4zm-8 1h-4v1h4zm-7-1h-3v1h3z"/>
-    </g>
+    </g></g>
     <g className="low-clouds">
       {[[7,72,1.6],[89,66,.84],[197,62,1.65],[297,59,.8]].map(([x,y,k])=><use href={"#"+id+"cloud"} key={x} transform={`translate(${x} ${y}) scale(${k})`}/>)}
     </g>

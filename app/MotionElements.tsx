@@ -25,12 +25,18 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
     groups.forEach((node, index) => {
       // A restored scroll position must never re-hide already passed content.
       if (node.getBoundingClientRect().bottom <= 0) return;
-      const targets = node.dataset.revealSequence ? Array.from(node.children) : [node];
       const hero = section.id === "intro";
-      const tween = gsap.fromTo(targets, { y: hero ? 10 : 12, opacity: .55 }, {
-        y: 0, opacity: 1, duration: hero ? .6 : .5, ease: "power2.out",
-        stagger: node.dataset.revealSequence ? .035 : 0,
-        delay: hero ? Math.min(index * .045, .18) : 0,
+      const greeting = hero && node.tagName === "H1";
+      const targets = node.dataset.revealSequence || greeting ? Array.from(node.children) : [node];
+      const panel = node.dataset.revealVariant === "panel";
+      const slide = node.dataset.revealVariant === "slide";
+      const tween = gsap.fromTo(targets, {
+        y: greeting ? 22 : panel ? 28 : 12, x: slide ? -10 : 0,
+        opacity: hero ? .65 : .45, scale: panel ? .975 : 1,
+      }, {
+        x: 0, y: 0, scale: 1, opacity: 1, duration: hero || panel ? .72 : .5, ease: "power3.out",
+        stagger: greeting ? .055 : node.dataset.revealSequence ? .05 : 0,
+        delay: hero ? Math.min(index * .08, .24) : Number(node.dataset.revealDelay || 0),
         paused: true, clearProps: "transform,opacity",
         onStart: () => { node.dataset.motionState = "entering"; },
         onComplete: () => { node.dataset.motionState = "settled"; },

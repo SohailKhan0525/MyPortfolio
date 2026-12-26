@@ -96,8 +96,8 @@ Use GSAP with scoped cleanup. Mobile retains the same gestures and content. The 
 
 | Section and question | Motion, trigger and span | Phone and verification |
 |---|---|---|
-| #intro · who is this? | Lift words 12px to rest on load over .6s, Three.js head blinks and follows pointer while in view | centered face peeks over name, check text and actions |
-| #desk · can I try it? | Scrub drifting cloud layers across the viewport passage, live shell boots on entry | crop sky, check command buttons and typing |
+| #intro · who is this? | Stagger words 22px to rest on load over .72s, Three.js head blinks and follows pointer while in view | centered face peeks over name, check text and actions |
+| #desk · can I try it? | Scrub drifting cloud layers across the viewport passage, cycle hints only in the empty shell | crop sky, check command buttons and typing |
 | #process · how does a model become an app? | DataInstrument moves a row to a fitted line and output on entry | diagram scales, check three stages |
 | #work · what has he built? | Selected content crossfades and project diagram draws on selection | verify selection and source links |
 | #ai-era · what is active? | Status rows open on activation, paths draw over 1.25s | verify expanded and collapsed, native reading order |
