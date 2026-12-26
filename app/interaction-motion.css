@@ -1,0 +1,35 @@
+/* Keep the OS cursor until a real mouse event arrives. All cursor art is inert. */
+.portfolio-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  color: white;
+  opacity: 0;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+.portfolio-pointer > * { position: absolute; pointer-events: none; }
+.pointer-dot { inset: -4px; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pointer-ring { inset: -20px; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid currentColor; }
+.portfolio-pointer svg { inset: -9px; opacity: 0; }
+@media (any-hover:hover) and (any-pointer:fine) and (forced-colors:none) {
+  html[data-pointer="custom"], html[data-pointer="custom"] body * { cursor: none !important; }
+  html[data-pointer="custom"] :is(input, textarea, [contenteditable]) { cursor: text !important; }
+  [data-pulled] {
+    position: relative;
+    translate: var(--pull-x, 0px) var(--pull-y, 0px);
+  }
+  [data-pulled]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: calc(-1 * var(--pull-x, 0px)) calc(-1 * var(--pull-y, 0px));
+  }
+}
+@media print {
+  .portfolio-pointer { display: none; }
+}

@@ -21,6 +21,8 @@ import "./gsap-redesign.css";
 import "./white-studio.css";
 import "./theme-polish.css";
 import "./meadow.css";
+import "./interaction-motion.css";
+import PortfolioCursor from "./PortfolioCursor";
 import ThemeSync from "./ThemeSync";
 
 const shareTitle = "Mohd Zaheer Uddin | AI Builder & Developer";
@@ -71,6 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <PortfolioMotionProvider>
           <SmoothScroll />
           <ChromeEffects />
+          <PortfolioCursor />
           {children}
         </PortfolioMotionProvider>
         <Analytics />

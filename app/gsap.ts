@@ -3,5 +3,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-// One ticker. Components revert only their own animation context.
+// Lenis converts ticker seconds to milliseconds, including long frames.
+if (typeof window !== "undefined") gsap.ticker.lagSmoothing(0);
 export { gsap, ScrollTrigger, useGSAP };
