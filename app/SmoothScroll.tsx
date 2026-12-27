@@ -10,7 +10,6 @@ import "lenis/dist/lenis.css";
 import "./smooth-scroll.css";
 
 const native = "[data-scroll-native], textarea, input, select, [contenteditable]";
-const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"]);
 
 export default function SmoothScroll() {
   const pathname = usePathname();
@@ -23,6 +22,7 @@ export default function SmoothScroll() {
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
+      smoothKeyboard: true,
       ...touchOptions,
       respectReducedMotion: false,
       lerp: .082,
@@ -77,7 +77,8 @@ export default function SmoothScroll() {
       navigate(target);
     }, { capture: true, signal });
     document.addEventListener("keydown", event => {
-      if (scrollKeys.has(event.key)) cancel();
+      // Lenis retargets scroll keys during inertia. Tab leaves scrolling to native focus.
+      if (event.key === "Tab") cancel();
     }, { capture: true, signal });
     window.addEventListener("portfolio:menu-state", event => {
       menuOpen = Boolean((event as CustomEvent<{open: boolean}>).detail?.open);

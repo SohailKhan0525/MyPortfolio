@@ -19,6 +19,7 @@ export function createScrollInput() {
   let axis: "pending" | "page" | "native" = "pending";
   let lastMove = 0;
   return ({ event, deltaX, deltaY }: VirtualScrollData) => {
+    if (event.type === "keydown") return !event.defaultPrevented;
     if (!("touches" in event)) {
       return !event.defaultPrevented && !event.shiftKey && !event.metaKey &&
         Math.abs(deltaY) >= Math.abs(deltaX) && !scrollsTranscript(event.target, deltaY);
