@@ -52,7 +52,7 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
       const timeline = gsap.timeline({ paused: true });
       timeline.fromTo(words, { yPercent: 116, opacity: .25 }, {
         yPercent: 0, opacity: 1, duration: hero ? .98 : phone ? .76 : .86,
-        stagger: hero ? .073 : phone ? .036 : .048, ease: "power4.out", clearProps: "transform,opacity",
+        stagger: hero ? .065 : phone ? .036 : .048, ease: "power3.out", clearProps: "transform,opacity",
       }, hero ? .06 : 0);
       const face = heading.querySelector(".face-entrance");
       if (face) timeline.fromTo(face, { scale: .76, rotation: -10, y: 14, opacity: .3 }, {
@@ -80,8 +80,8 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
           y: rise, opacity: .18, ...(slide && { x: -10 }), ...(scale && { scale: phone ? .985 : .97 }),
         }, {
           y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
-          duration: panel ? .9 : phone ? .68 : .79,
-          ease: "power4.out", stagger: phone ? .046 : .064,
+          duration: panel ? .88 : phone ? .7 : .78,
+          ease: "power3.out", stagger: phone ? .046 : .064,
           clearProps: node.matches(".ai-card") ? "opacity" : "transform,opacity",
         }, delay);
         enter(trigger, timeline);

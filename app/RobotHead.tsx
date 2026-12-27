@@ -35,8 +35,6 @@ export default function RobotHead() {
       const camera = new T.PerspectiveCamera(35, 1, .1, 50);
       camera.position.set(0, .18, 5.9); camera.lookAt(0, .08, 0);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = T.PCFShadowMap;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       renderer.outputColorSpace = T.SRGBColorSpace;
@@ -53,7 +51,7 @@ export default function RobotHead() {
       visor.clearcoat = .23;
       const glow = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5 }); materials.push(glow);
       const head = new T.Group();scene.add(head);
-      function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);object.castShadow=true;return object; }
+      function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);return object; }
       const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,6,r),m,p,x,y,z);
       const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,32,24),m,p,x,y,z);
       rounded(2.18,1.69,1.38,.49,ceramic,head);
@@ -111,7 +109,7 @@ export default function RobotHead() {
       const lens = sphere(.025, blue, face, 0, .48, .918); lens.scale.z = .35;
       for (let i=0;i<7;i++) rounded(.028,.012,.016,.005,visor,head,-.15+i*.05,-.705,.64);
       const ambient = new T.HemisphereLight(0xffffff,0x44516a,.9); scene.add(ambient);
-      const key = new T.DirectionalLight(0xffffff,2.6);key.position.set(-3,4,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.normalBias=.025;key.shadow.radius=4;scene.add(key);
+      const key = new T.DirectionalLight(0xffffff,2.6);key.position.set(-3,4,5);scene.add(key);
       const rim = new T.DirectionalLight(0x729bff,2.2);rim.position.set(3,2,-3);scene.add(rim);
       const fill = new T.DirectionalLight(0xffffff,.7);fill.position.set(3,0,4);scene.add(fill);
       const updateTheme = () => {
@@ -139,7 +137,7 @@ export default function RobotHead() {
       const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
       const resize=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
       const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(node);
-      const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
+      const move=(e:PointerEvent)=>{if(!visible||e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
       const reset=()=>{px=0;py=0;};
       const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else restart();};
       const lost=(e:Event)=>{e.preventDefault();contextLost=true;node.dataset.renderer='illustration';cancelAnimationFrame(frame);frame=0;};

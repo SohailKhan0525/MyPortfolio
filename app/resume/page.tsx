@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { contactEmail } from "../contact";
 import { ArrowUpRight, Printer } from "@phosphor-icons/react";
 
 const projects = [
@@ -33,7 +34,7 @@ export default function ResumePage() {
         <section className="resume-section"><h2>Projects</h2><div className="resume-list">{projects.map(([name, type, stack]) => <article className="resume-item" key={name}><h3>{name}</h3><p className="resume-meta">{type} · {stack}</p></article>)}</div></section>
         <section className="resume-section"><h2>AI projects</h2><div className="resume-list"><article className="resume-item"><h3>AgentX Code</h3><p>Previously AI AgentX CLI. Open-source npm tool; actively improving. The earlier CLI reached 26,000+ downloads.</p></article><article className="resume-item"><h3>LoopProof &amp; Qofeno Labs</h3><p>Abandoned experiments in testimonials and web tools. Preserved as part of my learning while I explore new ideas.</p></article></div></section><section className="resume-section"><h2>Skills</h2><div className="resume-skills">{["Python", "scikit learn", "pandas", "NumPy", "Streamlit", "Git / GitHub", "HTML / CSS / JavaScript", "Next.js", "AI tools & coding agents", "Prompting & iteration"].map((skill) => <span key={skill}>{skill}</span>)}</div></section>
         <section className="resume-section"><h2>Learning</h2><div className="resume-list"><article className="resume-item"><h3>Python foundations</h3><p>OOP, file handling, JSON, pathlib.</p></article><article className="resume-item"><h3>Data stack</h3><p>pandas and NumPy for analysis and numerical work.</p></article><article className="resume-item"><h3>Machine learning</h3><p>Regression, classification, and scikit learn workflows.</p></article></div></section>
-        <section className="resume-section"><h2>Links</h2><div className="resume-list"><p>GitHub: github.com/SohailKhan0525</p><p>LinkedIn: linkedin.com/in/mohd-zaheer-uddin-166b3b356/</p><p>Email: sohailkhannnn.0525@gmail.com</p></div></section>
+        <section className="resume-section"><h2>Links</h2><div className="resume-list"><p>GitHub: github.com/SohailKhan0525</p><p>LinkedIn: linkedin.com/in/mohd-zaheer-uddin-166b3b356/</p><p>Email: <a href={`mailto:${contactEmail}`}>{contactEmail}</a></p></div></section>
       </div>
     </main>
   );

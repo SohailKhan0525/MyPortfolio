@@ -4,16 +4,24 @@ import type { VirtualScrollData } from "lenis";
 export const touchOptions = {
   syncTouch: true,
   touchMultiplier: 1,
-  syncTouchLerp: .095,
+  syncTouchLerp: .084,
   touchInertiaExponent: 1.62,
 };
+
+// Give the transcript the gesture only while it can move in that direction.
+function scrollsTranscript(target: EventTarget | null, delta: number) {
+  const history = target instanceof Element ? target.closest(".terminal-history") : null;
+  if (!history) return false;
+  return delta < 0 ? history.scrollTop > 1 : history.scrollTop + history.clientHeight < history.scrollHeight - 1;
+}
 
 export function createScrollInput() {
   let axis: "pending" | "page" | "native" = "pending";
   let lastMove = 0;
   return ({ event, deltaX, deltaY }: VirtualScrollData) => {
     if (!("touches" in event)) {
-      return !event.defaultPrevented && !event.shiftKey && !event.metaKey && Math.abs(deltaY) >= Math.abs(deltaX);
+      return !event.defaultPrevented && !event.shiftKey && !event.metaKey &&
+        Math.abs(deltaY) >= Math.abs(deltaX) && !scrollsTranscript(event.target, deltaY);
     }
 
     // Lock the direction for the whole gesture. A diagonal tail on a horizontal
@@ -36,12 +44,7 @@ export function createScrollInput() {
       return false;
     }
     if (axis === "pending" && (deltaX || deltaY)) {
-      axis = Math.abs(deltaX) > Math.abs(deltaY) ? "native" : "page";
-      const history = event.target instanceof Element ? event.target.closest(".terminal-history") : null;
-      // A short or exhausted transcript should pass a vertical swipe to the page.
-      if (history && (deltaY < 0 ? history.scrollTop > 1 : history.scrollTop + history.clientHeight < history.scrollHeight - 1)) {
-        axis = "native";
-      }
+      axis = Math.abs(deltaX) > Math.abs(deltaY) || scrollsTranscript(event.target, deltaY) ? "native" : "page";
     }
     lastMove = event.timeStamp;
     return axis === "page";

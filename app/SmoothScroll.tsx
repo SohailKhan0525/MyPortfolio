@@ -25,11 +25,10 @@ export default function SmoothScroll() {
       smoothWheel: true,
       ...touchOptions,
       respectReducedMotion: false,
-      lerp: .095,
+      lerp: .082,
       anchors: false, // The portfolio owns history, focus and its sticky header offset.
       prevent: node => node.matches(native),
-      virtualScroll: data => !menuOpen && input(data) &&
-        !(data.event.type === "wheel" && data.event.target instanceof Element && data.event.target.closest(".terminal-history")),
+      virtualScroll: data => !menuOpen && input(data),
     });
     root.dataset.scrollEngine = "lenis";
     const tick = (seconds: number) => lenis.raf(seconds * 1000);
@@ -38,6 +37,7 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick, false, true);
 
     const cancel = () => { if (lenis.isScrolling === "smooth") lenis.reset(); };
+    const glide = gsap.parseEase("sine.inOut");
     const navigate = (target: HTMLElement) => {
       cancel();
       const header = document.querySelector<HTMLElement>(".site-header");
@@ -45,8 +45,9 @@ export default function SmoothScroll() {
       // A numeric destination avoids counting the native CSS scroll margin twice.
       const destination = target.id === "top" ? 0 : window.scrollY + distance;
       lenis.scrollTo(destination, {
-        duration: gsap.utils.clamp(.65, 1.18, .57 + Math.abs(distance) / 5500),
-        easing: gsap.parseEase("power3.inOut"),
+        // Limit peak speed on long jumps while keeping nearby links responsive.
+        duration: gsap.utils.clamp(.46, 1.45, .44 + Math.sqrt(Math.abs(destination - window.scrollY)) * .011),
+        easing: glide,
         onComplete: () => {
           if (!target.isConnected || target.closest("[inert]")) return;
           if (!target.hasAttribute("tabindex") && target.tabIndex < 0) {
@@ -93,7 +94,13 @@ export default function SmoothScroll() {
     const refresh = gsap.delayedCall(.12, () => {
       ScrollTrigger.refresh(true);
     }).pause();
-    const sizes = new ResizeObserver(() => refresh.restart(true));
+    let height = document.body.offsetHeight;
+    const sizes = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.height);
+      if (height === next) return;
+      height = next;
+      refresh.restart(true);
+    });
     sizes.observe(document.body);
     return () => {
       events.abort();

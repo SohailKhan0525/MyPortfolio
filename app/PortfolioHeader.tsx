@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BrandMark from "./BrandMark";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { MotionLink } from "./MotionElements";
@@ -12,8 +12,9 @@ const navigation = [["Work", "#work"], ["AI projects", "#ai-era"], ["About", "#a
 
 /** One navigation tree serves both breakpoints; only the mobile curtain is modal. */
 export default function PortfolioHeader() {
-  const { reduced, ready } = usePortfolioMotion();
+  const { reduced } = usePortfolioMotion();
   const headerRef = useRef<HTMLElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const menuTimeline = useRef<gsap.core.Timeline | null>(null);
@@ -71,42 +72,55 @@ export default function PortfolioHeader() {
     };
   }, []);
 
+  // One reversible pose for the sheet, links and hamburger. Repeated taps
+  // retarget the playhead from its current position, including midway through closing.
   useGSAP(() => {
     const nav = navRef.current;
-    if (!nav) return;
-    if (!compact) {
-      gsap.set(nav, { clearProps: "visibility,opacity,transform" });
-      gsap.set(nav.querySelectorAll(".navigation-link-label"), { clearProps: "transform" });
-      return;
-    }
-    if (reduced || !ready) return;
-    gsap.set(nav, { visibility: "hidden" });
-    menuTimeline.current = gsap.timeline({ paused: true, onReverseComplete: () => { gsap.set(nav, { visibility: "hidden" }); } })
-      .fromTo(nav, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: .54, ease: "expo.out" })
-      .fromTo(nav.querySelectorAll(".navigation-link-label"), { yPercent: 100 }, { yPercent: 0, duration: .52, stagger: .035, ease: "expo.out" }, .035)
-      .fromTo(nav.querySelectorAll(".navigation-caption, .navigation-note"), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.07 }, 0.08);
-    return () => { menuTimeline.current = null; };
-  }, { scope: headerRef, dependencies: [compact, reduced, ready], revertOnUpdate: true });
+    const layer = layerRef.current;
+    if (!compact || !nav || !layer) return;
+    const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+    timeline
+      .fromTo(".navigation-shade", { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
+      .fromTo(nav, { yPercent: -102 }, { yPercent: 0, duration: 1, ease: "power1.out" }, 0)
+      .fromTo(".navigation-link-label", { yPercent: 105 }, {
+        yPercent: 0, duration: .42, stagger: .043,
+      }, .31)
+      .fromTo(".navigation-caption, .navigation-note, .navigation-number, .navigation-arrow",
+        { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: .55 }, .34)
+      .to(".menu-line-first", { y: 3.5, duration: .34 }, 0)
+      .to(".menu-line-last", { y: -3.5, duration: .34 }, 0)
+      .to(".menu-line-first", { rotation: 45, duration: .55 }, .28)
+      .to(".menu-line-last", { rotation: -45, duration: .55 }, .28);
+    menuTimeline.current = timeline;
+    return () => {
+      menuTimeline.current = null;
+      layer.style.removeProperty("visibility");
+    };
+  }, { scope: headerRef, dependencies: [compact], revertOnUpdate: true });
 
-  useEffect(() => {
-    if (!compact || !navRef.current) return;
-    if (reduced || !ready) {
-      gsap.set(navRef.current, { visibility: mobile ? "visible" : "hidden" });
-      return;
-    }
+  useLayoutEffect(() => {
+    const layer = layerRef.current;
     const timeline = menuTimeline.current;
+    if (!compact || !timeline || !layer) return;
+    const goal = mobile ? 1 : 0;
     if (mobile) {
-      // Keyboard focus must not wait for the ticker to render the curtain.
-      gsap.set(navRef.current, { visibility: "visible" });
-      timeline?.timeScale(1).play();
+      layer.style.visibility = "visible";
+      if (navRef.current) navRef.current.scrollTop = 0;
     }
-    else timeline?.timeScale(2.15).reverse();
-  }, [mobile, compact, reduced, ready]);
-
-  useGSAP(() => {
-    gsap.to(".menu-line-first", { y: mobile ? 3.5 : 0, rotation: mobile ? 45 : 0, duration: reduced ? 0 : 0.3, ease: "power3.inOut", overwrite: true });
-    gsap.to(".menu-line-last", { y: mobile ? -3.5 : 0, rotation: mobile ? -45 : 0, duration: reduced ? 0 : 0.3, ease: "power3.inOut", overwrite: true });
-  }, { scope: headerRef, dependencies: [mobile, reduced], revertOnUpdate: true });
+    const distance = Math.abs(goal - timeline.time());
+    if (!distance) {
+      if (!mobile) layer.style.visibility = "hidden";
+      return;
+    }
+    const motion = timeline.tweenTo(goal, {
+      duration: (mobile ? .68 : .4) * Math.sqrt(distance),
+      ease: mobile ? "power2.out" : "sine.inOut",
+      onComplete: () => {
+        if (!mobile) layer.style.visibility = "hidden";
+      },
+    });
+    return () => { motion.kill(); };
+  }, [compact, mobile]);
 
   useGSAP(() => {
     if (compact || !navRef.current) return;
@@ -137,7 +151,7 @@ export default function PortfolioHeader() {
     return () => { observer.disconnect(); active.disconnect(); gsap.killTweensOf(marker); };
   }, { scope: headerRef, dependencies: [compact, reduced], revertOnUpdate: true });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!compact || !mobile) return;
     const nav = navRef.current;
     let touchY = 0;
@@ -148,11 +162,11 @@ export default function PortfolioHeader() {
       return delta < 0 ? nav.scrollTop > 0 : nav.scrollTop + nav.clientHeight < nav.scrollHeight - 1;
     };
     const wheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !mayScroll(event.target, event.deltaY)) event.preventDefault();
+      if (event.cancelable && !event.ctrlKey && !mayScroll(event.target, event.deltaY)) event.preventDefault();
     };
     const touchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? 0; };
     const touchMove = (event: TouchEvent) => {
-      if (event.touches.length !== 1) return;
+      if (!event.cancelable || event.touches.length !== 1) return;
       const nextY = event.touches[0].clientY;
       if (!mayScroll(event.target, touchY - nextY)) event.preventDefault();
       touchY = nextY;
@@ -168,7 +182,7 @@ export default function PortfolioHeader() {
     window.addEventListener("touchstart", touchStart, { passive: true });
     window.addEventListener("touchmove", touchMove, { passive: false });
     document.addEventListener("keydown", keyScroll);
-    const mainAndFooter = Array.from(document.querySelectorAll<HTMLElement>("main, .underpage-footer"));
+    const mainAndFooter = Array.from(document.querySelectorAll<HTMLElement>(".portfolio-foreground, .underpage-footer"));
     const previousInert = mainAndFooter.map(node => node.inert);
     mainAndFooter.forEach(node => { node.inert = true; });
 
@@ -206,22 +220,25 @@ export default function PortfolioHeader() {
     <Link href="#top" className="brand" aria-label="Mohd Zaheer Uddin — home" data-sound onClick={() => closeMenu()}>
       <BrandMark /><span>Mohd Zaheer Uddin</span>
     </Link>
-    <nav ref={navRef} className="desktop-nav navigation-surface" id="primary-navigation"
-      aria-label="Primary navigation" aria-hidden={compact && !mobile ? true : undefined}
-      inert={compact && !mobile ? true : undefined} data-menu-surface={compact ? "mobile" : "desktop"}
-      data-menu-present={mobile} data-scroll-native>
-      <span className="navigation-caption">Explore the portfolio</span>
-      {navigation.map(([label, href], index) => <span key={label} className="navigation-item" data-destination={href}>
-        <Link href={href} className="nav-link" aria-current={currentSection === href ? "location" : undefined}
-          data-sound onClick={() => closeMenu(compact)}>
-          <span className="navigation-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-          <span className="navigation-link-mask"><span className="navigation-link-label">{label}</span></span>
-          <span className="navigation-arrow" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg></span>
-        </Link>
-      </span>)}
-      <span className="nav-current" aria-hidden="true" />
-      <span className="navigation-note">AI, Python &amp; things I’m building.</span>
-    </nav>
+    <div ref={layerRef} className="navigation-layer">
+      <div className="navigation-shade" aria-hidden="true" onClick={() => closeMenu(true)} />
+      <nav ref={navRef} className="desktop-nav navigation-surface" id="primary-navigation"
+        aria-label="Primary navigation" aria-hidden={compact && !mobile ? true : undefined}
+        inert={compact && !mobile ? true : undefined} data-menu-surface={compact ? "mobile" : "desktop"}
+        data-menu-present={mobile} data-scroll-native>
+        <span className="navigation-caption">Explore the portfolio</span>
+        {navigation.map(([label, href], index) => <span key={label} className="navigation-item" data-destination={href}>
+          <Link href={href} className="nav-link" aria-current={currentSection === href ? "location" : undefined}
+            data-sound onClick={() => closeMenu(compact)}>
+            <span className="navigation-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <span className="navigation-link-mask"><span className="navigation-link-label">{label}</span></span>
+            <span className="navigation-arrow" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 18 18 6M6 6h12v12" /></svg></span>
+          </Link>
+        </span>)}
+        <span className="nav-current" aria-hidden="true" />
+        <span className="navigation-note">AI, Python &amp; things I’m building.</span>
+      </nav>
+    </div>
     <div className="header-actions">
       <MotionLink className="studio-header-contact" href="#contact" onClick={() => closeMenu()}>Let’s talk <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12" /></svg></MotionLink>
       <button ref={menuRef} className="mobile-menu-button" aria-controls="primary-navigation" data-sound type="button"

@@ -12,6 +12,7 @@ import Meadow from "./Meadow";
 import RobotHead from "./RobotHead";
 import RobotVoice from "./RobotVoice";
 import ContactComposer from "./ContactComposer";
+import { contactEmail } from "./contact";
 import UnderpageFooter from "./UnderpageFooter";
 import { scrollToPortfolioSection } from "./portfolio-scroll";
 import { usePortfolioMotion } from "./MotionPreferences";
@@ -255,13 +256,12 @@ function Terminal() {
 
 export default function Home() {
   const [copied, setCopied] = useState(false);
-  const email = "sohailkhannnn.0525@gmail.com";
   const linkedin = "https://www.linkedin.com/in/mohd-zaheer-uddin-166b3b356/";
 
   const copyEmail = async () => {
     requestClickSound();
-    try { await navigator.clipboard.writeText(email); setCopied(true); setTimeout(() => setCopied(false), 1500); }
-    catch { window.location.href = `mailto:${email}`; }
+    try { await navigator.clipboard.writeText(contactEmail); setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    catch { window.location.href = `mailto:${contactEmail}`; }
   };
 
   return (
@@ -342,7 +342,7 @@ export default function Home() {
             <PaperPlaneTilt size={46} weight="duotone" aria-hidden="true"/>
             <SectionTitle>Let’s talk.</SectionTitle>
             <p>I’m open to internships and collaborations.</p>
-            <MotionLink className="contact-email" href={`mailto:${email}`}>{email}</MotionLink>
+            <MotionLink className="contact-email" href={`mailto:${contactEmail}`}>{contactEmail}</MotionLink>
             <div className="social-actions">
               <MotionButton className="action action-ink" type="button" onClick={copyEmail}>
                 <CopyLabel copied={copied}>{copied ? "Email copied" : "Copy email"} {copied ? <Check /> : <Copy />}</CopyLabel>
@@ -351,7 +351,7 @@ export default function Home() {
               <MotionLink className="action" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo /> GitHub</MotionLink>
             </div>
           </Reveal>
-          <div className="vista"><Meadow /><Reveal className="note-window" variant="panel"><ContactComposer email={email} /></Reveal></div>
+          <div className="vista"><Meadow /><Reveal className="note-window" variant="panel"><ContactComposer email={contactEmail} /></Reveal></div>
         </MotionSection>
       </main>
 
