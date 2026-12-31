@@ -5,6 +5,7 @@ import FooterThemeSwitch from "./FooterThemeSwitch";
 import BrandMark from "./BrandMark";
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { gsap, useGSAP } from "./gsap";
+import { playContent } from "./content-motion";
 import { usePortfolioMotion } from "./MotionPreferences";
 import "./underpage-footer.css";
 
@@ -38,6 +39,10 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
       window.visualViewport?.removeEventListener("resize", measure);
     };
   }, []);
+
+  useGSAP(() => {
+    if (footer.current && marker.current) return playContent(footer.current, marker.current);
+  }, { scope: footer });
 
   useGSAP(() => {
     const start = marker.current;

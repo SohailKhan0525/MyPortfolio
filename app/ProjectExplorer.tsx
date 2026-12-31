@@ -5,8 +5,8 @@ import {
   Heartbeat, House, Student, WaveSine,
 } from "@phosphor-icons/react";
 import { Flip } from "gsap/Flip";
-import { useEffect, useRef, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "./gsap";
 import { MotionLink } from "./MotionElements";
 import { usePortfolioMotion } from "./MotionPreferences";
 import ProjectIllustration from "./ProjectIllustration";
@@ -113,18 +113,6 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
 
   useGSAP(() => {
     if (!ready || reduced || !scope.current) return;
-    const compact = window.matchMedia("(max-width: 60rem)").matches;
-    const detail = scope.current.querySelector(".project-explorer-detail");
-    const choices = scope.current.querySelector(".project-explorer-list");
-    if (!detail || !choices) return;
-    gsap.fromTo(detail, { y: compact ? 18 : 28, opacity: .45 }, {
-      y: 0, opacity: 1, duration: .82, ease: "power4.out", clearProps: "transform,opacity",
-      scrollTrigger: { trigger: detail, start: "top 92%", once: true },
-    });
-    gsap.fromTo(".project-explorer-option", { y: compact ? 12 : 18, opacity: .45 }, {
-      y: 0, opacity: 1, duration: .72, stagger: compact ? .026 : .055, ease: "power4.out", clearProps: "transform,opacity",
-      scrollTrigger: { trigger: choices, start: "top 91%", once: true },
-    });
     gsap.fromTo(".project-explorer-toolbar-rule", { scaleX: 0 }, {
       scaleX: 1, duration: 1, ease: "power3.inOut",
       scrollTrigger: { trigger: scope.current, start: "top 90%", once: true },
@@ -137,29 +125,46 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
       Flip.from(flipState.current, {
         duration: .62, ease: "expo.out", scale: true, nested: true,
         onEnter: elements => gsap.fromTo(elements, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, ease: "expo.out", clearProps: "opacity,transform" }),
-        onComplete: () => ScrollTrigger.refresh(),
       });
     }
     flipState.current = null;
-    if (reduced) return;
-    const detail = scope.current.querySelector<HTMLElement>(".project-explorer-detail");
-    const belowFold = detail && detail.getBoundingClientRect().top >= window.innerHeight;
-    const timeline = gsap.timeline({ defaults: { ease: "expo.out" },
-      scrollTrigger: belowFold ? { trigger: detail, start: "top 92%", once: true } : undefined,
+  }, { scope, dependencies: [selection.filter, ready, reduced], revertOnUpdate: true });
+
+  // The section owns the card's arrival. Only the live content changes on
+  // selection. Selecting a new filter with the same project keeps it readable.
+  useGSAP(() => {
+    const detail = scope.current?.querySelector<HTMLElement>(".project-explorer-detail");
+    if (!ready || reduced || !detail) return;
+    const compact = window.matchMedia("(max-width: 60rem)").matches;
+    const direction = selection.direction;
+    const active = '.project-explorer-option[aria-pressed="true"]';
+    const timeline = gsap.timeline({
+      defaults: { ease: "power3.out", clearProps: "transform,opacity" },
+      scrollTrigger: detail.getBoundingClientRect().top >= window.innerHeight
+        ? { trigger: detail, start: "top 93%", once: true } : undefined,
     });
-    timeline.fromTo(".project-explorer-summary > *", { y: 8, opacity: 0.65 }, {
-      y: 0, opacity: 1, duration: .6, stagger: .045, clearProps: "transform,opacity",
-    }, 0)
-      .fromTo(".project-explorer-illustration", { x: selection.direction * 12, opacity: 0.65 }, {
-        x: 0, opacity: 1, duration: .72, clearProps: "transform,opacity",
-      }, 0.05);
-  }, { scope, dependencies: [selected?.[0], selection.filter, selection.direction, ready, reduced], revertOnUpdate: true });
+    timeline
+      .from(".project-explorer-pagination > span", { y: 5 * direction, opacity: .3, duration: .36 }, 0)
+      .from(active + " .project-explorer-icon", {
+        scale: .74, rotation: -12 * direction, transformOrigin: "center", duration: .55, ease: "back.out(1.8)",
+      }, 0)
+      .from(".project-explorer-meta", { y: 5, opacity: .28, duration: .42 }, 0)
+      .from("[data-project-word]", {
+        yPercent: 106 * direction, opacity: .25, duration: compact ? .46 : .6, stagger: compact ? .022 : .035,
+      }, .02)
+      .from(".project-explorer-description", { y: 10, opacity: .3, duration: .52 }, .075)
+      .from(".project-explorer-stack li", { x: 10 * direction, opacity: .18, duration: .45, stagger: .04 }, .11)
+      .from(".project-explorer-illustration", {
+        x: (compact ? 14 : 26) * direction, scale: .97, opacity: .35, duration: .68, ease: "expo.out",
+      }, .08);
+    if (!compact) timeline.from(active + " .project-explorer-arrow", { x: -9, opacity: 0, duration: .46 }, .04);
+  }, { scope, dependencies: [selected?.[0], ready, reduced], revertOnUpdate: true });
 
   function chooseFilter(filter: Filter) {
     if (filter === selection.filter) return;
     if (!reduced && scope.current) {
       const rows = scope.current.querySelectorAll(".project-explorer-choice");
-      Flip.killFlipsOf(rows, true);
+      // getState captures any in-flight positions before stopping the old Flip.
       flipState.current = Flip.getState(rows);
     }
     const matching = projects.filter(project => matchesProjectFilter(project, filter));
@@ -178,18 +183,31 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     chooseProject(next);
   }
 
-  // Keep the selected project in its rail after a filter change or arrow press.
-  // Offset measurements ignore the temporary transforms from the Flip animation.
+  // Offset measurements ignore FLIP transforms. A touch or wheel takes the
+  // rail back immediately, without affecting the page's vertical scroll.
   useEffect(() => {
     const choice = scope.current?.querySelector<HTMLElement>('.project-explorer-option[aria-pressed="true"]')?.parentElement;
     const rail = scope.current?.querySelector<HTMLElement>(".project-explorer-list");
-    if (choice && rail && rail.scrollWidth > rail.clientWidth) {
-      const left = choice.offsetLeft;
-      if (left < rail.scrollLeft || left + choice.offsetWidth > rail.scrollLeft + rail.clientWidth) {
-        rail.scrollLeft = left;
-      }
+    if (!choice || !rail || rail.scrollWidth <= rail.clientWidth) return;
+    const left = choice.offsetLeft;
+    if (left >= rail.scrollLeft && left + choice.offsetWidth <= rail.scrollLeft + rail.clientWidth) return;
+    const destination = Math.min(left, rail.scrollWidth - rail.clientWidth);
+    if (reduced || !ready) { rail.scrollLeft = destination; return; }
+    const events = new AbortController();
+    const restore = () => {
+      rail.style.removeProperty("scroll-snap-type");
+      events.abort();
+    };
+    rail.style.scrollSnapType = "none";
+    const glide = gsap.to(rail, {
+      scrollLeft: destination, duration: .48, ease: "power3.out", onComplete: restore, onInterrupt: restore,
+    });
+    const cancel = () => { glide.kill(); };
+    for (const type of ["pointerdown", "wheel", "focusin"]) {
+      rail.addEventListener(type, cancel, { passive: true, signal: events.signal });
     }
-  }, [selection.filter, selected]);
+    return cancel;
+  }, [selection.filter, selected, ready, reduced]);
 
   return <div ref={scope} className="project-explorer" data-reduced={reduced}>
     <div className="project-explorer-toolbar">
@@ -241,7 +259,12 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
                 <GithubLogo size={17} aria-hidden="true" />{selected[6].split("/").pop()}
               </span>
             </div>
-            <h3 id="selected-project-title">{selected[1]}</h3>
+            <h3 id="selected-project-title" aria-label={selected[1]}>
+              {selected[1].split(" ").map((word, i) =>
+                <Fragment key={i}>{i > 0 && " "}<span className="word-window">
+                  <span data-project-word style={{ display: "inline-block" }}>{word}</span>
+                </span></Fragment>)}
+            </h3>
             <p className="project-explorer-description">{selected[3]}</p>
             <ul className="project-explorer-stack" aria-label="Technologies">{selected[4].map(technology => <li key={technology}>{technology}</li>)}</ul>
           </div>

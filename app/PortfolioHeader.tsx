@@ -72,6 +72,16 @@ export default function PortfolioHeader() {
     };
   }, []);
 
+  useGSAP(() => {
+    const desktop = window.matchMedia("(min-width: 64.001rem)").matches;
+    const parts = desktop ? ".brand, .navigation-item, .header-actions" : ".brand, .header-actions";
+    const targets = gsap.utils.toArray<HTMLElement>(parts, headerRef.current!).filter(node => node.offsetWidth);
+    gsap.from(targets, {
+      y: -12, opacity: .18, duration: .63, stagger: .042,
+      ease: "power3.out", clearProps: "transform,opacity",
+    });
+  }, { scope: headerRef });
+
   // One reversible pose for the sheet, links and hamburger. Repeated taps
   // retarget the playhead from its current position, including midway through closing.
   useGSAP(() => {
@@ -81,10 +91,10 @@ export default function PortfolioHeader() {
     const timeline = gsap.timeline({ paused: true, defaults: { ease: "none" } });
     timeline
       .fromTo(".navigation-shade", { opacity: 0 }, { opacity: 1, duration: 1 }, 0)
-      .fromTo(nav, { yPercent: -102 }, { yPercent: 0, duration: 1, ease: "power1.out" }, 0)
+      .fromTo(nav, { yPercent: -102 }, { yPercent: 0, duration: 1, ease: "power2.out" }, 0)
       .fromTo(".navigation-link-label", { yPercent: 105 }, {
-        yPercent: 0, duration: .42, stagger: .043,
-      }, .31)
+        yPercent: 0, duration: .45, stagger: .041, ease: "power2.out",
+      }, .22)
       .fromTo(".navigation-caption, .navigation-note, .navigation-number, .navigation-arrow",
         { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: .55 }, .34)
       .to(".menu-line-first", { y: 3.5, duration: .34 }, 0)
@@ -114,7 +124,7 @@ export default function PortfolioHeader() {
     }
     const motion = timeline.tweenTo(goal, {
       duration: (mobile ? .68 : .4) * Math.sqrt(distance),
-      ease: mobile ? "power2.out" : "sine.inOut",
+      ease: mobile ? "power1.out" : "sine.inOut",
       onComplete: () => {
         if (!mobile) layer.style.visibility = "hidden";
       },

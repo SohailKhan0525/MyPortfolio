@@ -64,9 +64,9 @@ const React = req('react');
 const { act } = React;
 const originalLoad = Module._load;
 Module._load = function(request, parent, isMain) {
-  if (request === './ProjectIllustration') return { __esModule: true, default: ({ index }) => React.createElement('svg', { 'data-study-index': index }) };
+  if (request === './ProjectIllustration') return { __esModule: true, default: ({ index }) => React.createElement('svg', { className:'project-drawing','data-study-index': index }) };
   if (request === './MotionPreferences') return { usePortfolioMotion: () => ({ reduced, ready: true }) };
-  if (request === '@phosphor-icons/react') return { ArrowLeft: () => null, ArrowRight: () => null, ArrowUpRight: () => null, GithubLogo: () => null, CaretDown: () => null };
+  if (request === "@phosphor-icons/react") return new Proxy({}, { get() { return props => React.createElement('svg', props); } });
   return originalLoad.call(this, request, parent, isMain);
 };
 const ProjectExplorer = req(path.join(base, 'app/ProjectExplorer.tsx')).default;
@@ -110,7 +110,7 @@ const resize = async (width, height) => { window.innerWidth = width; window.inne
     assert.equal(data.projects.length, 7);
     assert.equal(choices().length, 7);
     assert.equal(stack().dataset.stickyMode, 'flow', 'Reduced motion presents a linear project story');
-    assert.equal(document.querySelectorAll('.ai-card[data-state="open"]').length, 3, 'AI chapters start readable');
+    assert.equal(document.querySelectorAll('.ai-card[data-state="open"]').length, 1, 'AgentX starts open');
     for (const project of data.projects) {
       const button = choice(project[1]);
       button.focus();
@@ -138,11 +138,11 @@ const resize = async (width, height) => { window.innerWidth = width; window.inne
 
     const triggers = [...document.querySelectorAll('.ai-card-head')];
     await click(triggers[0]);
-    const firstBody = document.querySelector('#ai-body-loopproof');
+    const firstBody = document.querySelector('#ai-body-agentx');
     assert(firstBody.hasAttribute('inert') && firstBody.getAttribute('aria-hidden') === 'true', 'Closed content is removed from keyboard and assistive navigation');
-    assert.equal(firstBody.style.height, '0px');
+    assert(firstBody.hidden);
     await click(triggers[0]);
-    assert.equal(firstBody.style.height, 'auto');
+    assert(!firstBody.hidden);
     await act(async () => { triggers[0].focus(); triggers[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); });
     assert.equal(document.activeElement, triggers[1], 'Radix keyboard navigation remains functional');
     data.aiEra.forEach(item => { assert(stack().textContent.includes(item.blurb)); assert(stack().textContent.includes(item.why)); });
@@ -154,25 +154,35 @@ const resize = async (width, height) => { window.innerWidth = width; window.inne
     assert.equal(stack().dataset.stickyMode, 'cards', 'Full desktop cards pin when all intrinsic content fits');
     await click(triggers[0]);
     assert(firstBody.hasAttribute('inert'), 'Animated close removes interaction immediately');
-    await settle(100);
+    gsap.getTweensOf(firstBody)[0].parent.pause(.10);
+    assert(parseFloat(firstBody.style.height)>0 && parseFloat(firstBody.style.height)<bodyHeight);
     assert(Number(firstBody.style.opacity) > 0 && Number(firstBody.style.opacity) < 1, 'GSAP produces a real intermediate disclosure fade');
     await click(triggers[0]);
     await settle(700);
-    assert.equal(firstBody.style.height, 'auto', 'A rapid reopen settles at intrinsic height');
-    assert.equal(firstBody.style.opacity, '1');
+    assert.equal(firstBody.style.height, '', 'A rapid reopen settles at intrinsic height');
+    assert.equal(firstBody.style.opacity, '');
     assert.equal(firstBody.hasAttribute('inert'), false);
+    for (let i=0;i<3;i++) {
+      await click(triggers[1]); await settle(55);
+      const secondBody = document.querySelector('#ai-body-loopproof');
+      assert(!secondBody.hidden && !secondBody.hasAttribute('inert'));
+      await click(triggers[1]);await settle(55);
+      assert(secondBody.hasAttribute('inert'));
+    }
+    await settle(650);
+    assert(document.querySelector('#ai-body-loopproof').hidden);
     await resize(390, 844);
     assert.equal(stack().dataset.stickyMode, 'cards', 'The same fit rule enables mobile cards');
     bodyHeight = 620;
     await resize(390, 667);
-    assert.equal(stack().dataset.stickyMode, 'headings', 'Long phone chapters retain native scrolling below their pinned heading');
+    assert.equal(stack().dataset.stickyMode, 'flow');
     await resize(390, 220);
     assert.equal(stack().dataset.stickyMode, 'flow', 'Very short screens never trap content under sticky headings');
     await resize(1280, 900);
     await click(filter('All work'));
     await click(choice('Bank Management'));
     await settle(100);
-    assert.notEqual(title().style.transform, '', 'The shipping GSAP title has an intermediate transform');
+    assert.notEqual(title().querySelector('[data-project-word]').style.transform, '', 'The shipping GSAP title has an intermediate transform');
     assert.equal(document.querySelector('.project-explorer-link-primary').getAttribute('href'), data.projects[5][5], 'Targets update before visual transition completes');
     await click(filter('Machine learning'));
     await click(filter('Python apps'));
@@ -181,11 +191,11 @@ const resize = async (width, height) => { window.innerWidth = width; window.inne
     reduced = true;
     await act(async () => render());
     await settle(60);
-    assert.equal(title().style.transform, '', 'Live reduced motion reverts the in-flight GSAP context');
+    assert.equal(title().querySelector('[data-project-word]').style.transform, '', 'Live reduced motion reverts the in-flight GSAP context');
     assert.equal(title().style.opacity, '');
     assert.equal(stack().dataset.stickyMode, 'flow');
     await settle(650);
-    assert.equal(title().style.transform, '', 'Canceled staggering does not restart');
+    assert.equal(title().querySelector('[data-project-word]').style.transform, '', 'Canceled staggering does not restart');
     await act(async () => { workRoot.unmount(); aiRoot.unmount(); });
     assert.equal(observers.size, 0, 'StrictMode and unmount release all intrinsic-size observers');
     assert.equal(ScrollTrigger.getAll().length, 0, 'Component scopes release all ScrollTriggers');

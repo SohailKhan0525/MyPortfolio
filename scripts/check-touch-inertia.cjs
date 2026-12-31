@@ -16,6 +16,10 @@ function gesture(hz, rate, { delay = 12, reversed = false, target = null, horizo
   send("touchend", 12 * step + delay, rate * step);
   return speed;
 }
+// The first 60 Hz coast frame should continue the preceding drag.
+const initialStep = rate => gesture(60, rate) ** touchOptions.touchInertiaExponent * touchOptions.syncTouchLerp;
+for (const rate of [.5, 1, 2]) assert(Math.abs(initialStep(rate) - rate * 1000 / 60) < .001);
+assert(initialStep(.1) < 1);
 const slow = gesture(60, .25);
 const flick = gesture(60, 2);
 assert(flick > slow && slow > 0);

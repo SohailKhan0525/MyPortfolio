@@ -113,7 +113,7 @@ html[data-theme="dark"] {
   outline: 2px solid var(--signal-soft);
   outline-offset: 2px;
 }
-.hero-terminal-real .terminal-input::placeholder { opacity: 1; }
+
 .hero-terminal-real .terminal-help { margin-top: 16px; padding-top: 12px; gap: 8px; }
 .hero-terminal-real .terminal-chip {
   min-height: 44px;

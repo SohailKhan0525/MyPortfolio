@@ -1,0 +1,24 @@
+/* Close the gap between the two phrases until the first real WebGL frame.
+   The masks move independently of the entrance and scroll transforms.
+   No surrounding layout or scroll targets move when the head arrives. */
+#intro h1 {
+  --robot-inset: 1;
+  --robot-offset: calc(.74em * var(--robot-inset));
+}
+@media (width > 40rem) {
+  #intro h1 .greeting-words > .word-window {
+    translate: var(--robot-offset) 0;
+  }
+  #intro h1 .face-slot ~ .greeting-words > .word-window {
+    translate: calc(-1 * var(--robot-offset)) 0;
+  }
+}
+@media (width <= 40rem) {
+  #intro h1 { --robot-offset: calc(min(21vw, 110px) * var(--robot-inset)); }
+}
+#intro h1 [data-illustration="hello"] { translate: var(--robot-offset) 0; }
+#intro h1 [data-illustration="glint"] { translate: calc(-1 * var(--robot-offset)) 0; }
+@media (scripting: none), print {
+  .studio-site #intro h1 { padding-top: 0; --robot-inset: 0 !important; }
+  #intro h1 .face-slot { display: none; }
+}

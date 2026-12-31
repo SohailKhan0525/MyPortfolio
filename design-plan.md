@@ -162,3 +162,21 @@ A thousand individual cells each have one assembly tween and a separate scroll d
 | #analytics and #portfolio-footer | Keep the chart independent of the visitor API and use the existing curtain to reveal the closing signature. | Check footer reveal, theme switch and back to top on short screens. |
 
 Section art builds during the first third of its trip up the viewport, holds through reading, then leaves close to the header. No new playback loops. Build the scene registry and renderer, integrate into the existing sections, verify the count on real GSAP timelines, then exercise desktop, tablet and touch-sized production builds. The résumé, privacy, terms and missing-page routes keep their existing task-specific layouts.
+
+## January 1, 2027 · Motion on the content itself
+
+Keep the portfolio's real projects, reading order, links, fonts, colors, layouts and routes. The existing pixel art remains a separate decorative layer. Give the actual page content its own choreography. Lead with a rolling name and a quicker bio, let cards land before readers need the controls, and bring the footer in as a closing signature. Keep touch movement shorter, preserve the full-motion preference and leave links available during each entrance.
+
+| Area | GSAP treatment | Phone and verification |
+| --- | --- | --- |
+| Header and #intro | Stagger the brand and controls, roll letters through masks, lift words and bring in the two actions in sequence during the first second. Part the greeting for the real WebGL head. | Use a compact greeting if WebGL is unavailable. Test on load and on return. |
+| #desk | Settle the terminal and introduce its real status, history and command controls in order over about 0.8s. | No simulated wait. Check typing and command execution during the entrance. |
+| #process | Open title and explanation, resolve the link and move the working diagram in from the side. | Stack and lift the diagram on phones. Test both scroll directions. |
+| #work | Raise the toolbar, cascade project names, and ease the detail card forward. Change projects with directional motion. | Keep the swipe rail functional. Test filters, focus, next, previous and direct selection. |
+| #ai-era | Stack cards with staggered metadata and smoothly expand actual details on demand. | Check multiple open records, rapid taps and sticky bounds. |
+| #about | Follow each paragraph in reading order and reveal actual GitHub activity only when received. | No dummy numbers. Test success and failed requests. |
+| #journey and #skills | Coordinate rail progress, milestone text and tool icons with a stagger across each row. | Trigger each item separately in the phone column. |
+| #contact | Roll in the address and actions, then stagger the labeled composer fields. | Keep fields usable on focus and test native text editing. |
+| #analytics and #portfolio-footer | Animate actual visit data when available. Bring up the brand, links and settings with the existing signature. | Verify short viewport, theme switching and return to top. |
+
+Use independent timing for travel and opacity. Keep temporary text splits limited to entering items. Let scroll-driven section transitions reverse around the reading area. Test with a production build, inspect the actual GSAP tween targets and timings independently of the decorative drawings, then check mobile scrolling, layout, navigation, keyboard and cleanup. Keep the résumé, policy and error pages task-specific.

@@ -44,8 +44,13 @@ export function createScrollInput(setReleaseSpeed: (speed: number) => void) {
       // between the last move and lift, that delta can be almost zero.
       const age = event.timeStamp - lastMove;
       const freshness = Math.min(1, Math.max(0, (100 - age) / 55));
-      const limit = (window.innerHeight * .8) ** (1 / touchOptions.touchInertiaExponent);
-      setReleaseSpeed(Math.max(-limit, Math.min(limit, speed * freshness)));
+      // Match the first coast frame to the drag velocity. Lenis applies
+      // an exponent to the release speed before damping the remaining travel.
+      // Taper small adjustments and cap a flick at 80% of one screen.
+      const magnitude = Math.abs(speed);
+      const coast = magnitude * Math.min(1, magnitude / 7) * freshness / touchOptions.syncTouchLerp;
+      const travel = Math.min(window.innerHeight * .8, coast);
+      setReleaseSpeed(Math.sign(speed) * travel ** (1 / touchOptions.touchInertiaExponent));
       return true;
     }
     if (!event.cancelable) {

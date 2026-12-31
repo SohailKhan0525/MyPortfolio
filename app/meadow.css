@@ -113,13 +113,7 @@
   transform: translate(-50%, -52%);
 }
 #intro .studio-head::after { display: none; }
-.studio-site #intro .studio-head .head-poster {
-  inset: -5%;
-  width: 110%;
-  height: 110%;
-  transform: none;
-  max-width: none;
-}
+
 #intro .greeting-bio {
   color: inherit;
   max-width: 37em;

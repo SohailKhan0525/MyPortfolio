@@ -2,8 +2,8 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { ArrowUpRight, CaretDown } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { gsap, useGSAP } from "./gsap";
 import { usePortfolioMotion } from "./MotionPreferences";
 import "./sticky-projects.css";
 
@@ -59,23 +59,56 @@ function DisclosureBody({ id, open, children }: { id: string; open: boolean; chi
   const body = useRef<HTMLDivElement>(null);
   const { ready, reduced } = usePortfolioMotion();
   const previous = useRef(open);
-  useGSAP(() => {
+  // Keep the exiting panel visible but inert. Killing a running timeline
+  // retains its rendered values so the next tap reverses from that exact pose.
+  useLayoutEffect(() => {
     const node = body.current;
-    if (!node) return;
+    const inner = node?.querySelector<HTMLElement>(".ai-card-body-inner");
+    const caret = node?.closest(".ai-card")?.querySelector(".ai-caret");
+    if (!node || !inner || !caret) return;
     const changed = open !== previous.current;
     previous.current = open;
-    const caret = node.closest(".ai-card")?.querySelector(".ai-caret");
-    if (caret) gsap.fromTo(caret, { rotation: open ? 0 : 180 }, {
-      rotation: open ? 180 : 0, duration: changed && ready && !reduced ? .42 : 0, ease: "power3.out",
-    });
-    // The expanded state determines the normal document height immediately.
-    // Only the contents enter, so the browser does not reflow on every frame.
-    if (open && changed && ready && !reduced) {
-      gsap.fromTo(node.querySelectorAll(".ai-card-body-inner > *"), { y: 12, opacity: 0 }, {
-        y: 0, opacity: 1, duration: .62, stagger: .045, ease: "expo.out", clearProps: "opacity,transform",
-      });
+    const parts = inner.querySelectorAll(".ai-project-description, .ai-why, .ai-project-diagram, .stack-row span");
+    const settle = () => {
+      node.hidden = !open;
+      gsap.set(node, { clearProps: "overflow,height,opacity" });
+      gsap.set(parts, { clearProps: "transform,opacity" });
+    };
+    if (!changed || !ready || reduced) {
+      gsap.set(caret, { rotation: open ? 180 : 0 });
+      settle();
+      return;
     }
-  }, { scope: body, dependencies: [open, ready, reduced], revertOnUpdate: true });
+    node.hidden = false;
+    // Only an explicit toggle changes document height. Measure the intrinsic
+    // child once, then let the existing page observer refresh scroll positions.
+    const height = inner.offsetHeight;
+    node.style.overflow = "hidden";
+    if (!node.style.height) {
+      gsap.set(node, { height: open ? 0 : height, opacity: open ? 0 : 1 });
+      if (open) gsap.set(parts, { y: 10, opacity: 0 });
+    }
+    const panel = gsap.timeline({ onComplete: settle, defaults: { ease: "power3.out" } });
+    panel.to(caret, { rotation: open ? 180 : 0, duration: .38 }, 0)
+      .to(node, {
+        height: open ? height : 0, autoRound: false, duration: open ? .5 : .36,
+        ease: open ? "power3.out" : "power2.inOut",
+      }, 0)
+      .to(node, { opacity: open ? 1 : 0, duration: .24, ease: "power1.inOut" }, 0)
+      .to(parts, {
+        y: open ? 0 : -8, opacity: open ? 1 : 0, duration: open ? .43 : .19,
+        stagger: open ? .03 : 0,
+      }, 0);
+    return () => { panel.kill(); };
+  }, [open, ready, reduced]);
+
+  useGSAP(() => {
+    if (!open || !ready || reduced || !body.current) return;
+    gsap.fromTo(".ai-diagram-path", { scaleX: 0, transformOrigin: "left center" }, {
+      scaleX: 1, duration: .86, ease: "power3.inOut",
+      scrollTrigger: { trigger: body.current, start: "top 92%", once: true },
+    });
+  }, { scope: body, dependencies: [ready, reduced, open], revertOnUpdate: true });
   return <Accordion.Content forceMount asChild id={id}>
     <div ref={body} className="ai-card-body" hidden={!open} aria-hidden={!open} inert={!open}>
       {children}
@@ -107,13 +140,6 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
     if (!root || !ready || reduced) return;
     const cards = Array.from(root.querySelectorAll<HTMLElement>(".ai-card"));
     cards.forEach((card, index) => {
-      const line = card.querySelector(".ai-diagram-path");
-      if (line && card.dataset.state === "open") {
-        gsap.fromTo(line, { scaleX: 0, transformOrigin: "left center" }, {
-          scaleX: 1, duration: .94, ease: "power3.inOut",
-          scrollTrigger: { trigger: card, start: "top 82%", once: true },
-        });
-      }
       const next = cards[index + 1];
       if (layout.mode === "cards" && next) {
         gsap.to(card.querySelector(".ai-card-shell"), {
@@ -122,8 +148,7 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
         });
       }
     });
-    ScrollTrigger.refresh();
-  }, { scope: stack, dependencies: [ready, reduced, layout.mode, layout.top, items.length, expanded], revertOnUpdate: true });
+  }, { scope: stack, dependencies: [ready, reduced, layout.mode, layout.top, items.length], revertOnUpdate: true });
 
   return <Accordion.Root ref={stack} type="multiple" value={expanded} onValueChange={setExpanded}
     className="ai-era-grid ai-project-stack" data-sticky-mode={layout.mode}

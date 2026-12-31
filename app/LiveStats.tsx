@@ -6,30 +6,31 @@ import { usePortfolioMotion } from "./MotionPreferences";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Stats = {
-  configured: boolean;
-  error?: boolean;
-  days?: { date: string; views: number }[];
-  today?: number;
-  month?: number;
-  unique?: number;
-  uniqueToday?: number;
+  updated: number;
+  days: { date: string; views: number }[];
+  today: number;
+  month: number;
+  unique: number;
+  uniqueToday: number;
 };
 
-const fmt = (n = 0) => n.toLocaleString("en-IN");
+const fmt = (n: number) => n.toLocaleString("en-IN");
 
 export default function LiveStats() {
-  const { ready, reduced } = usePortfolioMotion();
-  const chart = useRef<HTMLDivElement>(null);
-  const chartEntered = useRef(false);
   const [stats, setStats] = useState<Stats | null>(null);
-  const [updated, setUpdated] = useState<Date | null>(null);
   const [, tick] = useState(0);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/analytics", { cache: "no-store" });
-      setStats((await res.json()) as Stats);
-      setUpdated(new Date());
+      if (!res.ok) return;
+      const data = await res.json() as Partial<Stats> & { configured?: boolean };
+      const { today, month, unique, uniqueToday, days } = data;
+      // Keep the previous complete reading through an interrupted refresh.
+      if (!data.configured || !Array.isArray(days) || !days.length ||
+          typeof today !== "number" || typeof month !== "number" ||
+          typeof unique !== "number" || typeof uniqueToday !== "number") return;
+      setStats({ today, month, unique, uniqueToday, days, updated: Date.now() });
     } catch {}
   }, []);
 
@@ -63,13 +64,15 @@ export default function LiveStats() {
     return () => window.clearInterval(id);
   }, [load]);
 
-  const days = stats?.days ?? [];
-  const max = Math.max(1, ...days.map(d => d.views));
-  const secs = updated ? Math.max(0, Math.round((Date.now() - updated.getTime()) / 1000)) : null;
-  const bars = days.length ? days : Array.from({ length: 30 }, (_, i) => ({ date: String(i), views: 0 }));
+  return stats ? <VisitChart stats={stats} /> : null;
+}
 
+function VisitChart({ stats }: { stats: Stats }) {
+  const { ready, reduced } = usePortfolioMotion();
+  const chart = useRef<HTMLDivElement>(null);
+  const chartEntered = useRef(false);
   useGSAP(() => {
-    if (!chart.current || !ready || reduced || !stats?.configured || stats.error || chartEntered.current) return;
+    if (!chart.current || !ready || reduced || chartEntered.current) return;
     gsap.fromTo(chart.current.querySelectorAll(".vs-bars i"),
       { scaleY: 0.05, transformOrigin: "center bottom" },
       {
@@ -79,8 +82,11 @@ export default function LiveStats() {
           onEnter: () => { chartEntered.current = true; },
         },
       });
-  }, { scope: chart, dependencies: [ready, reduced, stats?.configured, stats?.error, days.length], revertOnUpdate: true });
+  }, { scope: chart, dependencies: [ready, reduced, stats.days.length], revertOnUpdate: true });
 
+  const { days } = stats;
+  const max = Math.max(1, ...days.map(d => d.views));
+  const secs = Math.max(0, Math.round((Date.now() - stats.updated) / 1000));
   return (
     <MotionSection id="analytics" className="section-pad vs-section">
       <Reveal className="surface vs-card" sequence>
@@ -88,30 +94,22 @@ export default function LiveStats() {
           <div>
             <h3 aria-label="Site visits"><HeadingWords>Site visits</HeadingWords></h3>
           </div>
-          <span className="vs-updated">{secs === null ? "connecting…" : secs < 5 ? "updated just now" : `updated ${secs}s ago`}</span>
+          <span className="vs-updated">{secs < 5 ? "updated just now" : `updated ${secs}s ago`}</span>
         </div>
 
-        {stats && !stats.configured ? (
-          <p className="vs-note">Visit statistics are not available yet.</p>
-        ) : stats?.error ? (
-          <p className="vs-note">Couldn&rsquo;t reach the analytics store just now. Retrying automatically.</p>
-        ) : (
-          <>
-            <div className="vs-grid">
-              <div className="vs-stat"><span>Today</span><strong>{stats ? <AnimatedMetric value={stats.today ?? 0} /> : "–"}</strong><small>page views</small></div>
-              <div className="vs-stat"><span>This month</span><strong>{stats ? <AnimatedMetric value={stats.month ?? 0} /> : "–"}</strong><small>page views</small></div>
-              <div className="vs-stat"><span>Unique visitors</span><strong>{stats ? <AnimatedMetric value={stats.unique ?? 0} /> : "–"}</strong><small>this month{stats ? ` · ${fmt(stats.uniqueToday)} today` : ""}</small></div>
-            </div>
-            <div ref={chart} className="vs-chart" role="img" aria-label="Page views per day for the last 30 days">
-              <div className="vs-bars">
-                {bars.map((d, i) => (
-                  <i key={d.date} className={i === bars.length - 1 ? "is-today" : ""} title={`${d.date}: ${d.views} views`} style={{ height: `${Math.max(3, (d.views / max) * 100)}%` }} />
-                ))}
-              </div>
-              <div className="vs-axis"><span>30 days ago</span><span>daily page views</span><span>today</span></div>
-            </div>
-          </>
-        )}
+        <div className="vs-grid">
+          <div className="vs-stat"><span>Today</span><strong><AnimatedMetric value={stats.today} /></strong><small>page views</small></div>
+          <div className="vs-stat"><span>This month</span><strong><AnimatedMetric value={stats.month} /></strong><small>page views</small></div>
+          <div className="vs-stat"><span>Unique visitors</span><strong><AnimatedMetric value={stats.unique} /></strong><small>this month · {fmt(stats.uniqueToday)} today</small></div>
+        </div>
+        <div ref={chart} className="vs-chart" role="img" aria-label="Page views per day for the last 30 days">
+          <div className="vs-bars">
+            {days.map((d, i) => (
+              <i key={d.date} className={i === days.length - 1 ? "is-today" : ""} title={`${d.date}: ${d.views} views`} style={{ height: `${Math.max(3, (d.views / max) * 100)}%` }} />
+            ))}
+          </div>
+          <div className="vs-axis"><span>30 days ago</span><span>daily page views</span><span>today</span></div>
+        </div>
       </Reveal>
     </MotionSection>
   );

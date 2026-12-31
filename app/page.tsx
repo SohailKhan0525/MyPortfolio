@@ -72,8 +72,6 @@ function requestClickSound() {
 function Contributions() {
   const [days, setDays] = useState<Contribution[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch("https://github-contributions-api.jogruber.de/v4/SohailKhan0525?y=last", { cache: "no-store" })
@@ -81,11 +79,11 @@ function Contributions() {
       .then(data => {
         if (!alive) return;
         const items = Array.isArray(data.contributions) ? data.contributions as Contribution[] : [];
+        if (!items.length) return;
         setDays(items);
         setTotal(Number(data.total?.lastYear ?? items.reduce((s, d) => s + d.count, 0)));
       })
-      .catch(() => { if (alive) setFailed(true); })
-      .finally(() => alive && setLoading(false));
+      .catch(() => { /* The public profile link remains available offline. */ });
     return () => { alive = false; };
   }, []);
   const active = days.filter(d => d.count > 0).length;
@@ -101,18 +99,17 @@ function Contributions() {
     <Reveal className="surface activity-card" sequence variant="panel">
       <div className="activity-head">
         <div>
-
-          <h3>{loading ? "Loading activity…" : failed ? "GitHub activity unavailable" : `${total} contributions`}</h3>
+          <h3>GitHub activity</h3>
           <p>Public contribution activity from the last 12 months.</p>
         </div>
         <MotionLink className="button button-secondary" data-sound href="https://github.com/SohailKhan0525" target="_blank" rel="noreferrer"><GithubLogo size={17} /> GitHub <ArrowUpRight size={15} /></MotionLink>
       </div>
-      <div className="activity-stats">
-        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={total} />}</strong><span>Contributions</span></div>
-        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={active} />}</strong><span>Active days</span></div>
-        <div><strong>{loading || failed ? "–" : <AnimatedMetric value={streak} />}</strong><span>Current streak</span></div>
+      {days.length > 0 && <><div className="activity-stats">
+        <div><strong><AnimatedMetric value={total} /></strong><span>Contributions</span></div>
+        <div><strong><AnimatedMetric value={active} /></strong><span>Active days</span></div>
+        <div><strong><AnimatedMetric value={streak} /></strong><span>Current streak</span></div>
       </div>
-      {!failed && <><div className="contribution-grid" aria-label="GitHub contribution activity">
+      <div className="contribution-grid" aria-label="GitHub contribution activity">
         {days.slice(-182).map(day => <span key={day.date} className={`level-${day.level}`} title={`${day.count} contributions · ${day.date}`} />)}
       </div>
       <div className="activity-legend"><span>Less</span>{[0, 1, 2, 3, 4].map(level => <i key={level} className={`level-${level}`} />)}<span>More</span></div></>}
@@ -126,57 +123,19 @@ function Terminal() {
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>(["$ whoami", "Mohd Zaheer Uddin", "CSIT undergraduate", "I build apps with Python, machine learning and AI."]);
   const [index, setIndex] = useState(-1);
-  const [ready, setReady] = useState(false);
-  const [bootLines, setBootLines] = useState(0);
   const historyRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     if (reduced || !terminalRef.current) return;
-    const lines = terminalRef.current.querySelectorAll('.terminal-line, .terminal-boot > div');
+    if (history.length <= 4 && history[0] === '$ whoami') return;
+    const lines = terminalRef.current.querySelectorAll('.terminal-line');
     if (lines.length) gsap.fromTo(Array.from(lines).slice(-4), { y: 6, opacity: .55 }, { y: 0, opacity: 1, stagger: .035, duration: .3, clearProps: 'transform,opacity' });
-  }, { scope: terminalRef, dependencies: [history, bootLines, reduced], revertOnUpdate: true });
-
-  useEffect(() => {
-    const timers = [
-      window.setTimeout(() => setBootLines(1), 180),
-      window.setTimeout(() => setBootLines(2), 360),
-      window.setTimeout(() => setReady(true), 520),
-    ];
-    return () => timers.forEach(window.clearTimeout);
-  }, []);
+  }, { scope: terminalRef, dependencies: [history, reduced], revertOnUpdate: true });
 
   useEffect(() => {
     const node = historyRef.current;
     if (node) node.scrollTop = node.scrollHeight;
   }, [history]);
-
-  // The changing hint is decorative. It never writes into the visitor’s command.
-  useGSAP(() => {
-    const root = terminalRef.current;
-    const field = root?.querySelector<HTMLInputElement>(".terminal-input");
-    if (!root || !field || !ready || input) return;
-    const examples = ["projects", "skills", "about", "help", "ai"];
-    const timeline = gsap.timeline({
-      repeat: -1,
-      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" },
-    });
-    for (const word of examples) {
-      const letters = { count: 0 };
-      timeline.to(letters, { count: word.length, duration: .65, ease: "none", onUpdate: () => {
-        if (document.activeElement !== field) field.placeholder = "Try “" + word.slice(0, Math.round(letters.count)) + "”";
-      } }).to({}, { duration: 3 });
-    }
-    const focus = () => { timeline.pause(); field.placeholder = "Type a command…"; };
-    const blur = () => { if (timeline.scrollTrigger?.isActive) timeline.resume(); };
-    if (document.activeElement === field) focus();
-    field.addEventListener("focus", focus);
-    field.addEventListener("blur", blur);
-    return () => {
-      field.removeEventListener("focus", focus);
-      field.removeEventListener("blur", blur);
-      field.placeholder = "Type a command…";
-    };
-  }, { scope: terminalRef, dependencies: [ready, Boolean(input)], revertOnUpdate: true });
 
   const output = (cmd: string) => cmd === "help"
     ? ["help      show commands", "about     current focus", "projects  selected work", "ai        AI projects and their current status", "skills    current toolkit", "contact   jump to contact", "clear     clear terminal"]
@@ -194,7 +153,7 @@ function Terminal() {
 
   const runCommand = (value: string) => {
     const cmd = value.trim().toLowerCase();
-    if (!cmd || !ready) return;
+    if (!cmd) return;
     requestClickSound();
     if (cmd === "clear") {
       setHistory([]);
@@ -243,12 +202,12 @@ function Terminal() {
 
   return (
     <div ref={terminalRef} className="hero-terminal-real" dir="ltr">
-      <div className="terminal-top"><div className="terminal-top-left"><span aria-hidden="true" className="window-dots"><i/><i/><i/></span><span className="terminal-tab">zaheer@portfolio</span></div><span className="terminal-status"><i /> {ready ? "ready" : "booting"}</span></div>
+      <div className="terminal-top"><div className="terminal-top-left"><span aria-hidden="true" className="window-dots"><i/><i/><i/></span><span className="terminal-tab">zaheer@portfolio</span></div><span className="terminal-status"><i /> ready</span></div>
       <div className="terminal-screen">
-        <div className="terminal-boot" aria-live="polite">{bootLines >= 1 && <div><b>portfolio@zaheer</b>:~$ ./start.sh</div>}{bootLines >= 2 && <div><span>{ready ? "profile loaded. terminal ready." : "loading profile…"}</span></div>}</div>
+        <div className="terminal-boot"><div><b>portfolio@zaheer</b>:~$ ./start.sh</div><div>profile loaded. terminal ready.</div></div>
         <div ref={historyRef} className="terminal-history" aria-live="polite" aria-label="Terminal output">{history.slice(-14).map((line, i) => <div key={`${line}-${i}`} className={`terminal-line ${line.startsWith("$ ") ? "terminal-command" : "terminal-output-line"}`}>{line}</div>)}</div>
-        <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} disabled={!ready} placeholder={ready ? "Type a command…" : "booting…"} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!ready || !input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
-        <div className="terminal-help"><span><kbd>↑↓</kbd> history / <kbd>Tab</kbd> complete / <kbd>Enter</kbd> run</span><div className="terminal-quick" role="group" aria-label="Quick terminal commands">{["help", "projects", "ai", "skills", "about"].map(cmd => <MotionButton key={cmd} type="button" className="terminal-chip" disabled={!ready} aria-label={`Run ${cmd} command`} onClick={() => runCommand(cmd)}>{cmd}</MotionButton>)}</div></div>
+        <form className="terminal-form" dir="ltr" onSubmit={submit}><span className="terminal-prompt" aria-hidden="true">$</span><input className="terminal-input" type="text" dir="ltr" value={input} onChange={e => setInput(e.target.value)} onKeyDown={key} aria-label="Terminal command" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} /><MotionButton type="submit" className="terminal-submit" aria-label="Run command" disabled={!input.trim()}><ArrowUpRight size={18} aria-hidden="true" /></MotionButton></form>
+        <div className="terminal-help"><span><kbd>↑↓</kbd> history / <kbd>Tab</kbd> complete / <kbd>Enter</kbd> run</span><div className="terminal-quick" role="group" aria-label="Quick terminal commands">{["help", "projects", "ai", "skills", "about"].map(cmd => <MotionButton key={cmd} type="button" className="terminal-chip" aria-label={`Run ${cmd} command`} onClick={() => runCommand(cmd)}>{cmd}</MotionButton>)}</div></div>
       </div>
       
     </div>
@@ -281,7 +240,7 @@ export default function Home() {
             <span className="greeting-words"><HeadingWords>Zaheer.</HeadingWords></span>
           </h1>
           <Reveal>
-            <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models.</strong><br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
+            <p className="greeting-bio"><span>I’m a CSIT student building</span> <strong><Code weight="bold"/> <span>Python apps</span></strong> <span>and</span> <strong><Brain weight="duotone"/> <span>ML models.</span></strong><br className="desktop-break" /> <span>I use</span> <strong><Sparkle weight="fill"/> <span>AI</span></strong> <span>from the first sketch to the last bug fix.</span></p>
           </Reveal>
           <Reveal className="greeting-actions" sequence>
             <MotionLink className="action action-ink" data-sound href="#work">See my work <ArrowDown weight="bold" /></MotionLink>

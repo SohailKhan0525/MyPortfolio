@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useRef, type ReactNode, type ComponentPropsWithoutRef, type RefObject } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { gsap, useGSAP } from "./gsap";
+import { playContent } from "./content-motion";
 import { usePortfolioMotion } from "./MotionPreferences";
 export const easeOut = "power3.out";
 
@@ -28,103 +29,36 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
   useGSAP(() => {
     const section = scope.current;
     if (!section) return;
-    const hero = section.id === "intro";
-    const phone = window.matchMedia("(max-width: 48rem)").matches;
-    const listeners = new AbortController();
-
-    // Keep the entrance mask and the scroll drift on separate elements.
-    // The robot, text layout and button hit areas stay anchored.
-    if (hero) {
-      gsap.to("h1 > .greeting-words", {
-        x: index => (index ? 1 : -1) * Math.min(window.innerWidth * .018, 30),
-        y: () => -Math.min(window.innerWidth * .016, 20),
-        ease: "none",
+    // Entrances own the letters and controls. The outer wrappers carry the
+    // reversible transition as a chapter crosses the sticky header.
+    const compact = matchMedia("(max-width: 48rem)").matches;
+    const distance = compact ? 12 : 24;
+    const title = section.querySelector<HTMLElement>("h1, h2");
+    if (title) {
+      const hero = section.id === "intro";
+      const words = title.querySelectorAll(hero ? ".greeting-words" : "[data-word]");
+      gsap.to(words, {
+        x: (i: number) => hero ? (i ? distance : -distance) : 0,
+        y: hero ? -distance : 0, yPercent: hero ? 0 : -48,
+        opacity: hero ? .64 : .25, stagger: .07, ease: "power1.in",
         scrollTrigger: {
-          trigger: section.querySelector("h1"), start: 0, end: "bottom 62px",
-          scrub: .22, invalidateOnRefresh: true,
+          trigger: title, start: hero ? 0 : "bottom 170px", end: "bottom 55px",
+          scrub: .16, invalidateOnRefresh: true,
         },
       });
     }
-
-    function enter(node: HTMLElement, timeline: gsap.core.Timeline) {
-      node.dataset.motionState = "ready";
-      timeline.eventCallback("onStart", () => { node.dataset.motionState = "entering"; });
-      timeline.eventCallback("onComplete", () => { node.dataset.motionState = "settled"; });
-      const settle = () => { timeline.progress(1).pause(); };
-      node.addEventListener("focusin", settle, { signal: listeners.signal });
-      if (node.contains(document.activeElement)) settle();
-      else if (hero) timeline.play();
-      else ScrollTrigger.create({
-        trigger: node, start: phone ? "top 91%" : "top 93%", end: "bottom top", once: true,
-        onEnter: () => timeline.play(), onLeave: settle,
-      });
+    // Transition from the open page into the two landscape windows. The
+    // measured outer boxes stay put, including during anchor navigation.
+    for (const frame of section.querySelectorAll<HTMLElement>(".shell-window, .note-window")) {
+      const scene = frame.closest(".vista");
+      if (!scene) continue;
+      gsap.timeline({
+        scrollTrigger: { trigger: scene, start: "top bottom", end: "bottom top", scrub: .21 },
+        defaults: { ease: "sine.inOut" },
+      }).fromTo(frame, { y: distance, scale: .97 }, { y: 0, scale: 1, duration: .3 }, 0)
+        .to(frame, { y: -distance, scale: .97, duration: .29 }, .71);
     }
-
-    for (const heading of section.querySelectorAll<HTMLElement>("h1,h2,h3")) {
-      const words = heading.querySelectorAll("[data-word]");
-      if (!words.length || heading.getBoundingClientRect().bottom < 0) continue;
-      const timeline = gsap.timeline({ paused: true });
-      timeline.fromTo(words, {
-        yPercent: 116, opacity: .25, rotation: hero ? 5 : 3,
-        transformOrigin: "0% 100%",
-      }, {
-        yPercent: 0, rotation: 0, opacity: 1, duration: hero ? .98 : phone ? .76 : .86,
-        stagger: hero ? .065 : phone ? .036 : .048, ease: "power3.out", clearProps: "transform,transformOrigin,opacity",
-      }, hero ? .06 : 0);
-      const face = heading.querySelector(".face-entrance");
-      if (face) timeline.fromTo(face, { scale: .76, rotation: -10, y: 14, opacity: .3 }, {
-        scale: 1, rotation: 0, y: 0, opacity: 1, duration: .94, ease: "back.out(1.35)", clearProps: "transform,opacity",
-      }, .1);
-      enter(heading, timeline);
-    }
-
-    // The outer wrapper is the trigger. Animated children never move its measurement.
-    const groups = section.querySelectorAll<HTMLElement>("[data-reveal], .learning-stop, .ai-card, .data-instrument");
-    groups.forEach((node, index) => {
-      if (node.getBoundingClientRect().bottom < 0) return;
-      const panel = node.dataset.revealVariant === "panel" || node.matches(".data-instrument");
-      const slide = node.dataset.revealVariant === "slide";
-      const sequence = node.hasAttribute("data-reveal-sequence");
-      const targets = sequence ? Array.from(node.children).filter(child => !child.matches("h1,h2,h3, .pixel-art")) :
-        [node.querySelector(":scope > .motion-reveal-content, :scope > .learning-copy, :scope > .ai-card-arrival") ?? node];
-      if (targets.length === 0) return;
-      const delay = hero ? [0, .18, .28][index] ?? 0 : phone ? 0 : Number(node.dataset.revealDelay || 0);
-      const scale = panel && !sequence;
-      const rise = phone ? (panel ? 22 : 16) : (panel ? 32 : 22);
-      const reveal = (trigger: HTMLElement, items: Element[]) => {
-        const timeline = gsap.timeline({ paused: true });
-        timeline.fromTo(items, {
-          y: rise, opacity: .18, ...(slide && { x: -10 }), ...(scale && { scale: phone ? .985 : .97 }),
-        }, {
-          y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
-          duration: panel ? .88 : phone ? .7 : .78,
-          ease: "power3.out", stagger: phone ? .046 : .064,
-          clearProps: "transform,opacity",
-        }, delay);
-
-        // Small details share the trigger, the playhead and its focus/skip behavior.
-        const accents = trigger.querySelectorAll(".greeting-bio svg, .window-dots i, .tool-shelf article > svg");
-        if (accents.length) {
-          timeline.fromTo(accents, {
-            scale: .44, rotation: (i: number) => (i + index) % 2 ? -18 : 18, transformOrigin: "50% 50%",
-          }, {
-            scale: 1, rotation: 0, duration: .68, stagger: .075, ease: "back.out(1.9)",
-            clearProps: "transform,transformOrigin",
-          }, delay + .1);
-        }
-        enter(trigger, timeline);
-      };
-      // In a single column, lower paragraphs can be a whole screen away.
-      if (phone && sequence && node.matches(".about-copy, .send-note, .process-story")) {
-        for (const item of targets) {
-          if (item instanceof HTMLElement) reveal(item, [item]);
-          else reveal(node, [item]);
-        }
-      } else {
-        reveal(node, targets);
-      }
-    });
-    return () => listeners.abort();
+    return playContent(section);
   }, { scope });
   return <section {...props} ref={scope}>{children}</section>;
 }
@@ -144,8 +78,12 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
     const label = node.querySelector(".ink-label");
     const icon = node.querySelector("svg");
     if (!label || !fill) {
-      if (!icon) return;
-      const nudge = gsap.to(icon, { x: 3, duration: .28, ease: "power3.out", paused: true });
+      const mark = icon ?? node.querySelector(".chip-text");
+      if (!mark) return;
+      const nudge = gsap.to(mark, {
+        x: icon ? 3 : 0, y: -2, scale: icon ? 1.08 : 1.05,
+        duration: .32, ease: "power3.out", paused: true,
+      });
       const enter = () => nudge.play();
       const leave = () => nudge.reverse();
       const events = new AbortController();
@@ -163,7 +101,17 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
       .set(label, { color: "#fff" }, .065)
       .to(fill, { yPercent: -102, duration: .42, ease: "power2.inOut" }, .48)
       .set(label, { clearProps: "color" }, .68);
-    const press = gsap.to(label, { scale: .94, duration: .16, ease: "power2.out", paused: true });
+    // Bounce the arrow within its own label. Copy feedback can replace its SVG.
+    if (icon && !node.querySelector(".copy-label")) {
+      const down = node.getAttribute("href") === "#work";
+      sweep.to(icon, {
+        x: down ? 0 : 2, y: down ? 3 : -2, rotation: down ? 0 : 6,
+        duration: .38, ease: "back.out(1.7)",
+      }, .04).to(icon, {
+        x: 0, y: 0, rotation: 0, duration: .34, ease: "power2.out",
+      }, .49);
+    }
+    const press = gsap.to(label, { scale: .935, duration: .14, ease: "power2.out", paused: true });
     let hovering = false;
     let focused = false;
     let hold: gsap.core.Tween | undefined;
@@ -209,6 +157,7 @@ function useControl<T extends HTMLElement>(ref: RefObject<T | null>) {
 }
 
 function ControlFace({ children, className }: { children: ReactNode; className?: string }) {
+  if (className === "terminal-chip") return <span className="chip-text">{children}</span>;
   if (!className?.split(" ").some(name => ["action", "studio-header-contact", "button", "project-explorer-link"].includes(name))) {
     return children;
   }

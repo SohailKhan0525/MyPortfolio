@@ -87,7 +87,7 @@ html[data-theme="dark"] .studio-site #contact { box-shadow:var(--panel-shadow); 
 .katana-spark { position:absolute;top:50%;left:65%;width:4px;height:38px;border-radius:100%;background:#e1b52b;z-index:4;transform:rotate(35deg); }
 .katana-spark-1 { left:70%;top:43%;height:24px;transform:rotate(-40deg);background:#3269ce; }
 .katana-spark-2 { left:56%;top:54%;height:30px;transform:rotate(75deg);background:#fff; }
-html[data-theme="dark"] .studio-head .head-poster-actor { filter:drop-shadow(0 0 1px #3269ce) drop-shadow(0 12px 20px #0008); }
+
 @media(max-width:640px){.footer-theme-control{flex-wrap:wrap;gap:14px}.footer-theme-actions{margin-left:auto}.studio-site .about-copy .about-detail{font-size:15px;line-height:1.75}.katana-sword-wrap{width:115vw}}
 
 /* Native snapshots preserve the real page while the diagonal cut opens. */

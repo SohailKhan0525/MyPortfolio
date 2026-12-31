@@ -12,7 +12,7 @@ export default function ContactComposer({ email }: { email: string }) {
   const [errors,setErrors]=useState<Partial<Record<FieldName,string>>>({});
   function check(field:HTMLInputElement|HTMLTextAreaElement) {
     if(!field.value.trim()) return "Please complete this field.";
-    if(field.validity.typeMismatch) return "Enter a valid email address, like name@example.com.";
+    if(field.validity.typeMismatch) return "Enter a valid email address.";
     if(field.name==='message' && field.value.trim().length<10) return "Please write at least 10 characters.";
     return "";
   }
@@ -42,7 +42,7 @@ export default function ContactComposer({ email }: { email: string }) {
     <div className="composer-fields">
       <label>Your name<input name="name" autoComplete="name" required maxLength={100} {...stateProps('name')}/>{helper('name')}</label>
       <label>Email address<input name="email" autoComplete="email" type="email" required maxLength={200} {...stateProps('email')}/>{helper('email','Used only in your email draft.')}</label>
-      <label className="composer-wide">Subject<input name="subject" required maxLength={150} placeholder="An internship, a collaboration, an idea…" {...stateProps('subject')}/>{helper('subject')}</label>
+      <label className="composer-wide">Subject<input name="subject" required maxLength={150} {...stateProps('subject')}/>{helper('subject')}</label>
       <label className="composer-wide"><span>Message <small aria-hidden="true">{message.length} / 1000</small></span><textarea aria-label="Message" name="message" required minLength={10} maxLength={1000} rows={4} value={message} onChange={e=>setMessage(e.target.value)} {...stateProps('message')}/>{helper('message','10–1000 characters.')}</label>
     </div>
     <div className="composer-foot"><span>Nothing is sent until you send the email.</span><MotionButton type="submit" className="button button-primary">Open email draft <ArrowUpRight size={17}/></MotionButton></div>

@@ -1,35 +1,38 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import { gsap } from "./gsap";
+import { useEffect, useRef } from "react";
+import { gsap, ScrollTrigger } from "./gsap";
+import "./robot-head.css";
 
-/** Original procedural head. Only the head is geometry; the studio is light. */
+/** Original procedural head. The greeting stands alone until a live frame exists. */
 export default function RobotHead() {
   const host = useRef<HTMLSpanElement>(null);
-  const uid = useId().replaceAll(":", "");
   useEffect(() => {
     const node = host.current;
-    if (!node) return;
+    const heading = node?.closest("h1");
+    if (!node || !heading) return;
     let disposed = false;
     let release = () => {};
-    const posterMotion: gsap.core.Animation[] = [];
-    const fallback = gsap.context(() => {
-      posterMotion.push(gsap.to(".head-poster-actor", { y: -8, rotation: 2, transformOrigin: "50% 50%", duration: 2.8, ease: "sine.inOut", repeat: -1, yoyo: true }));
-      posterMotion.push(gsap.timeline({ repeat: -1, repeatDelay: 4 }).to(".head-poster-eye", { scaleY: .08, transformOrigin: "50% 50%", duration: .09, delay: 3 }).to(".head-poster-eye", { scaleY: 1, duration: .12 }));
-    }, node);
-    let posterVisible = true;
-    const pausePoster = () => posterMotion.forEach(t => t.paused(!posterVisible || document.hidden));
-    const posterObserver = new IntersectionObserver(([entry]) => { posterVisible = entry.isIntersecting; pausePoster(); });
-    posterObserver.observe(node);
-    document.addEventListener("visibilitychange", pausePoster);
-    Promise.all([import("three"), import("three/addons/geometries/RoundedBoxGeometry.js"), import("three/addons/environments/RoomEnvironment.js")]).then(([T, { RoundedBoxGeometry }, { RoomEnvironment }]) => {
+    const prepare = async () => {
+      // Let Strict Mode discard its probe before allocating a GPU context.
+      await Promise.resolve();
       if (disposed) return;
-      let renderer: import("three").WebGLRenderer;
       const canvas = document.createElement("canvas");
-      const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
-      if (!context) { node.dataset.renderer = "illustration"; return; }
-      try { renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true, powerPreference: "low-power" }); }
-      catch { node.dataset.renderer = "illustration"; return; }
+      const options = { alpha: true, antialias: true, powerPreference: "low-power" } as const;
+      const context = canvas.getContext("webgl2", { ...options });
+      if (!context) {
+        node.dataset.renderer = "unavailable";
+        return;
+      }
+      // No Three.js download for browsers with WebGL disabled.
+      const [T, { RoundedBoxGeometry }, { RoomEnvironment }] = await Promise.all([
+        import("three"),
+        import("three/addons/geometries/RoundedBoxGeometry.js"),
+        import("three/addons/environments/RoomEnvironment.js"),
+      ]);
+      if (disposed) return;
+      const renderer = new T.WebGLRenderer({ canvas, context, ...options });
+      release = () => renderer.dispose();
       const scene = new T.Scene();
       scene.fog = new T.Fog(0xffffff, 7, 17);
       const camera = new T.PerspectiveCamera(35, 1, .1, 50);
@@ -39,7 +42,6 @@ export default function RobotHead() {
       renderer.toneMappingExposure = 1;
       renderer.outputColorSpace = T.SRGBColorSpace;
       renderer.setClearColor(0xffffff, 0);
-      node.appendChild(renderer.domElement);
       const pmrem = new T.PMREMGenerator(renderer), room = new RoomEnvironment();
       // The head occupies less than 200 CSS pixels. Retain the same lights and
       // reflection blur, with a quarter of the environment texels to prefilter.
@@ -132,66 +134,126 @@ export default function RobotHead() {
       updateTheme();
       const themeObserver = new MutationObserver(updateTheme);
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      let frame=0,visible=false,contextLost=false,px=0,py=0,previous=0;
-      const start=performance.now();
-      const draw=(now:number)=>{frame=0;if(disposed||!visible||contextLost||document.hidden)return;const t=(now-start)/1000;const dt=Math.min((now-previous)/1000,.05);previous=now;const f=1-Math.exp(-dt*6);
-        head.position.y=Math.sin(t*1.0)*.045;head.rotation.y+=(-.12+px*.16-head.rotation.y)*f;head.rotation.x+=(-py*.08-head.rotation.x)*f;head.rotation.z=.10+Math.sin(t*.7)*.038;
-        const blink=t%4.8;const squash=blink>4.55?Math.max(.055,Math.abs(blink-4.675)/.125):1;eyeL.scale.y=eyeR.scale.y=squash;
-        antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;
-        renderer.render(scene,camera);
-        if (node.dataset.renderer !== "webgl") {
-          // Keep the animated SVG until the first frame is ready to display.
+
+      // Share the clock with ScrollTrigger and Lenis. Rendering stops when the
+      // greeting leaves the screen, including the head's own GSAP playheads.
+      const idle = gsap.timeline({ paused: true });
+      idle.fromTo(head.position, { y: -.045 }, {
+        y: .045, duration: 3.1, repeat: -1, yoyo: true, ease: "sine.inOut",
+      }, 0).fromTo(head.rotation, { z: .062 }, {
+        z: .138, duration: 4.4, repeat: -1, yoyo: true, ease: "sine.inOut",
+      }, 0).fromTo(antenna.rotation, { z: -.24 }, {
+        z: -.16, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut",
+      }, 0);
+      const blink = gsap.timeline({ paused: true, repeat: -1 })
+        .to([eyeL.scale, eyeR.scale], { y: .055, ease: "power2.in", duration: .1 }, 4.55)
+        .to([eyeL.scale, eyeR.scale], { y: 1, ease: "power2.out", duration: .15 });
+      let entry: gsap.core.Timeline | undefined;
+      let visible = false, ready = false, active = false, sized = false;
+      let previous = 0, px = 0, py = 0;
+      const coarse = window.matchMedia("(pointer: coarse)");
+      const draw = (time: number) => {
+        const elapsed = time - previous;
+        // Give touch gestures priority over a small decorative WebGL surface.
+        if (coarse.matches && ScrollTrigger.isScrolling() && elapsed < .031) return;
+        previous = time;
+        const follow = 1 - Math.exp(-Math.min(elapsed, .05) * 6);
+        head.rotation.y += (-.12 + px * .16 - head.rotation.y) * follow;
+        head.rotation.x += (-py * .08 - head.rotation.x) * follow;
+        renderer.render(scene, camera);
+        if (node.dataset.renderer !== "webgl" && !context.isContextLost()) {
           node.dataset.renderer = "webgl";
-          posterObserver.disconnect();
-          document.removeEventListener("visibilitychange", pausePoster);
-          fallback.revert();
+          if (!canvas.isConnected) node.appendChild(canvas);
+          entry = gsap.timeline()
+            .fromTo(heading, { "--robot-inset": 1 }, {
+              "--robot-inset": 0, duration: .55, ease: "power3.out",
+            }, 0)
+            .fromTo(canvas, { opacity: 0, scale: .45, rotation: -12 }, {
+              opacity: 1, scale: 1, rotation: 0, duration: .66,
+              ease: "back.out(1.35)", clearProps: "transform,opacity",
+            }, .07);
         }
-        frame=requestAnimationFrame(draw);
       };
-      const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
-      const resize=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
-      const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)restart();else{cancelAnimationFrame(frame);frame=0;}});intersection.observe(node);
-      const move=(e:PointerEvent)=>{if(!visible||e.pointerType==='touch')return;const b=node.getBoundingClientRect();px=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)));py=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)));};
-      const reset=()=>{px=0;py=0;};
-      const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else restart();};
-      const lost=(e:Event)=>{e.preventDefault();contextLost=true;node.dataset.renderer='illustration';cancelAnimationFrame(frame);frame=0;};
-      const restored=()=>{contextLost=false;restart();};
-      window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restored);
-      release=()=>{themeObserver.disconnect();cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
-    }).catch(()=>{if(!disposed)node.dataset.renderer='illustration';});
-    return()=>{disposed=true;release();posterObserver.disconnect();document.removeEventListener("visibilitychange",pausePoster);fallback.revert();};
-  },[]);
-  return <span className="studio-head" ref={host} role="img" aria-label="A cute floating robot head with a glossy white shell, blue ear caps, smiling eyes and a little yellow antenna. It gently floats, blinks, and follows your pointer.">
-    <svg className="head-poster" viewBox="0 0 600 500" aria-hidden="true">
-      <defs>
-        <linearGradient id={`${uid}shell`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor="white"/><stop offset=".55" stopColor="#fff"/><stop offset="1" stopColor="#b8c0cb"/></linearGradient>
-        <linearGradient id={`${uid}glass`} x2=".7" y2="1"><stop stopColor="#3d4650"/><stop offset=".38" stopColor="#10151b"/><stop offset="1" stopColor="#000"/></linearGradient>
-        <linearGradient id={`${uid}blue`} x2="1" y2=".8"><stop stopColor="#6391ea"/><stop offset=".5" stopColor="#3269ce"/><stop offset="1" stopColor="#244886"/></linearGradient>
-        <radialGradient id={`${uid}shade`}><stop stopColor="#000" stopOpacity=".18"/><stop offset="1" stopColor="#000" stopOpacity="0"/></radialGradient>
-        <filter id={`${uid}shadow`} x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="13" stdDeviation="12" floodOpacity=".12"/></filter>
-      </defs>
-      <ellipse cx="310" cy="430" rx="155" ry="23" fill={`url(#${uid}shade)`}/>
-      <g className="head-poster-actor" filter={`url(#${uid}shadow)`}>
-        <g transform="rotate(-8 300 240)">
-          <rect x="292" y="60" width="11" height="55" rx="5" fill="#87919d"/><circle cx="298" cy="59" r="18" fill="#e1b52b"/><circle cx="293" cy="53" r="5" fill="#fff" opacity=".8"/>
-          <ellipse cx="133" cy="240" rx="33" ry="57" fill={`url(#${uid}blue)`}/><ellipse cx="125" cy="237" rx="15" ry="34" fill="#fff"/>
-          <ellipse cx="472" cy="240" rx="33" ry="57" fill={`url(#${uid}blue)`}/><ellipse cx="483" cy="238" rx="15" ry="34" fill="#fff"/>
-          <rect x="139" y="104" width="329" height="270" rx="87" fill="#afb8c5"/>
-          <rect x="132" y="96" width="329" height="268" rx="86" fill={`url(#${uid}shell)`} stroke="#fff" strokeWidth="3"/>
-          <rect x="153" y="124" width="287" height="213" rx="65" fill="#8d98a7"/>
-          <rect x="157" y="127" width="278" height="204" rx="61" fill={`url(#${uid}glass)`} stroke="#fff" strokeOpacity=".5" strokeWidth="3"/>
-          <path d="M183 168Q199 142 235 143H365Q391 143 408 162" fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="6" strokeLinecap="round"/>
-          <circle cx="297" cy="155" r="7" fill="#080b10" stroke="#87919d" strokeWidth="2"/><circle cx="298" cy="154" r="3" fill="#3269ce"/>
-          <path d="M168 302Q177 322 200 327M424 178Q430 194 430 220" stroke="#3269ce" strokeOpacity=".45" strokeWidth="2" fill="none"/>
-          <rect className="head-poster-eye" x="220" y="196" width="35" height="55" rx="17" fill="#fff"/>
-          <rect className="head-poster-eye" x="340" y="196" width="35" height="55" rx="17" fill="#fff"/>
-          <path d="M277 270Q298 293 320 270" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round"/>
-          <ellipse cx="202" cy="264" rx="12" ry="4" fill="#e1b52b"/><ellipse cx="393" cy="264" rx="12" ry="4" fill="#39a866"/>
-          <rect x="260" y="104" width="40" height="5" rx="2" fill="#3269ce"/><rect x="308" y="104" width="13" height="5" rx="2" fill="#39a866"/>
-          <circle cx="192" cy="334" r="4" fill="#536478"/><path d="m190 334h4" stroke="#fff"/><circle cx="405" cy="334" r="4" fill="#536478"/><path d="m403 334h4" stroke="#fff"/>
-          <path d="M275 346h8m8 0h8m8 0h8" stroke="#8995a5" strokeWidth="3" strokeLinecap="round"/>
-        </g>
-      </g>
-    </svg>
-  </span>;
+      const sync = () => {
+        const run = !disposed && visible && ready && sized && !document.hidden && !context.isContextLost();
+        if (run === active) return;
+        active = run;
+        idle.paused(!run);
+        blink.paused(!run);
+        entry?.paused(!run);
+        if (run) gsap.ticker.add(draw);
+        else gsap.ticker.remove(draw);
+      };
+      const resize = new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        sized = width > 0 && height > 0;
+        if (sized) {
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.position.z = Math.max(4.65, 4.8 / camera.aspect);
+          camera.updateProjectionMatrix();
+        }
+        sync();
+      });
+      resize.observe(node);
+      const intersection = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      intersection.observe(node);
+      const move = (event: PointerEvent) => {
+        if (!active || event.pointerType === "touch") return;
+        const bounds = node.getBoundingClientRect();
+        px = gsap.utils.clamp(-1, 1, 2 * (event.clientX - bounds.left) / bounds.width - 1);
+        py = gsap.utils.clamp(-1, 1, 2 * (event.clientY - bounds.top) / bounds.height - 1);
+      };
+      const reset = () => { px = 0; py = 0; };
+      const compact = () => {
+        entry?.kill();
+        entry = undefined;
+        heading.style.removeProperty("--robot-inset");
+        node.dataset.renderer = "unavailable";
+        canvas.remove();
+      };
+      const lost = (event: Event) => {
+        event.preventDefault();
+        compact();
+        sync();
+      };
+      const events = new AbortController();
+      const { signal } = events;
+      window.addEventListener("pointermove", move, { passive: true, signal });
+      window.addEventListener("blur", reset, { signal });
+      document.addEventListener("visibilitychange", sync, { signal });
+      canvas.addEventListener("webglcontextlost", lost, { signal });
+      canvas.addEventListener("webglcontextrestored", sync, { signal });
+      release = () => {
+        events.abort();
+        gsap.ticker.remove(draw);
+        idle.kill();
+        blink.kill();
+        compact();
+        themeObserver.disconnect();
+        resize.disconnect();
+        intersection.disconnect();
+        geometries.forEach(g => g.dispose());
+        materials.forEach(m => m.dispose());
+        environment.dispose();
+        renderer.dispose();
+      };
+      await renderer.compileAsync(scene, camera);
+      if (!disposed) {
+        ready = true;
+        sync();
+      }
+    };
+    prepare().catch(() => {
+      if (disposed) return;
+      release();
+      release = () => {};
+      node.dataset.renderer = "unavailable";
+    });
+    return () => { disposed = true; release(); };
+  }, []);
+  return <span className="studio-head" ref={host} aria-hidden="true" />;
 }
