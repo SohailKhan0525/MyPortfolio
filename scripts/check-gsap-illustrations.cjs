@@ -74,9 +74,18 @@ const settle = async fn => { await act(async () => { fn(); }); gsap.ticker.sleep
       intersect(originalSvg, true);
     });
     assert(timelines().every(t => !t.paused()), 'Visible drawings begin without hover or pointer input');
-    timelines().forEach(t => t.totalTime(1.8));
+    // The plot uses a transform and opacity to keep path geometry static.
+    const trace = document.querySelector('[data-draw-path]');
+    const geometry = trace.getAttribute('d');
+    timelines().forEach(t => t.totalTime(1.25));
+    const partial = gsap.getProperty(trace, 'scaleX');
+    assert(partial > .06 && partial < 1, 'The regression line is partially revealed');
+    assert(+trace.style.opacity > 0 && +trace.style.opacity < 1);
+    timelines().forEach(t => t.totalTime(2.3));
+    assert.equal(gsap.getProperty(trace, 'scaleX'), 1);
+    assert.equal(+trace.style.opacity, 1);
+    assert.equal(trace.getAttribute('d'), geometry);
     assert.equal(document.querySelector('.project-drawing'), originalSvg, 'A scene is not remounted during playback');
-    assert(document.querySelector('[data-draw-path]').style.strokeDasharray, 'The actual GSAP DrawSVG plugin controls the path');
 
     await settle(() => { visible = false; document.dispatchEvent(new window.Event('visibilitychange')); });
     assert(timelines().every(t => t.paused()), 'Hidden documents suspend all drawing timelines');
@@ -100,12 +109,12 @@ const settle = async fn => { await act(async () => { fn(); }); gsap.ticker.sleep
     await settle(() => { reduced = true; root.render(children(5)); });
     assert.equal(timelines().length, 0, 'Live reduced motion removes timelines, including delayed repeats');
     assert.equal(document.querySelectorAll('.illustration-static, .instrument-static').length, 2);
-    assert(!document.querySelector('[data-draw-path]').style.strokeDasharray, 'GSAP context restores the complete SVG stroke');
+    assert(!document.querySelector('[data-draw-path]').hasAttribute('transform'), 'GSAP restores the complete plot');
     assert(!document.querySelector('[data-draw-vault]').style.transform, 'GSAP context restores the untransformed model');
     await settle(() => root.unmount());
     assert.equal(observations.size, 0, 'Observers disconnect on unmount');
     assert.equal(timelines().length, 0, 'No orphan GSAP timelines remain');
-    console.log('PASS: all seven SVG study alternatives, SSR-visible artwork, real DrawSVG progression, viewport/visibility pause, user pause/resume, project replacement, reduced-motion cleanup, and unmount ownership.');
+    console.log('PASS: all seven SVG study alternatives, SSR-visible artwork, GSAP plot progression, viewport/visibility pause, user pause/resume, project replacement, reduced-motion cleanup, and unmount ownership.');
   } finally {
     Module._load = originalLoad;
     gsap.globalTimeline.clear();

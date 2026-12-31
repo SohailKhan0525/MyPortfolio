@@ -1,0 +1,37 @@
+/* Keep the bitmap out of hit testing. Its box includes space for moving edges. */
+.studio-site .pixel-art {
+  display: block;
+  pointer-events: none;
+  width: clamp(88px, 7.8vw, 116px);
+  height: clamp(74px, 6.9vw, 102px);
+  margin: -10px auto -14px;
+}
+.studio-site #intro h1 { position: relative; width: fit-content; }
+#intro h1 .pixel-art {
+  position: absolute;
+  top: 50%;
+  width: clamp(60px, 7vw, 112px);
+  height: clamp(54px, 6vw, 100px);
+  margin: 0;
+  transform: translateY(-50%);
+}
+#intro [data-illustration="hello"] { right: calc(100% + 2vw); }
+#intro [data-illustration="glint"] { left: calc(100% + 2vw); }
+#process .pixel-art, #about .pixel-art { margin-inline: -14px auto; }
+#contact .pixel-art { width: clamp(110px, 10vw, 154px); }
+@media (max-width: 60rem) {
+  #process .pixel-art { margin-inline: auto; }
+}
+@media (max-width: 40rem) {
+  #intro h1 .pixel-art { top: 54px; width: min(18vw, 80px); height: min(16vw, 70px); }
+  #intro [data-illustration="hello"] { right: calc(50% + min(22vw, 114px)); }
+  #intro [data-illustration="glint"] { left: calc(50% + min(22vw, 114px)); }
+}
+@media print {
+  .studio-site .pixel-art { display: none; }
+}
+
+/* Preserve air below the predictor link when its diagram moves to row two. */
+@media (max-width: 60rem) {
+  .studio-site #top #process { row-gap: 32px; }
+}

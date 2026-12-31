@@ -9,6 +9,7 @@ import ProjectExplorer from "./ProjectExplorer";
 import LearningJourney from "./LearningJourney";
 import PortfolioHeader from "./PortfolioHeader";
 import Meadow from "./Meadow";
+import PixelIllustration from "./PixelIllustration";
 import RobotHead from "./RobotHead";
 import RobotVoice from "./RobotVoice";
 import ContactComposer from "./ContactComposer";
@@ -17,7 +18,7 @@ import UnderpageFooter from "./UnderpageFooter";
 import { scrollToPortfolioSection } from "./portfolio-scroll";
 import { usePortfolioMotion } from "./MotionPreferences";
 import { AnimatedMetric, CopyLabel, HeadingWords, MotionButton, MotionLink, MotionSection, Reveal, SectionHeading, SectionTitle } from "./MotionElements";
-import { ArrowDown, ArrowUpRight, Check, Code, GithubLogo, LinkedinLogo, PaperPlaneTilt, Sparkle, Brain, Copy, TerminalWindow, ChartBar, GridFour, Browser, GitBranch, BracketsAngle, TreeStructure, GraduationCap } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUpRight, Check, Code, GithubLogo, LinkedinLogo, Sparkle, Brain, Copy, TerminalWindow, ChartBar, GridFour, Browser, GitBranch, BracketsAngle, TreeStructure } from "@phosphor-icons/react";
 
 type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 };
 
@@ -273,9 +274,11 @@ export default function Home() {
         <MotionSection id="intro" className="greeting">
           <Reveal><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>
           <h1 aria-label="Hi, I’m Zaheer.">
-            <span><HeadingWords>Hi, I’m</HeadingWords></span>{" "}
+            <PixelIllustration name="hello" />
+            <PixelIllustration name="glint" />
+            <span className="greeting-words"><HeadingWords>Hi, I’m</HeadingWords></span>{" "}
             <span aria-hidden="true" className="face-slot"><span className="face-entrance"><RobotHead /></span></span>{" "}
-            <span><HeadingWords>Zaheer.</HeadingWords></span>
+            <span className="greeting-words"><HeadingWords>Zaheer.</HeadingWords></span>
           </h1>
           <Reveal>
             <p className="greeting-bio">I’m a CSIT student building <strong><Code weight="bold"/> Python apps</strong> and <strong><Brain weight="duotone"/> ML models.</strong><br className="desktop-break" /> I use <strong><Sparkle weight="fill"/> AI</strong> from the first sketch to the last bug fix.</p>
@@ -295,6 +298,7 @@ export default function Home() {
 
         <MotionSection id="process" className="section-pad">
           <Reveal className="process-story" sequence>
+            <PixelIllustration name="house" />
             <SectionTitle>From data to an app.</SectionTitle>
             <p>How much might a house cost? I start with sales data, train a model and build a page where you can try it.</p>
             <MotionLink href={projects[0][5]} target="_blank" rel="noreferrer" className="story-link">Try the house price predictor <ArrowUpRight/></MotionLink>
@@ -303,17 +307,17 @@ export default function Home() {
         </MotionSection>
 
         <MotionSection id="work" className="section-pad section-block">
-          <SectionHeading title="Selected projects">Seven projects you can run or explore on GitHub.</SectionHeading>
+          <SectionHeading art={<PixelIllustration name="folder" />} title="Selected projects">Seven projects you can run or explore on GitHub.</SectionHeading>
           <ProjectExplorer projects={projects} />
         </MotionSection>
         <MotionSection id="ai-era" className="section-pad section-block ai-era">
-          <SectionHeading title="Building with AI">One tool I’m still improving and two ideas I’ve moved on from.</SectionHeading>
+          <SectionHeading art={<PixelIllustration name="chip" />} title="Building with AI">One tool I’m still improving and two ideas I’ve moved on from.</SectionHeading>
           <ProjectDisclosures items={aiEra} />
         </MotionSection>
         <MotionSection id="about" className="section-pad section-block">
           <div className="about-grid">
             <Reveal className="about-copy" sequence>
-              <GraduationCap size={46} weight="duotone" aria-hidden="true" />
+              <PixelIllustration name="cap" />
               <SectionTitle>About me</SectionTitle>
               <p>I’m Mohd Zaheer Uddin, a CSIT undergraduate. I like taking a question I can answer in Python and turning it into something someone else can try.</p>
               <p>I use AI to research ideas, sketch interfaces and write code. If two tools give me different answers, I change the prompt, compare the results and test the code myself.</p>
@@ -323,7 +327,7 @@ export default function Home() {
           </div>
         </MotionSection>
         <MotionSection id="journey" className="section-pad section-block">
-          <SectionHeading title="What I’m learning">I started with Python. Now I’m learning what it takes to put an app in someone else’s hands.</SectionHeading>
+          <SectionHeading art={<PixelIllustration name="sprout" />} title="What I’m learning">I started with Python. Now I’m learning what it takes to put an app in someone else’s hands.</SectionHeading>
           <LearningJourney />
         </MotionSection>
         <MotionSection id="skills" className="section-pad section-block">
@@ -339,7 +343,7 @@ export default function Home() {
         </MotionSection>
         <MotionSection id="contact" className="section-pad section-block">
           <Reveal className="send-note" sequence>
-            <PaperPlaneTilt size={46} weight="duotone" aria-hidden="true"/>
+            <PixelIllustration name="letter" />
             <SectionTitle>Let’s talk.</SectionTitle>
             <p>I’m open to internships and collaborations.</p>
             <MotionLink className="contact-email" href={`mailto:${contactEmail}`}>{contactEmail}</MotionLink>

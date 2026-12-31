@@ -14,11 +14,11 @@
           "engine": "gsap",
           "recipe": "scene-depth",
           "family": "scene-depth",
-          "trigger": "Pointer and idle motion; offscreen and hidden pause",
+          "trigger": "Timed masked entrance, then scroll progress from page top to the heading passing the header",
           "start_state": "Head in the greeting and visible supporting text",
-          "end_state": "Head follows the pointer and blinks while in view",
-          "scroll_linked": false,
-          "animation_source": "app/RobotHead.tsx",
+          "end_state": "The greeting moves apart as both sparkle clusters disperse. The head stays in its original slot.",
+          "scroll_linked": true,
+          "animation_source": "app/MotionElements.tsx",
           "mobile": "Center the floating head behind the top of the greeting with actions below.",
           "reduced_motion": "User explicitly requested no OS reduced-motion support; preserved that choice.",
           "runtime_evidence": [
@@ -34,7 +34,7 @@
           "family": "scene-depth",
           "trigger": "Landscape top enters to bottom exits",
           "start_state": "Higher clouds left, lower clouds right, plane on approach",
-          "end_state": "Clouds pass and plane crosses sky above working controls",
+          "end_state": "Clouds separate, the paper plane crosses the viewport and flowers rise in seven groups.",
           "scroll_linked": true,
           "animation_source": "app/Meadow.tsx",
           "mobile": "Center the sky and hand over vertical swipes at the transcript boundaries.",
@@ -140,9 +140,9 @@
           "engine": "gsap",
           "recipe": "entrance",
           "family": "entrance",
-          "trigger": "Top 94% per card",
-          "start_state": "Words below their masks and supporting details offset 22px",
-          "end_state": "Final typeset text and resting details, full opacity",
+          "trigger": "Row reaches 91% on phones or 93% on desktop",
+          "start_state": "Offset copy and small tilted tool icon",
+          "end_state": "Row in place and icon upright after a single spring movement",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
           "mobile": "Native document flow; short unclipped entrances.",
@@ -195,8 +195,8 @@
           "recipe": "entrance",
           "family": "entrance",
           "trigger": "Load or top at 91% on phones and 93% on desktop",
-          "start_state": "Word translated down 116 percent",
-          "end_state": "Word at rest after .76–.98 seconds",
+          "start_state": "Words tilted three to five degrees below the mask",
+          "end_state": "Words settle upright in the original typography",
           "scroll_linked": false,
           "animation_source": "app/MotionElements.tsx",
           "mobile": "Follow vertical touch scrolling with phone-sized entrances.",
@@ -236,7 +236,7 @@
           "scroll_linked": true,
           "scroll_source": "app/SmoothScroll.tsx",
           "animation_source": "app/ChromeEffects.tsx",
-          "mobile": "Track a single finger, then glide on release. Keep horizontal swipes, pinch zoom and nested controls native.",
+          "mobile": "Estimate release speed from timed touch moves, cap the coast at 80% of screen height and respect holds and nested native scrolling.",
           "reduced_motion": "Full motion retained by explicit owner request.",
           "runtime_evidence": [
             "verification.md"
@@ -304,7 +304,7 @@
           "recipe": "progress-rail",
           "family": "progress-rail",
           "trigger": "Footer marker enters the bottom of the viewport",
-          "start_state": "Raised edge and masked signature",
+          "start_state": "Raised edge and signature folded seven degrees below its masks",
           "end_state": "Flat edge and all letters visible",
           "scroll_linked": true,
           "animation_source": "app/UnderpageFooter.tsx",
@@ -313,10 +313,37 @@
           "runtime_evidence": [
             "verification.md"
           ]
+        },
+        {
+          "id": "pixel-art",
+          "purpose": "Connect the greeting and each chapter to the pixel landscape",
+          "selector": "canvas.pixel-art",
+          "engine": "gsap",
+          "recipe": "stagger",
+          "family": "assembly",
+          "trigger": "Greeting plays on load. Below the fold, entry runs from top 98% to center 64% and release ends 58px from the top.",
+          "start_state": "Dispersed cells on distinct approach paths",
+          "end_state": "Readable illustration that departs at the header and reassembles on reverse scroll",
+          "scroll_linked": true,
+          "animation_source": "app/pixel-art.ts",
+          "mobile": "No pins. Instantiate near the viewport, cap backing resolution at 2× and draw on change.",
+          "reduced_motion": "Full motion requested. All information is available without animation.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
         }
       ]
     }
   ],
-  "illustrations": [],
-  "scope_notes": "Targeted correction. Original procedural robot has continuous float and blink by user request; manual controls in existing diagrams preserved. Three render loop is separate from GSAP fallback."
+  "illustrations": [
+    {
+      "id": "pixel-assembly",
+      "source": "app/pixel-art.ts",
+      "description": "Two sparkle clusters and six illustrations for prediction, projects, AI, study, growth and contact. Each cell assembles and leaves on its own reversible path.",
+      "controls": false,
+      "mode": "scroll",
+      "reduced_motion": "Full motion requested. Text and actions stay in HTML independently of the artwork."
+    }
+  ],
+  "scope_notes": "Home retains the procedural robot, diagrams, functional terminal and all project records. The eight new canvas illustrations are decorative. Their 1,000 cells are animated by 2,000 GSAP tweens. Full motion stays enabled at the owner’s request."
 }

@@ -41,7 +41,10 @@ export default function RobotHead() {
       renderer.setClearColor(0xffffff, 0);
       node.appendChild(renderer.domElement);
       const pmrem = new T.PMREMGenerator(renderer), room = new RoomEnvironment();
-      const environment = pmrem.fromScene(room, .04); scene.environment = environment.texture;
+      // The head occupies less than 200 CSS pixels. Retain the same lights and
+      // reflection blur, with a quarter of the environment texels to prefilter.
+      const environment = pmrem.fromScene(room, .04, .1, 100, { size: 128 });
+      scene.environment = environment.texture;
       room.dispose(); pmrem.dispose();
       const geometries: import("three").BufferGeometry[] = [], materials: import("three").Material[] = [];
       const material = (color: number, roughness = .3, metalness = .1) => {
@@ -52,8 +55,10 @@ export default function RobotHead() {
       const glow = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.5 }); materials.push(glow);
       const head = new T.Group();scene.add(head);
       function mesh(g: import("three").BufferGeometry, m: import("three").Material, p: import("three").Object3D, x=0,y=0,z=0) { const object = new T.Mesh(g,m); geometries.push(g); object.position.set(x,y,z); p.add(object);return object; }
-      const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,6,r),m,p,x,y,z);
-      const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,32,24),m,p,x,y,z);
+      // Keep the shell smooth. Vents, screws and grilles are only a few pixels
+      // across and do not need the same subdivision count as the shell.
+      const rounded=(w:number,h:number,d:number,r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new RoundedBoxGeometry(w,h,d,r < .04 ? 1 : 6,r),m,p,x,y,z);
+      const sphere=(r:number,m:import("three").Material,p:import("three").Object3D,x=0,y=0,z=0)=>mesh(new T.SphereGeometry(r,r < .06 ? 12 : 32,r < .06 ? 8 : 24),m,p,x,y,z);
       rounded(2.18,1.69,1.38,.49,ceramic,head);
       // The face has a much wider corner radius than the depth of the glass.
       // Extrude its outline so thin panels don't end up looking rectangular.
@@ -127,12 +132,21 @@ export default function RobotHead() {
       updateTheme();
       const themeObserver = new MutationObserver(updateTheme);
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      let frame=0,visible=true,contextLost=false,px=0,py=0,previous=0;
+      let frame=0,visible=false,contextLost=false,px=0,py=0,previous=0;
       const start=performance.now();
       const draw=(now:number)=>{frame=0;if(disposed||!visible||contextLost||document.hidden)return;const t=(now-start)/1000;const dt=Math.min((now-previous)/1000,.05);previous=now;const f=1-Math.exp(-dt*6);
         head.position.y=Math.sin(t*1.0)*.045;head.rotation.y+=(-.12+px*.16-head.rotation.y)*f;head.rotation.x+=(-py*.08-head.rotation.x)*f;head.rotation.z=.10+Math.sin(t*.7)*.038;
         const blink=t%4.8;const squash=blink>4.55?Math.max(.055,Math.abs(blink-4.675)/.125):1;eyeL.scale.y=eyeR.scale.y=squash;
-        antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;renderer.render(scene,camera);frame=requestAnimationFrame(draw);
+        antenna.rotation.z=-.2+Math.sin(t*1.25)*.04;
+        renderer.render(scene,camera);
+        if (node.dataset.renderer !== "webgl") {
+          // Keep the animated SVG until the first frame is ready to display.
+          node.dataset.renderer = "webgl";
+          posterObserver.disconnect();
+          document.removeEventListener("visibilitychange", pausePoster);
+          fallback.revert();
+        }
+        frame=requestAnimationFrame(draw);
       };
       const restart=()=>{if(!frame&&visible&&!contextLost&&!document.hidden){previous=performance.now();frame=requestAnimationFrame(draw);}};
       const resize=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(!width||!height)return;renderer.setSize(width,height,false);camera.aspect=width/height;camera.position.z=Math.max(4.65, 4.8/camera.aspect); camera.updateProjectionMatrix();restart();});resize.observe(node);
@@ -141,9 +155,8 @@ export default function RobotHead() {
       const reset=()=>{px=0;py=0;};
       const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else restart();};
       const lost=(e:Event)=>{e.preventDefault();contextLost=true;node.dataset.renderer='illustration';cancelAnimationFrame(frame);frame=0;};
-      const restored=()=>{contextLost=false;node.dataset.renderer='webgl';restart();};
+      const restored=()=>{contextLost=false;restart();};
       window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);document.addEventListener('visibilitychange',visibility);renderer.domElement.addEventListener('webglcontextlost',lost);renderer.domElement.addEventListener('webglcontextrestored',restored);
-      node.dataset.renderer='webgl';fallback.revert();restart();
       release=()=>{themeObserver.disconnect();cancelAnimationFrame(frame);resize.disconnect();intersection.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);document.removeEventListener('visibilitychange',visibility);renderer.domElement.removeEventListener('webglcontextlost',lost);renderer.domElement.removeEventListener('webglcontextrestored',restored);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());environment.dispose();renderer.dispose();renderer.domElement.remove();};
     }).catch(()=>{if(!disposed)node.dataset.renderer='illustration';});
     return()=>{disposed=true;release();posterObserver.disconnect();document.removeEventListener("visibilitychange",pausePoster);fallback.revert();};

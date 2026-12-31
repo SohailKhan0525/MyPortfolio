@@ -13,14 +13,23 @@ export default function Meadow() {
   useGSAP(() => {
     const sky = ref.current;
     if (!sky) return;
+    // The narrow SVG crops to the centre of the sky. Keep the plane inside it.
+    const compact = () => window.matchMedia("(max-width: 40rem)").matches;
     gsap.timeline({
       defaults: { duration: 1, ease: "none" },
-      scrollTrigger: { trigger: sky.parentElement, start: "top bottom", end: "bottom top", scrub: .55 },
+      scrollTrigger: { trigger: sky.parentElement, start: "top bottom", end: "bottom top", scrub: .36, invalidateOnRefresh: true },
     })
       .fromTo(".high-clouds", { x: -9 }, { x: 8 }, 0)
       .fromTo(".low-clouds", { x: 8 }, { x: -15 }, 0)
-      .fromTo(".flight", { x: -28, y: 5 }, { x: 44, y: -10 }, 0)
-      .fromTo(".far-hills", { y: -4 }, { y: 4 }, 0);
+      .fromTo(".flight", {
+        x: () => compact() ? -68 : -32, y: () => compact() ? 0 : 4,
+      }, {
+        x: () => compact() ? -44 : 46, y: -9, ease: "sine.inOut",
+      }, 0)
+      .fromTo(".far-hills", { y: -4 }, { y: 4 }, 0)
+      .fromTo(".meadow-flowers", { y: 7, opacity: .2 }, {
+        y: 0, opacity: 1, duration: .16, stagger: .026, ease: "power2.out",
+      }, .42);
   }, { scope: ref });
 
   return <svg ref={ref} className="meadow-sky" data-illustration="landscape" aria-hidden="true"
@@ -80,6 +89,12 @@ export default function Meadow() {
     {pines.map(([x,y,k])=><use href={"#"+id+"tree"} key={x} transform={`translate(${x} ${y}) scale(${k})`}/>)}
     <path fill="var(--leaf)" d="M0 133h17v3h17v3h19v3h27v2h194v-3h19v-4h17v-4h22v30H0z"/>
     {Array.from({length:63},(_,i)=><path key={i} fill="var(--grass)" d={`M${(i*47)%332} ${144+(i*i%17)}h3v1h-3z`}/>)}
-    {Array.from({length:35},(_,i)=><use key={i} x={(i*61)%332} y={144+(i*29)%17} color={i%3?"#fff":"#ffe254"} href={"#"+id+"flower"}/>)}
+    {Array.from({ length: 7 }, (_, band) => <g className="meadow-flowers" key={band}>
+      {Array.from({ length: 5 }, (_, flower) => {
+        const i = band * 5 + flower;
+        return <use key={i} x={i * 9.5 + 2} y={144 + (i * 29) % 17}
+          color={i % 3 ? "#fff" : "#ffe254"} href={"#" + id + "flower"} />;
+      })}
+    </g>)}
   </svg>;
 }

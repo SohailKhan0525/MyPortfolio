@@ -32,6 +32,20 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
     const phone = window.matchMedia("(max-width: 48rem)").matches;
     const listeners = new AbortController();
 
+    // Keep the entrance mask and the scroll drift on separate elements.
+    // The robot, text layout and button hit areas stay anchored.
+    if (hero) {
+      gsap.to("h1 > .greeting-words", {
+        x: index => (index ? 1 : -1) * Math.min(window.innerWidth * .018, 30),
+        y: () => -Math.min(window.innerWidth * .016, 20),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section.querySelector("h1"), start: 0, end: "bottom 62px",
+          scrub: .22, invalidateOnRefresh: true,
+        },
+      });
+    }
+
     function enter(node: HTMLElement, timeline: gsap.core.Timeline) {
       node.dataset.motionState = "ready";
       timeline.eventCallback("onStart", () => { node.dataset.motionState = "entering"; });
@@ -50,9 +64,12 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
       const words = heading.querySelectorAll("[data-word]");
       if (!words.length || heading.getBoundingClientRect().bottom < 0) continue;
       const timeline = gsap.timeline({ paused: true });
-      timeline.fromTo(words, { yPercent: 116, opacity: .25 }, {
-        yPercent: 0, opacity: 1, duration: hero ? .98 : phone ? .76 : .86,
-        stagger: hero ? .065 : phone ? .036 : .048, ease: "power3.out", clearProps: "transform,opacity",
+      timeline.fromTo(words, {
+        yPercent: 116, opacity: .25, rotation: hero ? 5 : 3,
+        transformOrigin: "0% 100%",
+      }, {
+        yPercent: 0, rotation: 0, opacity: 1, duration: hero ? .98 : phone ? .76 : .86,
+        stagger: hero ? .065 : phone ? .036 : .048, ease: "power3.out", clearProps: "transform,transformOrigin,opacity",
       }, hero ? .06 : 0);
       const face = heading.querySelector(".face-entrance");
       if (face) timeline.fromTo(face, { scale: .76, rotation: -10, y: 14, opacity: .3 }, {
@@ -68,8 +85,8 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
       const panel = node.dataset.revealVariant === "panel" || node.matches(".data-instrument");
       const slide = node.dataset.revealVariant === "slide";
       const sequence = node.hasAttribute("data-reveal-sequence");
-      const targets = sequence ? Array.from(node.children).filter(child => !child.matches("h1,h2,h3")) :
-        [node.querySelector(":scope > .motion-reveal-content, :scope > .learning-copy, :scope > .ai-card-shell") ?? node];
+      const targets = sequence ? Array.from(node.children).filter(child => !child.matches("h1,h2,h3, .pixel-art")) :
+        [node.querySelector(":scope > .motion-reveal-content, :scope > .learning-copy, :scope > .ai-card-arrival") ?? node];
       if (targets.length === 0) return;
       const delay = hero ? [0, .18, .28][index] ?? 0 : phone ? 0 : Number(node.dataset.revealDelay || 0);
       const scale = panel && !sequence;
@@ -82,8 +99,19 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
           y: 0, opacity: 1, ...(slide && { x: 0 }), ...(scale && { scale: 1 }),
           duration: panel ? .88 : phone ? .7 : .78,
           ease: "power3.out", stagger: phone ? .046 : .064,
-          clearProps: node.matches(".ai-card") ? "opacity" : "transform,opacity",
+          clearProps: "transform,opacity",
         }, delay);
+
+        // Small details share the trigger, the playhead and its focus/skip behavior.
+        const accents = trigger.querySelectorAll(".greeting-bio svg, .window-dots i, .tool-shelf article > svg");
+        if (accents.length) {
+          timeline.fromTo(accents, {
+            scale: .44, rotation: (i: number) => (i + index) % 2 ? -18 : 18, transformOrigin: "50% 50%",
+          }, {
+            scale: 1, rotation: 0, duration: .68, stagger: .075, ease: "back.out(1.9)",
+            clearProps: "transform,transformOrigin",
+          }, delay + .1);
+        }
         enter(trigger, timeline);
       };
       // In a single column, lower paragraphs can be a whole screen away.
@@ -101,8 +129,8 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
   return <section {...props} ref={scope}>{children}</section>;
 }
 
-export function SectionHeading({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="section-heading"><SectionTitle>{title}</SectionTitle>
+export function SectionHeading({ title, children, art }: { title: string; children?: ReactNode; art?: ReactNode }) {
+  return <div className="section-heading">{art}<SectionTitle>{title}</SectionTitle>
     {children && <Reveal className="section-heading-copy" delay={.08}><p>{children}</p></Reveal>}
   </div>;
 }

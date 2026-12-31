@@ -18,7 +18,7 @@ export default function SmoothScroll() {
     const events = new AbortController();
     const { signal } = events;
     let menuOpen = false;
-    const input = createScrollInput();
+    const input = createScrollInput(speed => { lenis.velocity = speed; });
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
@@ -28,7 +28,12 @@ export default function SmoothScroll() {
       lerp: .082,
       anchors: false, // The portfolio owns history, focus and its sticky header offset.
       prevent: node => node.matches(native),
-      virtualScroll: data => !menuOpen && input(data),
+      virtualScroll: data => {
+        if (menuOpen) return false;
+        const { event } = data;
+        if (event.type.startsWith("touch") && event.target instanceof Element && event.target.closest(native)) return false;
+        return input(data);
+      },
     });
     root.dataset.scrollEngine = "lenis";
     const tick = (seconds: number) => lenis.raf(seconds * 1000);

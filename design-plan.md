@@ -141,3 +141,24 @@ Keep the existing portfolio, themes and routes. Adapt the curved section edge, m
 | Terminal, process and work | Keep cloud parallax. Use the diagram, project rail and detail as independent entrance triggers. Test vertical scrolling over the chooser and horizontal selection. |
 | AI, About, journey, tools, activity | Let copy and rows enter near their own viewport boundary, keep timeline progress tied to scrolling, and settle skipped items during quick jumps. |
 | Footer | A curved edge flattens over the reveal distance. Stagger the signature in its own mask even on a short screen. Verify complete access to the theme and return links. |
+
+## Scroll illustrations, December 31
+
+Keep the Next.js routes, content, navigation and Lenis input model intact. This pass is scoped to the homepage. A visitor can inspect Zaheer's work and learning journey, use a live demo or compose an email at any scroll position. Use the meadow's square grid, blue sky, green leaves and gold sun as a small illustrated vocabulary on the existing white and black surfaces. Keep Geist typography and the existing grid. Use Linear's work-specific imagery and Vercel's restraint with type as principles.
+
+A thousand individual cells each have one assembly tween and a separate scroll departure. Each scene gets its own silhouette, assembly order and motion. These drawings are decorative companions to the adjacent headings, hidden from assistive technology. Text, buttons and data stay in HTML. One small high-DPI canvas per drawing avoids 1,000 moving DOM nodes. Cap at 2x and draw on timeline changes only. Use the existing GSAP ticker, allow reverse scrolling and skip pins. Retain the user's full-motion setting on every route.
+
+| Area | Start and finish | Mobile and test |
+| --- | --- | --- |
+| #intro | Timed twin sparkles frame the greeting, then separate as the robot passes the header. | Flank the head. Check 320px phone and tablet alignment and scroll back. |
+| #desk | Clouds and hills drift at different rates, flowers rise across the near field. | Keep terminal control geometry fixed and verify keyboard input. |
+| #process | A house assembles roof-to-base alongside the predictor explanation. | Center above the title on a narrow screen. Check link. |
+| #work | Papers and folder collect above the filters. | Keep selector swipe and project details independent. Verify filtering. |
+| #ai-era | Pins connect around a smiling chip. | Keep stack scale and entrance transforms separate. Test disclosures. |
+| #about | A graduation cap and tassel resolve above the bio. | Fit one column. Keep live GitHub data independent. |
+| #journey | A sprout grows above the existing learning rail. | Check both orientations and rail reversal. |
+| #skills | Tools turn and settle as each row rises. | Check single column and direction changes. |
+| #contact | A blue envelope with trailing dashes gathers above the address. | Test the links and form focus. |
+| #analytics and #portfolio-footer | Keep the chart independent of the visitor API and use the existing curtain to reveal the closing signature. | Check footer reveal, theme switch and back to top on short screens. |
+
+Section art builds during the first third of its trip up the viewport, holds through reading, then leaves close to the header. No new playback loops. Build the scene registry and renderer, integrate into the existing sections, verify the count on real GSAP timelines, then exercise desktop, tablet and touch-sized production builds. The résumé, privacy, terms and missing-page routes keep their existing task-specific layouts.

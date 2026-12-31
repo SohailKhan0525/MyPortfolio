@@ -133,23 +133,25 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
       const bodyId = `ai-body-${item.id}`;
       return <Accordion.Item key={item.id} value={item.id} asChild>
         <article className="ai-card surface" style={{ "--ai-card-order": index } as CSSProperties}>
-          <div className="ai-card-shell">
-            <Accordion.Header className="ai-record-heading">
-              <Accordion.Trigger className="ai-card-head" data-sound aria-controls={bodyId}>
-                <span className="ai-card-index">0{index + 1}<span aria-hidden="true"> / 03</span></span>
-                <span className="ai-card-title"><small>{item.tag}</small><strong>{item.name}</strong></span>
-                <span className={`ai-status status-${item.id}`}>{item.status}</span>
-                <span className="ai-caret" aria-hidden="true"><CaretDown size={18} /></span>
-              </Accordion.Trigger>
-            </Accordion.Header>
-            <DisclosureBody id={bodyId} open={open}>
-              <div className="ai-card-body-inner">
-                <p className="ai-project-description">{item.blurb}</p>
-                <div className="ai-why"><span className="ai-why-label">My role <ArrowUpRight size={14} aria-hidden="true" /></span><p>{item.why}</p></div>
-                <ProjectDiagram index={index} stack={item.stack} />
-                <div className="stack-row">{item.stack.map(name => <span key={name}>{name}</span>)}</div>
-              </div>
-            </DisclosureBody>
+          <div className="ai-card-arrival">
+            <div className="ai-card-shell">
+              <Accordion.Header className="ai-record-heading">
+                <Accordion.Trigger className="ai-card-head" data-sound aria-controls={bodyId}>
+                  <span className="ai-card-index">0{index + 1}<span aria-hidden="true"> / 03</span></span>
+                  <span className="ai-card-title"><small>{item.tag}</small><strong>{item.name}</strong></span>
+                  <span className={`ai-status status-${item.id}`}>{item.status}</span>
+                  <span className="ai-caret" aria-hidden="true"><CaretDown size={18} /></span>
+                </Accordion.Trigger>
+              </Accordion.Header>
+              <DisclosureBody id={bodyId} open={open}>
+                <div className="ai-card-body-inner">
+                  <p className="ai-project-description">{item.blurb}</p>
+                  <div className="ai-why"><span className="ai-why-label">My role <ArrowUpRight size={14} aria-hidden="true" /></span><p>{item.why}</p></div>
+                  <ProjectDiagram index={index} stack={item.stack} />
+                  <div className="stack-row">{item.stack.map(name => <span key={name}>{name}</span>)}</div>
+                </div>
+              </DisclosureBody>
+            </div>
           </div>
         </article>
       </Accordion.Item>;

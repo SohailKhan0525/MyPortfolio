@@ -15,9 +15,10 @@ function scrollsTranscript(target: EventTarget | null, delta: number) {
   return delta < 0 ? history.scrollTop > 1 : history.scrollTop + history.clientHeight < history.scrollHeight - 1;
 }
 
-export function createScrollInput() {
+export function createScrollInput(setReleaseSpeed: (speed: number) => void) {
   let axis: "pending" | "page" | "native" = "pending";
   let lastMove = 0;
+  let speed = 0;
   return ({ event, deltaX, deltaY }: VirtualScrollData) => {
     if (event.type === "keydown") return !event.defaultPrevented;
     if (!("touches" in event)) {
@@ -29,7 +30,8 @@ export function createScrollInput() {
     // project swipe or the last finger of a pinch must never fling the page.
     if (event.type === "touchstart") {
       axis = "pending";
-      lastMove = 0;
+      lastMove = event.timeStamp;
+      speed = 0;
     }
     if (event.touches.length > 1 || event.defaultPrevented || (window.visualViewport?.scale ?? 1) > 1.01) {
       axis = "native";
@@ -37,8 +39,14 @@ export function createScrollInput() {
     if (axis === "native") return false;
     if (event.type === "touchstart") return true; // Stops an existing glide.
     if (event.type === "touchend") {
-      // Lenis reuses the final move delta, even after a finger paused.
-      return axis === "page" && event.timeStamp - lastMove < 100;
+      if (axis !== "page") return false;
+      // Lenis derives inertia from its last rendered frame. If a frame lands
+      // between the last move and lift, that delta can be almost zero.
+      const age = event.timeStamp - lastMove;
+      const freshness = Math.min(1, Math.max(0, (100 - age) / 55));
+      const limit = (window.innerHeight * .8) ** (1 / touchOptions.touchInertiaExponent);
+      setReleaseSpeed(Math.max(-limit, Math.min(limit, speed * freshness)));
+      return true;
     }
     if (!event.cancelable) {
       axis = "native";
@@ -47,7 +55,13 @@ export function createScrollInput() {
     if (axis === "pending" && (deltaX || deltaY)) {
       axis = Math.abs(deltaX) > Math.abs(deltaY) || scrollsTranscript(event.target, deltaY) ? "native" : "page";
     }
+    if (axis !== "page") return false;
+    // Express finger speed in pixels per 60 Hz frame, regardless of the panel's refresh rate.
+    const elapsed = Math.max(4, event.timeStamp - lastMove);
+    const sample = deltaY * (1000 / 60) / elapsed;
+    const sameDirection = speed * sample > 0 && elapsed < 100;
+    speed = sameDirection ? speed + (sample - speed) * (1 - Math.exp(-elapsed / 34)) : sample;
     lastMove = event.timeStamp;
-    return axis === "page";
+    return true;
   };
 }

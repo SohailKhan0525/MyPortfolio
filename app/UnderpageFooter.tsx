@@ -58,13 +58,14 @@ export default function UnderpageFooter({ linkedin }: { linkedin: string }) {
     // The letter masks travel with the footer on short screens. Tie them to
     // their own position there so the word can't finish offscreen.
     const letters = node.querySelectorAll(".footer-signature-letter");
+    const folded = { yPercent: 102, rotation: 7, transformOrigin: "0% 100%" };
     if (enabled) {
-      curtain.fromTo(letters, { yPercent: 92 }, {
-        yPercent: 0, stagger: .025, ease: "power2.out", duration: .38,
-      }, .41);
+      curtain.fromTo(letters, folded, {
+        yPercent: 0, rotation: 0, stagger: .028, ease: "power2.out", duration: .4,
+      }, .36);
     } else {
-      gsap.fromTo(letters, { yPercent: 92 }, {
-        yPercent: 0, stagger: .038, duration: .8, ease: "power4.out",
+      gsap.fromTo(letters, folded, {
+        yPercent: 0, rotation: 0, stagger: .038, duration: .8, ease: "power4.out",
         scrollTrigger: { trigger: node.querySelector(".footer-signature"), start: "top 94%", once: true },
       });
     }
