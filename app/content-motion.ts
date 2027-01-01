@@ -17,7 +17,7 @@ const textLift: gsap.Plugin = {
 };
 gsap.registerPlugin(SplitText, textLift);
 
-type Effect = "headline" | "caption" | "prose" | "panel" | "row" | "action" | "icon" | "slide";
+type Effect = "headline" | "caption" | "ripple" | "prose" | "panel" | "row" | "action" | "icon" | "slide";
 type Cue = [effect: Effect, selector: string, delay?: number, spread?: number];
 type Sequence = { trigger: HTMLElement; cues: Cue[]; offset: number };
 
@@ -31,13 +31,34 @@ export function sequences(root: HTMLElement) {
 
   // Split only stable text leaves. Never replace a React input, link, SVG,
   // live region, accordion or a project title that can change during selection.
+  if (root.dataset.reader) {
+    add("h1", [["headline", "", .06, .3]]);
+    if (root.dataset.reader === "resume") {
+      add(".resume-top .text-button, .resume-actions .button", [["action", ""]], .07);
+      add(".resume-heading p", [["ripple", "", .21, .31]]);
+      add(".resume-section h2", [["headline", "", 0, .22]]);
+      add(".resume-section:first-child p", [["prose", "", .05, .32]]);
+      add(".resume-item", [
+        ["row", ""], ["caption", "h3", .04, .19],
+        ["ripple", ".resume-meta", .11, .24],
+        ["prose", "p:not(.resume-meta)", .11, .26],
+      ], .045, 3);
+      add(".resume-skills > span", [["caption", "", .04, .18]], .036, 4);
+      add(".resume-links p", [["slide", ""]], .065);
+    } else {
+      add(":scope > p", [["prose", "", .17, .33]]);
+      add(":scope > .button", [["action", "", .34]]);
+    }
+    return list;
+  }
   add("h1, h2.section-title", [["headline", "[data-word]", 0, .27]]);
-  add(".section-heading-copy p, .process-story > p, .send-note > p, .about-copy > p", [["prose", "", 0, .32]]);
+  add(".section-heading-copy p, .process-story > p, .send-note > p", [["ripple", "", 0, .32]]);
+  add(".about-copy > p", [["prose", "", 0, .32]]);
   switch (root.id) {
     case "intro":
       add(".availability", [["action", ""], ["icon", "i", .09]]);
       add(".greeting-bio", [
-        ["prose", "span", .17, .3],
+        ["ripple", "span", .17, .32],
         ["icon", "svg", .25, .15],
       ]);
       add(".greeting-actions", [["action", ".action", .32, .09]]);
@@ -48,6 +69,7 @@ export function sequences(root: HTMLElement) {
         ["row", ".terminal-top", .04], ["row", ".terminal-status", .18], ["icon", ".window-dots i", .1, .1],
         ["caption", ".terminal-tab", .12, .19],
         ["row", ".terminal-boot > div, .terminal-history, .terminal-form", .16, .16],
+        ["ripple", ".terminal-boot > div:last-child", .21, .24],
       ]);
       add(".terminal-help", [["action", ".terminal-chip", 0, .2]]);
       break;
@@ -71,19 +93,19 @@ export function sequences(root: HTMLElement) {
         ["panel", ".ai-card-arrival"],
         ["caption", ".ai-card-title small", .055, .14],
         ["caption", ".ai-card-title strong", .1, .18],
-        ["row", ".ai-status", .2],
+        ["ripple", ".ai-status > span", .19, .16], ["icon", ".ai-caret svg", .06],
       ]);
       break;
     case "about":
       add(".activity-card", [
         ["panel", ""], ["caption", ".activity-head h3", .05],
-        ["prose", ".activity-head p", .12], ["action", ".activity-head a", .18],
+        ["ripple", ".activity-head p", .12], ["action", ".activity-head a", .18],
       ]);
       break;
     case "journey":
       add(".learning-stop", [
         ["caption", ".learning-node-number", 0, .08], ["panel", ".learning-copy", .035],
-        ["caption", "h3", .09, .19], ["prose", "p", .15, .18],
+        ["caption", "h3", .09, .19], ["ripple", "p", .15, .18],
       ], .065);
       break;
     case "skills":
@@ -96,15 +118,16 @@ export function sequences(root: HTMLElement) {
       add(".social-actions", [["action", ".action", 0, .12]]);
       add(".note-window", [
         ["panel", ".motion-reveal-content"],
-        ["caption", ".studio-contact-form h3", .05], ["prose", ".studio-contact-form > p", .11],
+        ["caption", ".studio-contact-form h3", .05], ["ripple", ".studio-contact-form > p", .11],
       ]);
       add(".composer-fields label", [["row", ""]], .045, 2);
-      add(".composer-foot", [["prose", ":scope > span"], ["action", "button", .09]]);
+      add(".composer-foot", [["ripple", ":scope > span"], ["action", "button", .09]]);
       break;
     case "portfolio-footer":
       add(".footer-main", [
         ["icon", ".brand-mark"], ["caption", ".footer-brand strong", .02],
         ["row", ".footer-brand > div > span", .09], ["action", ".footer-links a", .06, .29],
+        ["icon", ".footer-links a svg", .32, .12],
       ]);
       add(".footer-theme-control", [["row", ":scope > span"], ["action", "button", .05, .075]]);
       add(".footer-bottom", [["row", ":scope > div, :scope > span"], ["action", ".footer-back-top", .06]]);
@@ -121,10 +144,11 @@ export function sequences(root: HTMLElement) {
 
 // A quick exposure keeps letters legible while their longer motion settles.
 // Both tracks use independent easing and start times on the real content.
-function movement(effect: Effect, compact: boolean) {
+function movement(effect: Effect, compact: boolean, index = 0) {
   switch (effect) {
     case "headline": return { yPercent: 110, rotation: compact ? 3 : 7 };
     case "caption": return { yPercent: compact ? 32 : 46, rotation: 2 };
+    case "ripple": return { yPercent: (compact ? 16 : 23) * (.75 + .25 * Math.cos(index * .45)) };
     case "prose": return { yPercent: compact ? 24 : 38 };
     case "panel": return { y: compact ? 25 : 44, scale: compact ? .978 : .952 };
     case "slide": return { x: compact ? 15 : -25, y: 6 };
@@ -140,7 +164,7 @@ export function buildEntrance({ trigger, cues, offset }: Sequence, compact: bool
   const layers = cues.map(([effect, selector, delay = 0, spread = .16]) => {
     let targets = selector ? Array.from(trigger.querySelectorAll<Element>(selector)) : [trigger];
     const words = effect === "prose";
-    const text = effect === "headline" || effect === "caption" || words;
+    const text = effect === "headline" || effect === "caption" || effect === "ripple" || words;
     if (targets.length && text) {
       // SplitText measures each source. Word/character wrapping needs no line
       // geometry, so measure detached copies and commit once per text leaf.
@@ -165,16 +189,20 @@ export function buildEntrance({ trigger, cues, offset }: Sequence, compact: bool
   });
   const speed = compact ? .82 : 1;
   for (const { effect, targets, text, delay, spread } of layers) {
-    const duration = effect === "headline" ? .91 : effect === "panel" ? .85 : .68;
+    const duration = effect === "headline" ? .96 : effect === "panel" ? .85 : effect === "ripple" ? .52 : .68;
     const ease = effect === "icon" ? "back.out(1.8)" : effect === "action" ? "back.out(1.25)" : "power3.out";
     const start = delay * speed + (compact ? 0 : offset);
     const step = spread * speed / Math.max(1, targets.length - 1);
     targets.forEach((target, index) => {
-      const at = start + step * index;
+      // Sweep large headlines at a varying pace and keep the wave in shorter
+      // captions gentle enough for reading. Each glyph only lives for this reveal.
+      const fraction = index / Math.max(1, targets.length - 1);
+      const at = start + (effect === "headline" ? spread * speed * Math.sin(fraction * Math.PI / 2) : step * index);
       if (text) {
         const letter = target as HTMLElement;
         letter.style.opacity = "0";
-        timeline.to(letter, { textLift: movement(effect, compact), ease, duration: duration * speed }, at);
+        const pose = movement(effect, compact, index);
+        timeline.to(letter, { textLift: pose, ease, duration: duration * speed }, at);
         timeline.to(letter, {
           opacity: 1, duration: (effect === "headline" ? .48 : .36) * speed, ease: "power1.out",
         }, at + .018);

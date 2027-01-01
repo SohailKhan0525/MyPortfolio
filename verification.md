@@ -119,3 +119,21 @@ Replace the oversized blue blade with a slimmer steel blade and wrapped dark han
 - Tested Chromium at 320×568, 390×844, 768×1024 and 1440×900. Verified document width, hero and footer states and return to top. At 390px and 1440px, checked intermediate transforms and fades from process to contact. On the 390px layout visited every project in the horizontal rail, changed filters, rapidly toggled the menu, dismissed with Escape, ran a terminal command and edited the contact form. Checked the greeting with software WebGL and with WebGL disabled. Also checked the main links and heading with JavaScript off.
 - In a separate local run, counted the created GSAP timelines during a full page scroll and a sweep through the project rail. The browser fixture supplied activity and traffic data for the success path. Failed or unavailable requests leave no sample values. The production code has no test data or runtime counter.
 - Simulated 30–144 Hz touch input, slow release, holding, direction changes, pinch, horizontal and nested scrolling. In a browser swipe at 390×844 the document moved from 405px at release to 450px and settled at 484px. The automated scroll down and up in headless Chromium without WebGL recorded 16.7ms median and 33.4ms p95 between frames with occasional longer tasks. At threefold CPU slowdown the median reached 33.3ms. This stress test exercises the main thread and excludes physical phone GPU and browser chrome behavior. Also checked navigation to the résumé, back to home and viewport rotation.
+
+## January 1, 2027 · Larger controls and five-page GSAP verification
+
+The count covers entrance animations on actual page content across five screens. Each target has its own motion tween and a separate opacity tween, with distinct timing. The count excludes all drawings, repeat cycles, scroll-linked exits, hover effects, route wipes, WebGL and conditional traffic data. Nothing requires a playback button. Jumping over sections or focusing a control can skip the associated entrance.
+
+| Page | Content targets | GSAP tweens |
+| --- | ---: | ---: |
+| Portfolio | 1,552 | 3,104 |
+| Résumé | 828 | 1,656 |
+| Privacy | 60 | 120 |
+| Terms | 23 | 46 |
+| Missing page | 37 | 74 |
+| Total | 2,500 | 5,000 |
+
+- Ran the production build and TypeScript. The content test constructs the timelines against all five built documents, inspects the single connected target and positive duration of each tween, checks both tracks and verifies that the original text returns. The separate tests for touch input, pixel artwork, diagrams, project selection, filtering and accordions passed.
+- Counted the timelines again at creation in an instrumented local Chromium session at 390×844 and 1440×900. Traversed the entire page, including the horizontal project rail. Both sessions recorded 5,000 content tweens, zero hidden or zero-size targets and no residual character wrappers. A missing URL returned HTTP 404 and displayed the animated way back. Print media kept all 12 résumé entries visible.
+- Inspected the integrated layout, type and controls with both themes, WebGL enabled and disabled, at phone, tablet and desktop sizes. The first geometry check found an extra line while the process heading was split. Aligned type shaping between the spans and restored text and retested at 320, 375, 390, 430, 768, 1025 and 1440 pixels. Tested menu dismissal, navigation to Work, return to top, a terminal command, changing project and filter, expanding and collapsing an AI entry, contact focus and editing, theme persistence and a round trip to the résumé.
+- With the final production build in headless Chromium, a simulated phone swipe moved from 416px at release through 462px to 502px at rest. A 13.6-second down/up sweep recorded constant document height and no layout shifts. Frame intervals were 16.7ms median and 33.4ms at the 95th percentile, with occasional longer frames. Under 3× CPU slowdown the 95th percentile rose to 66.8ms on a return sweep. These stress measurements used emulated touch and disabled WebGL. They do not predict a particular phone’s frame rate.

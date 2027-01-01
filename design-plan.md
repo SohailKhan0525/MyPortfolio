@@ -180,3 +180,19 @@ Keep the portfolio's real projects, reading order, links, fonts, colors, layouts
 | #analytics and #portfolio-footer | Animate actual visit data when available. Bring up the brand, links and settings with the existing signature. | Verify short viewport, theme switching and return to top. |
 
 Use independent timing for travel and opacity. Keep temporary text splits limited to entering items. Let scroll-driven section transitions reverse around the reading area. Test with a production build, inspect the actual GSAP tween targets and timings independently of the decorative drawings, then check mobile scrolling, layout, navigation, keyboard and cleanup. Keep the résumé, policy and error pages task-specific.
+
+## January 1, 2027 · Larger portfolio and motion across routes
+
+People visiting Zaheer’s portfolio should be able to read his work, explore a live project, print the résumé and get in touch on a phone. Keep every project and destination. Set the existing Geist family locally in a stronger weight, expand type and tap targets and preserve a compact first screen. Echo the yellow star pixels with a stepped underline on Zaheer’s name and a yellow arrow disk. Keep white and charcoal pages, black and white type, and blue, green and gold details.
+
+| Surface | Motion and task | Phone and check |
+| --- | --- | --- |
+| Header and #intro | Larger brand, links and press targets. Masked headline and name stroke settle within the first second. The hero parts around the 3D head and recedes on scroll. | Increase the head and both actions without clipping the name. Test a short viewport and menu. |
+| #desk and #process | Reveal the terminal, commands, story text and live diagram. Let the window drift in its sky. | Native transcript scrolling. Verify the predictor link and diagram with no playback UI. |
+| #work and #ai-era | Stagger the real project titles and status, lift the panel and animate selection and disclosures. | Observe the rail horizontally, suspend artwork offscreen. Check swiping and multiple disclosures. |
+| #about, #journey and #skills | Move biography words, milestone descriptions and icons in reading order. Keep the scrubbed rail. | Stagger each phone row only as it enters. Check legibility while swiping. |
+| #contact, #analytics and #portfolio-footer | Raise actions, roll in the address, show real data and reveal the signature. Keep focus immediate. | Test editable fields, back to top and theme switching. |
+| /resume | Give each heading, story, project, skill and contact link its own entrance. Keep the print action and outbound links. | Single-column reading and static print. Check long addresses and print while scrolling. |
+| /privacy, /terms and 404 | Resolve the route’s own small pixel drawing from shadow to detail to glints. Follow with heading, copy and the working return link. | Keep the complete policy or message legible. Check client navigation and refresh. |
+
+Aim for 5,000 separately scheduled, positive-duration GSAP tweens across the content. Keep illustration, hover, route, scroll and theme effects outside the count. Use 0.5–1s entrances, shorter distances on phones, transform and opacity while scrolling, and temporary spans only during reveals. Full motion is the owner’s choice. Keep navigation, theme choice, sound and application actions. Remove playback buttons. Verify counts on the built HTML, runtime timelines on every page, both themes and the mobile layout.

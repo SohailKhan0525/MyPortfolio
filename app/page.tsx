@@ -231,13 +231,19 @@ export default function Home() {
       <div className="portfolio-foreground">
       <a className="skip-link" href="#top">Skip to content</a><main id="top" tabIndex={-1}>
         <MotionSection id="intro" className="greeting">
-          <Reveal><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>
+          <Reveal className="availability-wrap"><span className="availability"><i aria-hidden="true" />Open to internships</span></Reveal>
           <h1 aria-label="Hi, I’m Zaheer.">
             <PixelIllustration name="hello" />
             <PixelIllustration name="glint" />
             <span className="greeting-words"><HeadingWords>Hi, I’m</HeadingWords></span>{" "}
             <span aria-hidden="true" className="face-slot"><span className="face-entrance"><RobotHead /></span></span>{" "}
-            <span className="greeting-words"><HeadingWords>Zaheer.</HeadingWords></span>
+            <span className="greeting-words name-signature">
+              <HeadingWords>Zaheer.</HeadingWords>
+              <svg className="name-stroke" viewBox="0 0 240 16" aria-hidden="true" shapeRendering="crispEdges">
+                <path d="M0 12h7V9h15V7h22V5h30V3h40V1h64v2h28v2h16v3h-28V7h-62v1H94v2H56v2H22v2H0z" />
+                <path d="M150 11h26V9h36V8h16v2h9v3h-36v-1h-51z" />
+              </svg>
+            </span>
           </h1>
           <Reveal>
             <p className="greeting-bio"><span>I’m a CSIT student building</span> <strong><Code weight="bold"/> <span>Python apps</span></strong> <span>and</span> <strong><Brain weight="duotone"/> <span>ML models.</span></strong><br className="desktop-break" /> <span>I use</span> <strong><Sparkle weight="fill"/> <span>AI</span></strong> <span>from the first sketch to the last bug fix.</span></p>

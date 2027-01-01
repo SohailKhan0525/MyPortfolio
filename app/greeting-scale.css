@@ -1,0 +1,158 @@
+/* A bold signature and roomy actions, on the same grid as the two landscapes. */
+.studio-site .site-header {
+  min-height: clamp(82px, 7vw, 102px);
+  padding-block: 16px;
+}
+.studio-site .site-header .brand {
+  font-size: clamp(18px, 1.55vw, 23px);
+  letter-spacing: -.053em;
+  gap: 10px;
+  white-space: nowrap;
+}
+.studio-site .site-header .brand-mark {
+  --brand-art-size: 64px;
+  height: 48px;
+  width: 39px;
+  flex-basis: 39px;
+}
+.studio-site .site-header .studio-header-contact {
+  min-height: clamp(48px, 3.95vw, 58px);
+  padding: 0 clamp(19px, 1.78vw, 28px);
+  font-size: clamp(16px, 1.3vw, 20px);
+  gap: 12px;
+  white-space: nowrap;
+}
+.studio-header-contact svg { width: 1.1em; height: 1.1em; }
+@media (min-width: 64.001rem) {
+  .studio-site .site-header .navigation-surface { gap: clamp(0px, 3vw - 30px, 22px); }
+  .studio-site .site-header .nav-link {
+    padding: 12px clamp(8px, .74vw, 12px);
+    font-size: clamp(16px, 1.32vw, 20px);
+    white-space: nowrap;
+  }
+  .site-header .nav-current { height: 3px; border-radius: 6px; }
+}
+.studio-site #intro {
+  padding: clamp(46px, 7.2svh, 112px) 16px clamp(62px, 10svh, 124px);
+}
+#intro .availability {
+  padding: 10px 19px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  gap: 12px;
+}
+#intro .availability i { width: 10px; height: 10px; }
+.studio-site #intro h1 {
+  font-size: min(10vw, 164px);
+  font-weight: 575;
+  letter-spacing: -.061em;
+  line-height: 1.02;
+  margin: clamp(42px, 4.1vw, 72px) auto clamp(36px, 3.2vw, 60px);
+}
+#intro .name-signature { position: relative; }
+#intro .name-stroke {
+  position: absolute;
+  bottom: -.086em;
+  left: .035em;
+  width: 91%;
+  overflow: visible;
+  fill: #ffca27;
+  translate: calc(-1 * var(--robot-offset)) 0;
+  pointer-events: none;
+}
+#intro .name-stroke path { transform-box: fill-box; transform-origin: left center; }
+#intro .face-slot { width: 1.36em; vertical-align: -.06em; }
+#intro h1 .pixel-art { width: min(8.2vw, 136px); height: min(7.5vw, 122px); }
+#intro h1 [data-illustration="hello"] { right: calc(100% + 1.65vw); }
+#intro h1 [data-illustration="glint"] { left: calc(100% + 1.65vw); }
+#intro .greeting-bio {
+  max-width: 42em;
+  font-size: clamp(19px, 1.82vw, 28px);
+  letter-spacing: -.035em;
+  line-height: 1.62;
+  font-weight: 420;
+}
+#intro .greeting-bio strong { font-weight: 620; }
+#intro .greeting-actions { margin-top: clamp(32px, 3vw, 48px); gap: 14px; }
+.studio-site #intro .action {
+  min-height: clamp(58px, 4.9vw, 76px);
+  font-size: clamp(18px, 1.44vw, 22px);
+  padding: 8px 1.45em;
+  gap: .68em;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  font-weight: 540;
+}
+#intro .action svg { font-size: 1.12em; }
+.studio-site #intro .action-ink { padding-right: .64em; gap: 1em; }
+.studio-site #intro .action-ink svg {
+  background: #ffce2f;
+  border-radius: 50%;
+  width: 2em;
+  height: 2em;
+  padding: .43em;
+  font-size: 1em;
+  color: #0c0c0c;
+}
+.studio-site #intro .action .copy-label > span { gap: .6em; }
+/* The same shaping metrics must apply to individual letters and to restored
+   text. Some of the sectional font shorthands reset kerning on the leaves. */
+.studio-site #top :is(h1, .greeting-bio, .section-title, .section-heading-copy p,
+  .process-story p, .send-note p, .terminal-tab, .project-explorer-name strong,
+  .ai-status, .ai-card-title > *, .activity-head h3, .activity-head p,
+  .learning-copy h3, .learning-copy p, .tool-shelf h3, .tool-shelf p,
+  .contact-email, .composer-foot > span, .studio-contact-form > p, .studio-contact-form h3) {
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-rendering: geometricPrecision;
+}
+.studio-site #top .section-pad h2.section-title { font-weight: 550; letter-spacing: -.058em; }
+@media (max-width: 40rem) {
+  .studio-site #top #process h2 { font-size: min(10.05vw, 52px); }
+}
+@media (max-width: 64rem) {
+  .studio-site .site-header .mobile-menu-button { width: 50px; height: 50px; }
+  .studio-site .site-header .navigation-link-label { font-size: clamp(27px, 4.45dvh, 44px); }
+  .studio-site .site-header .navigation-caption,
+  .studio-site .site-header .navigation-note { font-size: 15px; }
+  .studio-site .site-header .navigation-number { font-size: 14px; }
+  #intro .desktop-break { display: none; }
+  #intro .greeting-bio { max-width: 32em; }
+}
+@media (max-width: 40rem) {
+  .studio-site .site-header { min-height: 76px; padding-block: 12px; }
+  .studio-site .site-header .brand { font-size: clamp(15px, 4vw, 19px); gap: 5px; }
+  .studio-site .site-header .brand-mark { --brand-art-size: 56px; height: 42px; flex-basis: 32px; width: 32px; }
+  .studio-site .site-header .studio-header-contact { padding-inline: 15px; font-size: 15px; min-height: 46px; gap: 6px; }
+  .studio-site .site-header .mobile-menu-button { width: 46px; height: 46px; }
+  .studio-site #intro { padding: clamp(24px, 4.8svh, 50px) 12px clamp(44px, 8svh, 72px); }
+  #intro .availability { font-size: 15px; padding: 9px 16px; }
+  .studio-site #intro h1 {
+    --face-height: clamp(120px, 36vw, 180px);
+    font-size: min(14.8vw, 88px) !important;
+    letter-spacing: -.061em;
+    margin: 18px auto 30px;
+    padding-top: var(--face-height);
+  }
+  #intro h1 .face-slot { height: var(--face-height); width: calc(1.18 * var(--face-height)); }
+  #intro .face-slot .studio-head { width: 122%; height: 132%; }
+  #intro h1 .pixel-art { top: calc(.46 * var(--face-height)); width: min(19vw, 94px); height: min(17vw, 86px); }
+  #intro h1 [data-illustration="hello"] { right: calc(50% + min(23vw, 126px)); }
+  #intro h1 [data-illustration="glint"] { left: calc(50% + min(23vw, 126px)); }
+  #intro .name-stroke { translate: none; }
+  #intro .greeting-bio { font-size: clamp(17px, 4.75vw, 22px); max-width: 23em; line-height: 1.57; }
+  #intro .greeting-actions { margin-top: 28px; gap: 9px; }
+  .studio-site #intro .action { font-size: clamp(15px, 4.2vw, 18px); min-height: 55px; padding-inline: 1.1em; }
+  .studio-site #intro .action-ink { padding-right: .54em; gap: .6em; }
+}
+@media (max-width: 23.9rem) {
+  .studio-site .site-header .brand > span:last-child { display: inline; font-size: 18px; }
+  .studio-site .site-header .brand .full-name { display: none; }
+  #intro .greeting-actions { gap: 6px; }
+  .studio-site #intro .action { padding-inline: .9em; min-height: 50px; }
+  .studio-site #intro .action-ink { padding-right: .5em; gap: .38em; }
+}
+@media (max-width: 40rem) and (max-height: 660px) {
+  .studio-site #intro { padding-block: 18px 30px; }
+  .studio-site #intro h1 { --face-height: 110px; margin-block: 12px 21px; }
+  #intro .greeting-actions { margin-top: 18px; }
+}

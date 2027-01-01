@@ -1,0 +1,270 @@
+/* The résumé and the short reading pages share a type scale and pixel art. */
+.reader {
+  --reader-body: clamp(1.125rem, 1.45vw, 1.375rem);
+  --reader-button: clamp(1.0625rem, 1.3vw, 1.25rem);
+  color: var(--studio-ink);
+}
+
+.reader .reader-art {
+  display: block;
+  flex: none;
+  width: clamp(144px, 14vw, 212px);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.reader .reader-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media screen {
+  .reader :is(.button, .text-button) {
+    width: fit-content;
+    min-height: clamp(54px, 4.6vw, 66px);
+    gap: .55em;
+    font: 500 var(--reader-button)/1.2 var(--font-body);
+    letter-spacing: -.025em;
+    border-radius: 100px;
+    box-shadow: none;
+  }
+  .reader .button {
+    padding: .75em 1.5em;
+    border: none;
+    background: var(--studio-ink);
+    color: var(--studio-paper);
+    transition: background-color .18s, color .18s !important;
+  }
+  .reader .button-secondary {
+    background: rgb(var(--studio-ink-rgb) / .06);
+    color: var(--studio-ink);
+  }
+  .reader .button-primary:is(:hover, :focus-visible) {
+    background: #315fda;
+    color: #fff;
+  }
+  .reader .button-secondary:is(:hover, :focus-visible) {
+    background: #ffcd32;
+    color: #000;
+  }
+  .reader :is(a, button):focus-visible {
+    outline: 3px solid var(--studio-ink);
+    outline-offset: 5px;
+  }
+  .reader :is(.button, .text-button):is(:hover, :focus-visible) svg {
+    transform: none;
+  }
+  /* Keep type metrics stable while GSAP temporarily wraps individual glyphs. */
+  .reader :is(h1, h2, h3, .resume-heading p) {
+    font-kerning: none;
+    font-variant-ligatures: none;
+  }
+  .reader h1 {
+    color: inherit;
+    max-width: none;
+    font-size: clamp(4.5rem, 8.25vw, 8.25rem) !important;
+    font-weight: 500;
+    line-height: 1.02 !important;
+    letter-spacing: -.06em;
+    overflow-wrap: normal;
+    text-wrap: balance;
+  }
+
+  .reader.not-found {
+    width: min(91%, 1150px);
+    min-height: 100svh;
+    align-items: center;
+    padding-block: clamp(2.5rem, 7svh, 7rem);
+    text-align: center;
+  }
+  .reader.not-found .reader-art { margin-bottom: clamp(1.5rem, 3vw, 2.625rem); }
+  .reader[data-reader="missing"] h1 { max-width: 12ch; }
+  .reader.not-found p:not(.eyebrow) {
+    max-width: 38em;
+    margin: clamp(1.5rem, 2.8vw, 2.5rem) 0 clamp(2rem, 3.2vw, 3rem);
+    font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    line-height: 1.6;
+    letter-spacing: -.022em;
+    text-wrap: balance;
+  }
+  .reader.not-found .button {
+    align-self: center;
+    padding-inline: 1.6em;
+  }
+
+  .reader.resume-shell {
+    width: min(90%, 1240px);
+    padding-block: clamp(1rem, 2.8vw, 3.75rem) clamp(4rem, 8vw, 9rem);
+  }
+  .reader .resume-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24%;
+    grid-template-areas: "back actions" "name art";
+    align-items: center;
+    gap: clamp(3rem, 6vw, 6rem) 2rem;
+    margin-bottom: clamp(3rem, 5vw, 5.5rem);
+  }
+  .reader .resume-top .text-button {
+    grid-area: back;
+    padding: .75em 0;
+  }
+  .reader .resume-top .text-button:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .reader .resume-actions {
+    grid-area: actions;
+    justify-self: end;
+    gap: .75rem;
+    width: max-content;
+  }
+  .reader .resume-heading { grid-area: name; }
+  .reader .resume-top .reader-art {
+    grid-area: art;
+    justify-self: end;
+    width: min(100%, 252px);
+  }
+  .reader .resume-top h1 { font-size: clamp(3.25rem, 7vw, 6.5rem) !important; }
+  .reader .resume-top h1 + p {
+    margin-top: 1.15em;
+    max-width: 31em;
+    font-size: clamp(1.25rem, 1.85vw, 1.75rem);
+    letter-spacing: -.03em;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .reader .resume-sheet { border-color: var(--line-strong); }
+  .reader .resume-section {
+    grid-template-columns: minmax(0, 29fr) minmax(0, 71fr);
+    align-items: baseline;
+    padding-block: clamp(2.5rem, 4vw, 4rem);
+    border-color: var(--line-strong);
+  }
+  .reader .resume-section h2 {
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -.055em;
+    line-height: 1.1;
+  }
+  .reader .resume-item h3 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -.04em;
+  }
+  .reader .resume-section p {
+    font-size: var(--reader-body);
+    line-height: 1.6;
+    letter-spacing: -.018em;
+  }
+  .reader .resume-list { gap: 0; }
+  .reader .resume-item + .resume-item {
+    border-top: 1px solid var(--line);
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+  }
+  .reader .resume-item p { margin-top: .4em; }
+  .reader .resume-item .resume-meta {
+    font: 400 clamp(1rem, 1.32vw, 1.25rem)/1.55 var(--font-body) !important;
+    font-kerning: none !important;
+    font-variant-ligatures: none !important;
+  }
+  .reader .resume-skills { gap: .7rem; }
+  .reader .resume-skills > span {
+    padding: .58em 1.05em;
+    background: rgb(var(--studio-ink-rgb) / .055);
+    border: none;
+    border-radius: 100px;
+    font: 500 var(--reader-button)/1.35 var(--font-body);
+    font-kerning: none;
+    font-variant-ligatures: none;
+    letter-spacing: -.02em;
+  }
+  .reader .resume-skills > span span {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .reader .resume-links { gap: 1rem; }
+  .reader .resume-links a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+  }
+  .reader .resume-links a:is(:hover, :focus-visible) {
+    text-decoration-color: #337cf0;
+    text-decoration-thickness: 3px;
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  .reader .resume-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "back" "art" "name" "actions";
+    gap: 1.5rem;
+    text-align: center;
+  }
+  .reader .resume-top .reader-art {
+    width: clamp(132px, 32vw, 180px);
+    justify-self: center;
+  }
+  .reader .resume-top h1 { font-size: clamp(2.875rem, 12vw, 4.75rem) !important; }
+  .reader .resume-top h1 + p { margin: 1em auto 0; }
+  .reader .resume-actions {
+    max-width: 100%;
+    justify-self: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .reader .resume-actions .button { padding-inline: 1.18em; }
+  .reader .resume-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 2rem;
+  }
+  .reader .resume-section h2 { font-size: clamp(2.125rem, 8.7vw, 2.75rem); }
+  .reader .resume-links a {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (max-width: 35rem) {
+  .reader.not-found h1 { font-size: clamp(2.875rem, 13.7vw, 4.5rem) !important; }
+}
+
+@media screen and (max-height: 40rem) {
+  .reader.not-found { padding-block: 1.25rem; }
+  .reader.not-found .reader-art {
+    width: 112px;
+    margin-bottom: 1.25rem;
+  }
+  .reader.not-found p:not(.eyebrow) { margin-block: 1.25rem 1.5rem; }
+}
+
+/* A print dialog may open during an entrance, or before the user scrolls. */
+@media print {
+  .reader .reader-art { display: none; }
+  .reader, .reader * {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+    overflow: visible !important;
+  }
+  .reader .resume-top h1 { font-size: 32pt; }
+  .reader .resume-section { grid-template-columns: 7rem 1fr; gap: 1rem; }
+  .reader .resume-section h2 { font-size: 14pt; }
+  .reader .resume-item h3 { font-size: 12pt; line-height: 1.25; }
+  .reader .resume-section p { font-size: 10pt; line-height: 1.4; }
+  .reader .resume-list { gap: .75rem; }
+  .reader .resume-links a { overflow-wrap: anywhere; }
+  .reader :is(.motion-token, .motion-glyph) {
+    display: inline;
+    white-space: normal;
+    padding: 0;
+    border: 0;
+    font: inherit;
+  }
+}

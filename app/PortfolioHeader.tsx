@@ -228,7 +228,7 @@ export default function PortfolioHeader() {
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     }}>
     <Link href="#top" className="brand" aria-label="Mohd Zaheer Uddin — home" data-sound onClick={() => closeMenu()}>
-      <BrandMark /><span>Mohd Zaheer Uddin</span>
+      <BrandMark /><span><span className="full-name">Mohd </span>Zaheer<span className="full-name"> Uddin</span></span>
     </Link>
     <div ref={layerRef} className="navigation-layer">
       <div className="navigation-shade" aria-hidden="true" onClick={() => closeMenu(true)} />

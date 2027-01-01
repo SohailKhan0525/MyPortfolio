@@ -41,9 +41,6 @@
 .project-explorer .project-explorer-illustration { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; min-width: 0; margin: 28px 0 24px; padding: 18px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .project-explorer .project-explorer-illustration > svg { display: block; grid-column: 1 / -1; width: 100%; height: auto; overflow: visible; }
 .project-explorer .project-explorer-illustration > figcaption { grid-column: 1; grid-row: 2; min-width: 0; margin: 0; padding: 12px 0; color: var(--muted); font: 400 10px/1.5 var(--font-code); }
-.project-explorer .project-explorer-illustration .illustration-playback,
-.project-explorer .project-explorer-illustration .illustration-static { grid-column: 2; grid-row: 2; justify-self: end; min-height: 44px; margin: 0; }
-.project-explorer .project-explorer-illustration .illustration-static { display: flex; align-items: center; }
 .project-explorer .project-explorer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .project-explorer .project-explorer-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; padding: 13px 18px; border: 1px solid transparent; border-radius: 0; font: 500 13px/1.4 var(--font-body); text-decoration: none; touch-action: manipulation; }
 .project-explorer .project-explorer-link-primary { color: var(--bg); background: var(--text); border-color: var(--text); flex: 1; }
@@ -91,8 +88,6 @@
   .project-explorer .project-explorer-description { font-size: 14px; }
   .project-explorer .project-explorer-meta { font-size: 10px; }
   .project-explorer .project-explorer-illustration > figcaption { grid-column: 1; grid-row: 2; padding-block: 8px 0; }
-  .project-explorer .project-explorer-illustration .illustration-playback,
-  .project-explorer .project-explorer-illustration .illustration-static { grid-column: 1; grid-row: 3; justify-self: start; }
   .project-explorer .project-explorer-link { padding-inline: 13px; gap: 10px; }
 }
 

@@ -59,9 +59,14 @@ const settle = async fn => { await act(async () => { fn(); }); gsap.ticker.sleep
 
 (async () => {
   try {
+    const controls = 'button, [role="button"], .illustration-static, .instrument-static';
+    const serverTrace = renderToString(React.createElement(DataInstrument));
+    assert(!serverTrace.includes('<button'), 'The trace has no playback control before hydration');
+    assert(serverTrace.includes('aria-describedby') && serverTrace.includes('instrument-description'));
     for (let index = 0; index < 7; index++) {
       const html = renderToString(React.createElement(ProjectIllustration, { index }));
       assert(html.includes('role="img"') && html.includes('aria-label='), 'Every study has a textual alternative');
+      assert(!html.includes('<button'), 'Each study renders without playback controls');
       assert(html.includes('data-draw-path'), 'Every project retains its original illustrative data path');
       assert(!html.includes('visibility:hidden'), 'The complete drawing is available before hydration');
     }
@@ -91,30 +96,43 @@ const settle = async fn => { await act(async () => { fn(); }); gsap.ticker.sleep
     assert(timelines().every(t => t.paused()), 'Hidden documents suspend all drawing timelines');
     await settle(() => { visible = true; document.dispatchEvent(new window.Event('visibilitychange')); });
     assert(timelines().every(t => !t.paused()), 'Returning to the visible page resumes owned animations');
-    await settle(() => document.querySelector('[aria-label="Pause project illustration animation"]').click());
-    const paused = timelines().find(t => t.paused());
-    assert(paused && paused.progress() === 1, 'User pause presents the complete diagram');
-    assert(document.querySelector('[aria-label="Resume project illustration animation"]'));
-    await settle(() => document.querySelector('[aria-label="Resume project illustration animation"]').click());
-    assert(timelines().every(t => !t.paused()), 'Resume starts another drawing sequence');
+    assert.equal(document.querySelectorAll(controls).length, 0, 'Playback is automatic without overlays');
+    // Suspend during the quiet part of the loop. Re-entry must preserve the
+    // time between cycles, avoiding a full restart on a small scroll reversal.
+    const traceTimeline = timelines().find(t => t.getChildren().some(tween => tween.targets().includes(trace)));
+    const quietTime = traceTimeline.duration() + 1;
+    traceTimeline.totalTime(quietTime);
+    await settle(() => intersect(originalSvg, false));
+    assert(traceTimeline.paused());
+    assert.equal(timelines().filter(t => !t.paused()).length, 1);
+    await settle(() => intersect(originalSvg, true));
+    assert(!traceTimeline.paused());
+    assert(Math.abs(traceTimeline.totalTime() - quietTime) < .1);
+    traceTimeline.totalTime(traceTimeline.duration() + traceTimeline.repeatDelay() + 1.25);
+    assert(+trace.style.opacity > 0 && +trace.style.opacity < 1, 'Visible drawing repeats automatically');
 
+    const oldObserver = [...observations].find(observer => observer.targets.has(originalSvg));
     const previous = new Set(timelines());
     await settle(() => root.render(children(5)));
-    assert.equal(timelines().length, 2, 'Changing projects removes the previous timeline');
+    assert.equal(oldObserver.targets.size, 0, 'Replaced studies stop watching the SVG');
+    oldObserver.callback([{ target: originalSvg, isIntersecting: true }]);
+    assert.equal(timelines().length, 2, 'Changing projects removes the previous timeline, even with queued entries');
     assert(timelines().filter(t => previous.has(t)).length === 1, 'The hero timeline persists while the project changes');
     assert(document.querySelector('.project-drawing').getAttribute('aria-label').includes('vault'));
+    await settle(() => intersect(document.querySelector('.project-drawing'), true));
+    assert(timelines().every(t => !t.paused()), 'The replacement starts automatically on entry');
     await settle(() => intersect(document.querySelector('.project-drawing'), false));
     assert(timelines().some(t => t.paused()), 'Leaving the viewport suspends the corresponding drawing');
 
     await settle(() => { reduced = true; root.render(children(5)); });
     assert.equal(timelines().length, 0, 'Live reduced motion removes timelines, including delayed repeats');
-    assert.equal(document.querySelectorAll('.illustration-static, .instrument-static').length, 2);
+    assert.equal(document.querySelectorAll(controls).length, 0, 'No overlays in the static state');
     assert(!document.querySelector('[data-draw-path]').hasAttribute('transform'), 'GSAP restores the complete plot');
     assert(!document.querySelector('[data-draw-vault]').style.transform, 'GSAP context restores the untransformed model');
     await settle(() => root.unmount());
     assert.equal(observations.size, 0, 'Observers disconnect on unmount');
     assert.equal(timelines().length, 0, 'No orphan GSAP timelines remain');
-    console.log('PASS: all seven SVG study alternatives, SSR-visible artwork, GSAP plot progression, viewport/visibility pause, user pause/resume, project replacement, reduced-motion cleanup, and unmount ownership.');
+    console.log('PASS: all seven SVG study alternatives, SSR-visible artwork, GSAP plot progression, viewport/visibility pause, control-free automatic repeats, project replacement, reduced-motion cleanup, and unmount ownership.');
   } finally {
     Module._load = originalLoad;
     gsap.globalTimeline.clear();

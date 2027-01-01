@@ -333,6 +333,286 @@
           ]
         }
       ]
+    },
+    {
+      "path": "/resume",
+      "kind": "utility",
+      "depth_exception": "A printable résumé with all existing sections.",
+      "sections": [
+        {
+          "id": "résumé",
+          "purpose": "Identify Zaheer and make the two primary actions accessible",
+          "selector": ".resume-top",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Route entry",
+          "start_state": "Name lifted through a stagger with actions tucked in",
+          "end_state": "Readable identity with print, GitHub and return links",
+          "scroll_linked": false,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "reader-art",
+          "purpose": "Identify the page by its original illustration",
+          "selector": ".reader-art",
+          "engine": "gsap",
+          "recipe": "layered-entrance",
+          "family": "layered-entrance",
+          "trigger": "Route entry",
+          "start_state": "Small shadow, lifted planes and glints at 16%",
+          "end_state": "Seven aligned layers with glints in place",
+          "scroll_linked": false,
+          "animation_source": "app/template.tsx",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "profile",
+          "purpose": "Read the profile and internship goals",
+          "selector": ".resume-section:nth-child(1)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "projects",
+          "purpose": "Compare the seven projects and stacks",
+          "selector": ".resume-section:nth-child(2)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "ai-work",
+          "purpose": "Review the active tool and two abandoned experiments",
+          "selector": ".resume-section:nth-child(3)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "skills",
+          "purpose": "Scan the skills and tools",
+          "selector": ".resume-section:nth-child(4)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "learning",
+          "purpose": "Trace the areas of study",
+          "selector": ".resume-section:nth-child(5)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "links",
+          "purpose": "Open the provided professional or email destination",
+          "selector": ".resume-section:nth-child(6)",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Title and individual rows enter the viewport",
+          "start_state": "Letters, words and entries approach at different rates",
+          "end_state": "Original typography and links, fully visible in print",
+          "scroll_linked": true,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "kind": "utility",
+      "depth_exception": "A focused message and a direct route back to the portfolio.",
+      "sections": [
+        {
+          "id": "reader-art",
+          "purpose": "Identify the page by its original illustration",
+          "selector": ".reader-art",
+          "engine": "gsap",
+          "recipe": "layered-entrance",
+          "family": "layered-entrance",
+          "trigger": "Route entry",
+          "start_state": "Small shadow, lifted planes and glints at 16%",
+          "end_state": "Seven aligned layers with glints in place",
+          "scroll_linked": false,
+          "animation_source": "app/template.tsx",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "privacy",
+          "purpose": "Read the privacy policy",
+          "selector": "main[data-reader=\"privacy\"]",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Route entry",
+          "start_state": "Title letters lead the paragraph and button",
+          "end_state": "Intact copy and a working home link",
+          "scroll_linked": false,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/terms",
+      "kind": "utility",
+      "depth_exception": "A focused message and a direct route back to the portfolio.",
+      "sections": [
+        {
+          "id": "reader-art",
+          "purpose": "Identify the page by its original illustration",
+          "selector": ".reader-art",
+          "engine": "gsap",
+          "recipe": "layered-entrance",
+          "family": "layered-entrance",
+          "trigger": "Route entry",
+          "start_state": "Small shadow, lifted planes and glints at 16%",
+          "end_state": "Seven aligned layers with glints in place",
+          "scroll_linked": false,
+          "animation_source": "app/template.tsx",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "terms",
+          "purpose": "Read the portfolio terms",
+          "selector": "main[data-reader=\"terms\"]",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Route entry",
+          "start_state": "Title letters lead the paragraph and button",
+          "end_state": "Intact copy and a working home link",
+          "scroll_linked": false,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/404",
+      "kind": "utility",
+      "depth_exception": "A focused message and a direct route back to the portfolio.",
+      "sections": [
+        {
+          "id": "reader-art",
+          "purpose": "Identify the page by its original illustration",
+          "selector": ".reader-art",
+          "engine": "gsap",
+          "recipe": "layered-entrance",
+          "family": "layered-entrance",
+          "trigger": "Route entry",
+          "start_state": "Small shadow, lifted planes and glints at 16%",
+          "end_state": "Seven aligned layers with glints in place",
+          "scroll_linked": false,
+          "animation_source": "app/template.tsx",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        },
+        {
+          "id": "missing",
+          "purpose": "Find a way home after a missing URL",
+          "selector": "main[data-reader=\"missing\"]",
+          "engine": "gsap",
+          "recipe": "reader-entrance",
+          "family": "reader-entrance",
+          "trigger": "Route entry",
+          "start_state": "Title letters lead the paragraph and button",
+          "end_state": "Intact copy and a working home link",
+          "scroll_linked": false,
+          "animation_source": "app/content-motion.ts",
+          "mobile": "Shorter travel, visible focus, responsive type and full-width reading column.",
+          "reduced_motion": "Full motion by request. The server returns complete readable content.",
+          "runtime_evidence": [
+            "verification.md"
+          ]
+        }
+      ]
     }
   ],
   "illustrations": [
@@ -343,7 +623,16 @@
       "controls": false,
       "mode": "scroll",
       "reduced_motion": "Full motion requested. Text and actions stay in HTML independently of the artwork."
+    },
+    {
+      "id": "reader-art",
+      "source": "app/ReaderArt.tsx",
+      "description": "An original pixel document, lock, agreement or missing-page illustration assembles in seven pieces, finishing with three glints.",
+      "controls": false,
+      "mode": "finite",
+      "duration_seconds": 1.15,
+      "reduced_motion": "Full motion by request. The drawing is decorative and separate from the heading."
     }
   ],
-  "scope_notes": "The home content defines 2,000 GSAP entrance tweens on 1,000 distinct text, control, card and icon targets. Each has separate motion and opacity timing. Scroll-linked transitions, the procedural robot, interactive timelines and dynamic stats are additional. The eight canvas illustrations retain their separate 2,000 tweens. Full motion stays enabled at the owner’s request."
+  "scope_notes": "The five public screens provide 5,000 content entrance tweens on 2,500 distinct text, link, field, panel and icon targets. Each pairs motion and opacity with independent timing. The home page accounts for 3,104, the résumé 1,656, privacy 120, terms 46 and missing pages 74. Illustrations, hovers, dynamic metrics, the WebGL head, interactions and scroll-linked transitions are separate. Each entrance runs on demand and may be skipped by a jump or focus."
 }

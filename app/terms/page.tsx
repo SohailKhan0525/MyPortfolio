@@ -1,5 +1,9 @@
-import Link from "next/link";
+import ReaderPage from "../ReaderPage";
 
 export default function TermsPage() {
-  return <main className="not-found"><h1>Terms</h1><p>All portfolio content is provided for informational purposes. Project trademarks and logos belong to their respective owners.</p><Link className="button button-primary" href="/">Back to portfolio</Link></main>;
+  return (
+    <ReaderPage page="terms" title="Terms">
+      All portfolio content is provided for informational purposes. Project trademarks and logos belong to their respective owners.
+    </ReaderPage>
+  );
 }

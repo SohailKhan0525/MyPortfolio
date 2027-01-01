@@ -164,7 +164,7 @@ export default function ProjectDisclosures({ items }: { items: readonly ProjectR
                 <Accordion.Trigger className="ai-card-head" data-sound aria-controls={bodyId}>
                   <span className="ai-card-index">0{index + 1}<span aria-hidden="true"> / 03</span></span>
                   <span className="ai-card-title"><small>{item.tag}</small><strong>{item.name}</strong></span>
-                  <span className={`ai-status status-${item.id}`}>{item.status}</span>
+                  <span className={`ai-status status-${item.id}`}><span>{item.status}</span></span>
                   <span className="ai-caret" aria-hidden="true"><CaretDown size={18} /></span>
                 </Accordion.Trigger>
               </Accordion.Header>

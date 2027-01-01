@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./globals.css";
 import "./enhancements.css";
 import "./interaction-fixes.css";
@@ -22,6 +24,9 @@ import "./white-studio.css";
 import "./theme-polish.css";
 import "./meadow.css";
 import "./interaction-motion.css";
+import "./content-scale.css";
+import "./reader-scale.css";
+import "./greeting-scale.css";
 import PortfolioCursor from "./PortfolioCursor";
 import ThemeSync from "./ThemeSync";
 

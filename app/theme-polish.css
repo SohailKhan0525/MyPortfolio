@@ -55,9 +55,8 @@ html[data-theme="dark"] .studio-site #contact { box-shadow:var(--panel-shadow); 
 .studio-site .activity-stats strong .metric-accessible { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
 .studio-site #about .about-grid .activity-card { border-radius:24px; }
 @media(max-width:900px){.studio-site .studio-hero .robot-caption{bottom:10px}}
-/* Calm, consistent controls: the target stays still, only the icon moves. */
+/* Only transition colors here. GSAP owns the entrance transforms. */
 .studio-site :is(.button,.text-button,.terminal-chip,.terminal-submit,.project-explorer-link),.resume-shell .button,.not-found .button {
-  transform:none!important;
   transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
 }
 .studio-site .button-primary,.studio-site .project-explorer .project-explorer-link-primary {

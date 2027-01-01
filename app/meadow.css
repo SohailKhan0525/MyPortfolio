@@ -271,7 +271,7 @@
   border: 0;
   max-width: none;
 }
-#process :is(.instrument-title, .instrument-replay, .instrument-labels span) { color: var(--studio-ink); font-size: 13px; }
+#process :is(.instrument-title, .instrument-labels span) { color: var(--studio-ink); font-size: 13px; }
 #ai-era .ai-project-stack { max-width: 940px; margin-inline: auto; }
 #ai-era .ai-project-stack > .ai-card { margin: 0 0 14px; }
 .studio-site #ai-era .ai-project-stack .ai-card-shell {
@@ -393,7 +393,7 @@
   #desk :is(.terminal-tab,.terminal-status,.terminal-chip,.terminal-help > span) { font-size: 11px; }
   #desk .terminal-quick .terminal-chip { font-size: 12px; padding: 7px 8px !important; }
   #desk .terminal-input { font-size: 16px; }
-  #process :is(.instrument-title,.instrument-replay,.instrument-labels span) { font-size: 11px; }
+  #process :is(.instrument-title,.instrument-labels span) { font-size: 11px; }
   #ai-era .ai-project-stack .ai-card-head { grid-template-columns: minmax(0,1fr) 32px; gap: 10px; padding: 20px; }
   #ai-era .ai-project-stack .ai-card-title { grid-column: 1; grid-row: 1; }
   #ai-era .ai-project-stack .ai-caret { grid-column: 2; grid-row: 1 / 3; }

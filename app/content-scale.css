@@ -1,0 +1,208 @@
+/* Keep one type and touch scale through the home page, including the two
+   landscape windows. The greeting and the standalone pages set their own. */
+.studio-site :is(#desk, #process, #work, #ai-era, #about, #journey, #skills, #contact, #analytics, #portfolio-footer) {
+  --headline: clamp(44px, 5vw + 17px, 90px);
+  --read: clamp(17px, 1vw + 8px, 22px);
+  --detail: clamp(15px, .65vw + 10px, 19px);
+  --caption: clamp(13px, .48vw + 10px, 16px);
+  --action-size: clamp(16px, .6vw + 11px, 20px);
+  --action-height: clamp(52px, 4.4vw, 64px);
+  --space: clamp(56px, 6.6vw, 106px);
+}
+.studio-site #top .section-pad:not(#contact) {
+  width: min(calc(100% - 2 * var(--gutter)), 1248px);
+}
+.studio-site #top .section-heading { gap: clamp(18px, 1.65vw, 26px); }
+.studio-site #top .section-heading-copy p { max-width: 47ch; text-wrap: balance; }
+.studio-site #top :is(#process, #about, #work, #ai-era, #journey, #contact) .pixel-art {
+  width: clamp(94px, 9.4vw, 146px);
+  height: clamp(82px, 8.2vw, 128px);
+}
+.studio-site #top #contact .pixel-art { width: clamp(120px, 11.7vw, 178px); }
+
+.studio-site #work .project-explorer-link,
+.studio-site #contact .social-actions .action,
+.studio-site #contact .studio-contact-form .button,
+.studio-site #about .activity-card .button {
+  font-size: var(--action-size);
+  min-height: var(--action-height);
+  padding: 10px clamp(18px, 2vw, 32px);
+  gap: 10px;
+  border-radius: 100px;
+}
+#top :is(.project-explorer-link, .story-link, .social-actions .action, .studio-contact-form .button, .activity-head .button) svg {
+  width: 1.18em;
+  height: 1.18em;
+  flex: none;
+}
+
+/* Leave the transcript scrollable while the command row and shortcuts grow. */
+#desk .shell-window, #contact .note-window { width: min(100%, 830px); }
+#desk .terminal-top { min-height: clamp(54px, 4.8vw, 68px); }
+#desk .hero-terminal-real .terminal-screen {
+  min-height: 0;
+  max-height: none;
+  grid-template-rows: repeat(4, auto);
+  padding: clamp(16px, 2.1vw, 32px) clamp(12px, 2vw, 32px) 0 !important;
+}
+#desk .terminal-boot, #desk .terminal-line, #desk .terminal-prompt {
+  font-size: clamp(13.5px, .7vw + 9px, 18px);
+  line-height: 1.65;
+}
+#desk .terminal-history {
+  min-height: 132px;
+  max-height: 11rem !important;
+  align-content: start;
+}
+#desk .terminal-input { font-size: clamp(16px, 1.3vw, 18px) !important; }
+#desk .terminal-submit { flex-basis: 48px; width: 48px; height: 48px; }
+#desk .terminal-submit svg { width: 22px; height: 22px; }
+#desk :is(.terminal-tab, .terminal-status, .terminal-help > span) { font-size: var(--caption); }
+#desk .terminal-help > span { text-align: center; line-height: 2; text-wrap: balance; }
+#desk .terminal-quick .terminal-chip {
+  min-height: clamp(44px, 3.6vw, 50px) !important;
+  min-width: 44px;
+  font-size: var(--caption) !important;
+  padding: 8px clamp(8px, 1.2vw, 18px) !important;
+}
+#process .story-link { min-height: 48px; font-size: var(--action-size); }
+#process :is(.instrument-title, .instrument-labels span) { font-size: var(--caption); }
+#process .instrument-heading { margin-bottom: 12px; }
+
+/* The filter pill measures the live button bounds. Keep the three labels
+   on one row, with room for the long middle label on narrow screens. */
+.studio-site #work .project-explorer { --work-size: clamp(17px, 1vw + 6px, 20px); }
+.studio-site #work .project-explorer-filter {
+  font-size: var(--action-size);
+  padding-inline: clamp(12px, 1.5vw, 24px);
+  min-height: calc(var(--action-height) - 6px);
+}
+.studio-site #work .project-explorer-filter span,
+.studio-site #work .project-explorer-stack li,
+.studio-site #work .project-explorer-meta { font-size: var(--caption); }
+.studio-site #work .project-explorer-pagination { font-size: var(--detail); }
+.studio-site #work .project-explorer-pagination button {
+  width: var(--action-height);
+  height: var(--action-height);
+}
+#work .project-explorer-pagination svg { width: 23px; height: 23px; }
+.studio-site #work .project-explorer-option { min-height: clamp(74px, 6.3vw, 90px); }
+#work .project-explorer-icon { width: 29px; height: 29px; }
+.studio-site #work .project-explorer-detail h3 { font-size: clamp(36px, 3.8vw, 58px); }
+.studio-site #work .project-explorer-meta .project-repo { font-size: clamp(13px, 1vw, 15px); }
+.studio-site #work .project-explorer-description { font-size: var(--read); }
+.studio-site #work .project-explorer-stack { margin-top: 18px; }
+.studio-site #work .project-drawing { max-width: 640px; }
+.studio-site #work .project-explorer-actions { gap: 12px; }
+
+#ai-era .ai-project-stack { max-width: 1072px; }
+#ai-era .ai-project-stack .ai-card-head { grid-template-columns: minmax(0, 1fr) auto 46px; }
+#ai-era .ai-card .ai-caret { width: 46px; height: 46px; }
+#ai-era .ai-caret svg { width: 22px; height: 22px; }
+#ai-era .ai-card-title strong { font-size: clamp(28px, 3vw, 46px); }
+#ai-era .ai-card-title small, #ai-era .ai-why-label,
+.studio-site #ai-era .ai-card .ai-status,
+.studio-site #ai-era .ai-project-stack .stack-row span { font-size: var(--caption); }
+#ai-era .ai-project-stack .ai-status { max-width: none; }
+#ai-era .ai-project-diagram text { font: 500 14px var(--font-body); }
+#ai-era :is(.ai-project-description, .ai-why p) { font-size: clamp(17px, 1vw + 6px, 20px); }
+#about .about-copy { gap: 24px; }
+#about .activity-head h3 { font-size: clamp(28px, 2.6vw, 38px); }
+#about .activity-card p { font-size: var(--detail); line-height: 1.5; }
+#about .activity-stats strong { font-size: clamp(25px, 2.75vw, 42px); }
+#about .activity-stats > div > span, #about .activity-legend { font-size: var(--caption); line-height: 1.45; }
+
+/* A single line through the centres of the numbered stops, on either axis. */
+#journey .learning-node { font-size: var(--caption); }
+#journey .learning-copy h3, #skills .tool-shelf h3 {
+  font-size: clamp(22px, 1.5vw + 6px, 29px);
+  line-height: 1.2;
+}
+#journey .learning-copy p, #skills .tool-shelf p {
+  font-size: clamp(17px, .85vw + 8px, 20px);
+  line-height: 1.48;
+}
+#skills .tool-shelf { max-width: 1180px; row-gap: clamp(32px, 4vw, 62px); }
+#skills .tool-shelf svg { width: clamp(44px, 4vw, 58px); height: auto; }
+#skills .tool-shelf article { gap: clamp(14px, 1.5vw, 24px); }
+#skills .tool-shelf h3, #skills .tool-shelf p { margin: 0; }
+#skills .tool-shelf p { margin-top: 6px; }
+
+.studio-site #top #contact .send-note h2 { font-size: clamp(60px, 9vw, 132px); }
+#contact .contact-email { font-size: clamp(18px, 1.8vw, 26px); margin-top: 14px; }
+#contact .studio-contact-form h3, #analytics .vs-head h3 {
+  font-size: clamp(27px, 3vw, 44px);
+  letter-spacing: -.04em;
+}
+#contact .studio-contact-form :is(label, input, textarea),
+#contact .studio-contact-form > p { font-size: var(--action-size); }
+#contact .studio-contact-form input { min-height: var(--action-height); }
+#contact .composer-fields small, #contact .composer-foot > span { font-size: var(--caption); }
+#contact .composer-foot .button { flex-shrink: 0; }
+
+#analytics .vs-stat { padding: clamp(16px, 1.6vw, 28px); }
+#analytics .vs-stat strong { font-size: clamp(44px, 4vw, 68px); }
+#analytics .vs-stat > span { font-size: var(--detail); }
+#analytics :is(.vs-updated, .vs-axis, .vs-stat small) { font-size: var(--caption); }
+#analytics .vs-bars { height: clamp(130px, 13vw, 220px); }
+#portfolio-footer .footer-brand strong { font-size: var(--read); }
+#portfolio-footer .footer-brand > div > span, #portfolio-footer .footer-bottom { font-size: var(--caption); }
+.studio-site #portfolio-footer .footer-links a, #portfolio-footer .footer-back-top,
+#portfolio-footer .footer-theme-control { font-size: var(--action-size); }
+#portfolio-footer .footer-links a, #portfolio-footer .footer-back-top { min-height: 48px; }
+#portfolio-footer .footer-theme-switch { min-height: var(--action-height); }
+#portfolio-footer .theme-sound-button { width: var(--action-height); height: var(--action-height); }
+
+@media (width > 60rem) {
+  #journey .learning-stops { gap: clamp(14px, 1.6vw, 26px); }
+  #journey .learning-stop { padding-right: 0; display: flex; flex-direction: column; }
+  #journey .learning-copy { flex: 1; display: flex; flex-direction: column; }
+  #journey .learning-copy h3 { max-width: 12ch; }
+  #journey .learning-copy p { margin-bottom: 24px; }
+  #journey .learning-step-rule { margin-top: auto; }
+  #journey .learning-node { width: 56px; height: 56px; }
+  #journey .learning-seam-horizontal { top: 48px; left: 28px; right: calc(25% - 28px); }
+}
+@media (width <= 60rem) {
+  .studio-site #work .project-explorer-list > li { flex-basis: min(272px, 81%); }
+  #journey .learning-copy p { max-width: none; }
+}
+@media (width <= 44rem) {
+  .studio-site #work .project-explorer-filters { flex-wrap: nowrap; }
+  .studio-site #work .project-explorer-filter {
+    padding-inline: 4px;
+    font-size: clamp(14px, 4vw, 16px);
+    min-height: 48px;
+    line-height: 1.18;
+  }
+  .studio-site #work .project-explorer-filter span { display: none; }
+  #contact .composer-foot { flex-direction: column; align-items: stretch; gap: 16px; }
+  #contact .composer-foot > span { max-width: none; }
+}
+@media (width <= 40rem) {
+  .studio-site #top .section-pad { --headline: clamp(37px, 10.6vw, 52px); }
+  #desk .terminal-quick .terminal-chip { padding-inline: 5px !important; }
+  #ai-era .ai-project-diagram text { font-size: 15px; letter-spacing: -.025em; }
+  #desk .terminal-top :is(.terminal-tab, .terminal-status) { font-size: clamp(11px, 3.25vw, 13px); }
+  #ai-era .ai-project-stack .ai-card-head { grid-template-columns: minmax(0, 1fr) 40px; }
+  #ai-era .ai-card .ai-caret { width: 40px; height: 40px; }
+  #ai-era .ai-card-body-inner { row-gap: 16px; }
+  #journey .learning-copy { padding: 20px 16px; }
+  #analytics .vs-axis { gap: 10px; font-size: 12px; }
+  #analytics .vs-axis span:last-child { text-align: right; }
+}
+@media (width <= 30rem) {
+  #contact .social-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #contact .social-actions button { grid-column: 1 / -1; }
+  .studio-site #work .project-explorer-link { flex: 1 0 auto; padding-inline: 12px; gap: 6px; }
+}
+@media (width <= 26rem) {
+  #desk .terminal-quick .terminal-chip { flex: 1 1 27%; }
+}
+@media (width <= 24rem) {
+  #desk .terminal-boot { font-size: clamp(12px, 3.75vw, 13.5px); }
+  #about .activity-stats { grid-template-columns: minmax(0, 1fr); }
+  #about .activity-stats > div { display: flex; align-items: center; justify-content: space-between; padding: 12px; }
+  #about .activity-stats > div > span { margin: 0; }
+  .studio-site #work .project-explorer-link { flex-basis: 100%; }
+}

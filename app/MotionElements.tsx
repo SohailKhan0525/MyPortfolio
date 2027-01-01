@@ -36,6 +36,21 @@ export function MotionSection({ children, ...props }: ComponentPropsWithoutRef<"
     const title = section.querySelector<HTMLElement>("h1, h2");
     if (title) {
       const hero = section.id === "intro";
+      if (hero) {
+        gsap.from(title.querySelectorAll(".name-stroke path"), {
+          scaleX: 0, transformOrigin: "left center", stagger: .16, delay: .52,
+          duration: .58, ease: "expo.inOut",
+        });
+        // Only the outer strips move on scroll. The letter and button
+        // entrances remain independent of this reversible transition.
+        gsap.timeline({
+          scrollTrigger: { trigger: section, start: 0, end: "bottom 95px", scrub: .19 },
+          defaults: { ease: "power1.in", duration: .46 },
+        })
+          .to(section.querySelector(".availability-wrap"), { y: -distance * 1.2, opacity: .2 }, 0)
+          .to(section.querySelector(".greeting-bio"), { y: -distance * .85, opacity: .42 }, .36)
+          .to(section.querySelector(".greeting-actions"), { y: -distance * .35, opacity: .65 }, .54);
+      }
       const words = title.querySelectorAll(hero ? ".greeting-words" : "[data-word]");
       gsap.to(words, {
         x: (i: number) => hero ? (i ? distance : -distance) : 0,

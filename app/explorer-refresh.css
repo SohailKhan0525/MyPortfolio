@@ -173,14 +173,6 @@ html[data-theme="dark"] .studio-site #work .project-card-surface {
 }
 .studio-site #work .project-drawing [data-draw-arrive] circle { fill: var(--work-yellow); }
 .studio-site #work .project-drawing [data-draw-path] { stroke: var(--work-green); stroke-width: 3; }
-.studio-site #work .project-explorer-illustration :is(.illustration-playback,.illustration-static) {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  justify-self: center;
-  color: var(--work-ink);
-  font-size: 14px;
-  opacity: .8;
-}
 .studio-site #work .project-explorer-actions { gap: 10px; }
 .studio-site #work .project-explorer-link {
   min-height: 46px;
@@ -207,7 +199,6 @@ html[data-theme="dark"] .studio-site #work .project-card-surface {
     border-color: var(--line-strong);
   }
   .studio-site #work .project-explorer-option:hover .project-explorer-arrow { opacity: .65; }
-  .studio-site #work .illustration-playback:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 @media (max-width:60rem) {
   .studio-site #work .project-explorer-list { gap: 8px; padding: 0 0 4px; }

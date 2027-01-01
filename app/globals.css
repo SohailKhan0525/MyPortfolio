@@ -3,8 +3,7 @@
  * Scope: original layout, palette, terminal, routes and data calls retained.
  * Verification: static checks and browser review recorded in docs/hallmark-polish.md. */
 /* Hallmark · dropped onClick={() => setActive(i)} · extended the same project selection handler with narrow-screen scrolling; setActive(i) and every project remain */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap');
-:root{--font-body:Geist,sans-serif;--font-code:"Geist Mono",monospace;--legacy-ink-1:rgba(255,255,255,.02);--legacy-ink-2:#fff;--legacy-ink-3:#171717;--legacy-ink-4:#ddd;--legacy-ink-5:#333;--legacy-ink-6:rgba(255,255,255,.07);--legacy-ink-7:rgba(255,255,255,.025);--legacy-ink-8:rgba(255,255,255,.018);}
+:root{--font-body:"Geist Variable",Arial,sans-serif;--font-code:"Geist Mono Variable",monospace;--legacy-ink-1:rgba(255,255,255,.02);--legacy-ink-2:#fff;--legacy-ink-3:#171717;--legacy-ink-4:#ddd;--legacy-ink-5:#333;--legacy-ink-6:rgba(255,255,255,.07);--legacy-ink-7:rgba(255,255,255,.025);--legacy-ink-8:rgba(255,255,255,.018);}
 
 :root{--bg:#080808;--surface:#181818;--surface-2:#1f1f1f;--surface-3:#272727;--text:#f5f5f5;--muted:#9b9b9b;--line:rgba(255,255,255,.11);--line-strong:rgba(255,255,255,.2);--accent:#9b9b9b;--shadow:rgba(0,0,0,.34);--header-bg:rgba(0,0,0,.72)}
 html[data-theme="light"]{--bg:#f4f4f2;--surface:#fafafa;--surface-2:#ededeb;--surface-3:#e2e2df;--text:#171717;--muted:#666;--line:rgba(0,0,0,.11);--line-strong:rgba(0,0,0,.2);--accent:#666;--shadow:rgba(0,0,0,.14);--header-bg:rgba(244,244,242,.78)}

@@ -1,12 +1,9 @@
-import Link from "next/link";
+import ReaderPage from "./ReaderPage";
 
 export default function NotFound() {
   return (
-    <main className="not-found">
-
-      <h1>That page does not exist.</h1>
-      <p>The portfolio is still here. Use the link below to return to the main page.</p>
-      <Link className="button button-primary" href="/">Back to portfolio</Link>
-    </main>
+    <ReaderPage page="missing" title="That page does not exist.">
+      The portfolio is still here. Use the link below to return to the main page.
+    </ReaderPage>
   );
 }

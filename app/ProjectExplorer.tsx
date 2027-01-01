@@ -76,8 +76,7 @@ export default function ProjectExplorer({ projects }: { projects: readonly Proje
     return () => { gsap.killTweensOf(fill); };
   }, [visibleIndex, visible.length, ready, reduced]);
 
-  // Leave the hit areas and playback controls still. Touch readers see the
-  // repository name immediately instead of having to discover a hover state.
+  // Keep hit areas still and show the repository name by default on touch.
   useGSAP(() => {
     const card = scope.current?.querySelector<HTMLElement>(".project-explorer-detail");
     if (!ready || reduced || !card) return;

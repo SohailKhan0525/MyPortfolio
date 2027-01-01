@@ -112,23 +112,23 @@
 }
 
 /* Transforms require boxes, but the text itself still wraps at word boundaries. */
-.studio-site :is(.motion-glyph, .motion-token, .chip-text) {
+:is(.studio-site, .reader) :is(.motion-glyph, .motion-token, .chip-text) {
   display: inline-block;
   font: inherit;
   letter-spacing: inherit;
   color: inherit;
   vertical-align: baseline;
 }
-.studio-site .motion-token { white-space: nowrap; }
-.studio-site .motion-glyph { transform-origin: 50% 95%; }
+:is(.studio-site, .reader) .motion-token { white-space: nowrap; }
+:is(.studio-site, .reader) .motion-glyph { transform-origin: 50% 95%; }
 /* No CSS transition should chase a frequently updated GSAP transform. */
-.studio-site [data-motion-state="entering"] :is(button,a,.motion-glyph,.motion-token),
-.studio-site [data-motion-state="entering"]:is(button,a) {
+:is(.studio-site, .reader) [data-motion-state="entering"] :is(button,a,.motion-glyph,.motion-token),
+:is(.studio-site, .reader) [data-motion-state="entering"]:is(button,a) {
   transition-property: background-color, color, border-color;
 }
 @media screen {
-  .studio-site [data-motion-state="ready"]:not(:focus-within) { opacity: 0; }
+  :is(.studio-site, .reader) [data-motion-state="ready"]:not(:focus-within) { opacity: 0; }
 }
 @media print {
-  .studio-site :is(.motion-glyph, .motion-token) { opacity: 1 !important; transform: none !important; }
+  :is(.studio-site, .reader) :is(.motion-glyph, .motion-token) { opacity: 1 !important; transform: none !important; }
 }

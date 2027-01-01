@@ -1,6 +1,6 @@
 # Mohd Zaheer Uddin — Portfolio
 
-A polished, responsive personal portfolio for **Mohd Zaheer Uddin**, a Computer Science undergraduate focused on Machine Learning and Data Science.
+Personal portfolio for **Mohd Zaheer Uddin**, a CSIT undergraduate building with Python, machine learning and AI.
 
 The current site is a **Next.js App Router** application with a calm, Luma-inspired interface, responsive layouts, light/dark themes, an interactive terminal, GitHub activity, motion, and accessible interaction states.
 
@@ -13,7 +13,7 @@ The current site is a **Next.js App Router** application with a calm, Luma-inspi
 - GitHub contribution/activity section
 - Motion-based section reveals and micro-interactions
 - Global click feedback with an optional sound layer
-- Reduced-motion support
+- Automatic illustration playback while visible, with no playback controls
 - Dedicated resume, privacy, terms, and not-found routes
 - Vercel-ready production deployment
 - GitHub Actions build verification
@@ -95,7 +95,9 @@ More development guidance is in [`docs/development.md`](docs/development.md).
 
 ## 🎨 Design direction
 
-The UI follows a restrained open-source-product aesthetic: strong typography, rounded geometry, subtle elevation, generous spacing, clear focus states, and motion that supports hierarchy instead of competing with content.
+The portfolio uses locally served Geist type, larger tap targets, a WebGL head and original pixel art. ScrollTrigger starts GSAP reveals in reading order. The résumé, privacy, terms and missing-page screens have their own motion and artwork.
+
+Run `node scripts/check-content-motion.cjs` after a production build with jsdom and TypeScript 5 available via `PORTFOLIO_TEST_DEPS`. The current five screens have 5,000 timed GSAP content tweens across 2,500 targets. Changing the copy can change this count. See `verification.md` for the browser checks.
 
 The implementation is intentionally lightweight rather than depending on a large component framework. Phosphor Icons and Motion are used where they add clear value.
 

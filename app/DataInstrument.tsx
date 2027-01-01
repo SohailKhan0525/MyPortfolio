@@ -1,12 +1,9 @@
 "use client";
 
 import { useIllustrationTimeline } from "./useIllustrationPlayback";
-import "./illustration-motion.css";
-
 import { gsap } from "./gsap";
 import { useId, useRef } from "react";
 import "./data-instrument.css";
-
 
 function createInstrumentTimeline(node: HTMLElement) {
   const find = (selector: string) => node.querySelector(selector);
@@ -36,28 +33,12 @@ function createInstrumentTimeline(node: HTMLElement) {
 export default function DataInstrument() {
   const ref = useRef<HTMLElement>(null);
   const descriptionId = useId();
-  const playback = useIllustrationTimeline(ref, createInstrumentTimeline);
-  const { ready, reduced, paused } = playback;
+  useIllustrationTimeline(ref, createInstrumentTimeline);
 
   return (
     <figure ref={ref} className="data-instrument" aria-describedby={descriptionId}>
       <figcaption className="instrument-heading">
         <span className="instrument-title">Data → model → app</span>
-        {ready && reduced ? <span className="instrument-static">Reduced motion</span> : (
-          <button
-            type="button"
-            className="instrument-replay illustration-playback"
-            onClick={playback.toggle}
-            disabled={!ready}
-            aria-label={paused ? "Resume data record animation" : "Pause data record animation"}
-            title={paused ? "Resume tracing records through the model" : "Pause animation and show the completed diagram"}
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
-              {paused ? <path d="m5 3 7 5-7 5Z" fill="currentColor" /> : <path d="M5 3v10M11 3v10" stroke="currentColor" strokeWidth="2" />}
-            </svg>
-            {paused ? "Resume trace" : "Pause trace"}
-          </button>
-        )}
       </figcaption>
 
       <svg className="instrument-drawing" viewBox="0 8 500 88" fill="none" aria-hidden="true">
